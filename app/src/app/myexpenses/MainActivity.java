@@ -1,0 +1,212 @@
+package app.myexpenses;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** The only screen. The page in assets/index.html draws it and talks to `Phone` below. */
+public final class MainActivity extends Activity {
+    private static final int SAVE = 1, OPEN = 2;
+    private static final int MAX_FILE = 30_000_000;
+    private static long lastGone;
+    private WebView web;
+    private String saving;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        web = new WebView(this);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setAllowContentAccess(false);
+        web.getSettings().setTextZoom(Math.round(100 * Math.min(1.5f, getResources().getConfiguration().fontScale)));
+        web.setWebViewClient(new WebViewClient() { // the app never opens other pages inside itself
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+
+            /** Android may stop the page's own process to free memory. Expenses are in storage, so just open the screen again. */
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                long now = SystemClock.elapsedRealtime();
+                boolean again = lastGone != 0 && now - lastGone < 60_000;
+                lastGone = now;
+                if (again) finish(); else recreate(); // twice in a minute: close instead of going round and round
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Phone(), "Phone");
+        setContentView(web);
+        web.loadUrl("file:///android_asset/index.html");
+        BackupJob.daily(this);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        Store.changed = () -> send("changed", null);
+        send("changed", null);
+        BackupJob.soon(this);
+    }
+
+    @Override protected void onStop() {
+        Store.changed = null;
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("window.goBack ? goBack() : false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+    }
+
+    private void send(String what, Object data) {
+        String js;
+        try {
+            js = "window.onPhone && onPhone(" + new JSONObject().put("what", what).put("data", data) + ")";
+        } catch (JSONException e) {
+            return;
+        }
+        runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js, null); });
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent in) {
+        String text = saving;
+        if (code == SAVE) saving = null;
+        if (result != RESULT_OK || in == null || in.getData() == null) return;
+        Uri uri = in.getData();
+        new Thread(() -> {
+            try {
+                if (code == SAVE) {
+                    if (text == null) throw new IOException("lost");
+                    try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) { o.write(text.getBytes(StandardCharsets.UTF_8)); }
+                    send("fileSaved", true);
+                } else {
+                    send("fileOpened", read(uri));
+                }
+            } catch (IOException | RuntimeException e) {
+                send(code == SAVE ? "fileSaved" : "fileOpened", code == SAVE ? false : "");
+            }
+        }).start();
+    }
+
+    private String read(Uri uri) throws IOException {
+        try (InputStream i = getContentResolver().openInputStream(uri)) {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] b = new byte[16384];
+            for (int n; (n = i.read(b)) > 0; ) {
+                o.write(b, 0, n);
+                if (o.size() > MAX_FILE) throw new IOException("too big");
+            }
+            return new String(o.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /** What the page may ask for. Calls come in on their own thread and return only when the work is on storage. */
+    private final class Phone {
+        private final Store store = Store.get(MainActivity.this);
+
+        @JavascriptInterface public String load() {
+            try { return store.load().toString(); } catch (JSONException | RuntimeException e) { return ""; }
+        }
+
+        @JavascriptInterface public String status() {
+            try { return store.status().toString(); } catch (JSONException | RuntimeException e) { return ""; }
+        }
+
+        @JavascriptInterface public boolean save(String rows) {
+            try { store.save(new JSONArray(rows)); } catch (JSONException | RuntimeException e) { return false; }
+            BackupJob.soon(MainActivity.this);
+            return true;
+        }
+
+        @JavascriptInterface public boolean settings(String s) {
+            try { store.settings(new JSONObject(s)); } catch (JSONException | RuntimeException e) { return false; }
+            BackupJob.soon(MainActivity.this);
+            return true;
+        }
+
+        /** The currency on screen, for the sheet's Currency column. It may be a guess, so it is not a saved setting. */
+        @JavascriptInterface public void showing(String currency) {
+            if (currency.matches("[A-Z]{3}") && !currency.equals(store.meta("cur"))) store.meta("cur", currency);
+        }
+
+        /** Counts, and with `apply` true also takes, the expenses of a backup file. */
+        @JavascriptInterface public String addFromFile(String rows, boolean apply) {
+            try {
+                String r = store.merge(new JSONArray(rows), false, apply).toString();
+                if (apply) BackupJob.soon(MainActivity.this);
+                return r;
+            } catch (JSONException | RuntimeException e) { return ""; }
+        }
+
+        @JavascriptInterface public void connect(String code) {
+            String link = Sync.parse(code);
+            if (link == null) { send("connected", "code"); return; }
+            work("connected", () -> {
+                Sync.call(Sync.WEB, link, new JSONObject().put("op", "hello"));
+                store.connect(link);
+                BackupJob.daily(MainActivity.this);
+                return "";
+            });
+        }
+
+        @JavascriptInterface public void disconnect() {
+            store.connect("");
+            BackupJob.daily(MainActivity.this);
+        }
+
+        @JavascriptInterface public void backUpNow() {
+            work("backedUp", () -> {
+                Sync.Problem p = Sync.run(store, Sync.WEB, true);
+                return p == null ? "" : p.code;
+            });
+        }
+
+        /** Reads the sheet. Answers with counts; the phone changes only with `apply` true. */
+        @JavascriptInterface public void restore(boolean apply) {
+            work(apply ? "restored" : "found", () -> {
+                JSONObject all = Sync.pull(Sync.WEB, store.meta("link"));
+                JSONObject n = store.merge(all.getJSONArray("rows"), true, apply);
+                if (apply) store.settingsFromSheet(all.optJSONObject("settings"));
+                return n;
+            });
+        }
+
+        @JavascriptInterface public void saveFile(String name, String text) {
+            saving = text;
+            open(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE);
+        }
+
+        @JavascriptInterface public void openFile() { open(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), OPEN); }
+
+        private void open(Intent i, int code) {
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            runOnUiThread(() -> {
+                try { startActivityForResult(i, code); } catch (RuntimeException e) { send(code == SAVE ? "fileSaved" : "fileOpened", code == SAVE ? false : ""); }
+            });
+        }
+
+        private void work(String what, Job job) {
+            new Thread(() -> {
+                Object r;
+                try { r = job.run(); } catch (Sync.Problem e) { r = e.code; } catch (JSONException | RuntimeException e) { r = "bad"; }
+                send(what, r);
+            }).start();
+        }
+    }
+
+    private interface Job { Object run() throws Sync.Problem, JSONException; }
+}

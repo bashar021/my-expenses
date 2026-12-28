@@ -1,0 +1,10 @@
+build/
+out/
+env.sh
+node_modules/
+# Signing key and its password: never commit these
+signing/
+*.p12
+*.jks
+*.keystore
+password.txt

@@ -1,0 +1,104 @@
+// Runs the test build (TEST=1 ./build.sh) on a connected Android device or emulator, with test/server.js running on this computer.
+// Usage: node test/phone.js [part ...]   parts: basics trouble closed restore, and upgrade <old test.apk> <new test.apk> on its own
+const { execSync } = require('child_process'), assert = require('node:assert/strict');
+const sh = c => execSync('adb shell ' + JSON.stringify(c), { encoding: 'utf8' }).trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms)), srv = async p => (await fetch('http://127.0.0.1:8099' + p)).text();
+const state = async () => JSON.parse(await srv('/state')), mode = m => srv('/ctl?mode=' + m);
+const CODE = 'http://10.0.2.2:8099/macros/s/test/exec#' + 'a'.repeat(40);
+let ws, id = 0, wait = {};
+async function until(what, f, ms = 120000) { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) { if (Date.now() > end) throw e; } if (Date.now() > end) throw new Error('timed out: ' + what); await sleep(700); } }
+async function open() {
+  sh('am start -n app.myexpenses/.MainActivity');
+  await until('page', async () => {
+    const pid = sh('pidof app.myexpenses'); execSync(`adb forward tcp:9333 localabstract:webview_devtools_remote_${pid}`);
+    const [t] = await (await fetch('http://127.0.0.1:9333/json')).json(); if (!t) return false;
+    ws = new WebSocket(t.webSocketDebuggerUrl); wait = {};
+    await new Promise((y, n) => { ws.onopen = y; ws.onerror = n; });
+    ws.onmessage = m => { const d = JSON.parse(m.data); wait[d.id]?.(d); };
+    return js('!!window.goBack');
+  });
+}
+function js(expression) {
+  return new Promise((y, n) => {
+    const k = ++id, t = setTimeout(() => n(new Error('no answer: ' + expression)), 60000); ws.send(JSON.stringify({ id: k, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+    wait[k] = d => { clearTimeout(t); d.result?.exceptionDetails ? n(new Error(JSON.stringify(d.result.exceptionDetails.exception?.description))) : y(d.result.result.value); };
+  });
+}
+const el = i => `document.getElementById('${i}')`;
+const add = (a, n) => js(`${el('add')}.click();${el('amt')}.value='${a}';${el('memo')}.value=${JSON.stringify(n)};document.querySelector('#form [type=submit]').click();${el('form')}.open`).then(o => assert.equal(o, false));
+const phone = async () => JSON.parse(await js('Phone.load()'));
+const net = on => sh('cmd connectivity airplane-mode ' + (on ? 'disable' : 'enable'));
+const settled = () => until('backed up', async () => { const s = (await phone()).sync; return s.on && !s.wait && !s.busy && !s.err; });
+const connect = () => js(`${el('open-more')}.click();${el('code')}.value=${JSON.stringify(' ' + CODE + '\n')};${el('connect')}.click()`);
+const parts = {
+  async basics() {
+    await mode('ok'); net(true); sh('pm clear app.myexpenses'); await srv('/reset'); await open();
+    await add('250.50', 'Lunch'); await add('1200', '=1+1'); await add('5', '007');
+    await connect(); await settled(); let s = await state(); assert.ok(/^[A-Z]{3}$/.test(s.rows[0][3]));
+    assert.deepEqual(s.rows.map(r => [r[1], r[2]]), [['Lunch', 250.5], ['=1+1', 1200], ['007', 5]]);
+    await js('goBack()'); await add('99', 'automatic'); // no button pressed: the scheduled job must do it
+    await until('job sent it', async () => (await state()).rows.length === 4); await settled();
+    const p = await phone(), x = p.items.find(i => i.n === '007'); await js(`Phone.save(${JSON.stringify(JSON.stringify([{ ...x, x: 1 }]))})`);
+    await until('delete marked', async () => (await state()).rows.find(r => r[1] === '007')[4] === 'Deleted (was 5)'); await settled();
+    sh('am force-stop app.myexpenses'); await open(); assert.equal((await phone()).items.length, 3);
+  },
+  async trouble() {
+    await mode('lose'); await add('7', 'reply lost'); await until('sheet has it', async () => (await state()).rows.some(r => r[1] === 'reply lost'));
+    await until('phone knows it is not confirmed', async () => (await phone()).sync.err === 'net'); assert.ok((await phone()).sync.wait >= 1);
+    await mode('ok'); await js('Phone.backUpNow()'); await settled(); assert.equal((await state()).rows.filter(r => r[1] === 'reply lost').length, 1);
+    await mode('slow'); await add('8', 'first text'); const x = await until('saved', async () => (await phone()).items.find(i => i.n === 'first text'));
+    await until('being sent', async () => (await state()).rows.some(r => r[1] === 'first text'));
+    await js(`Phone.save(${JSON.stringify(JSON.stringify([{ ...x, n: 'second text' }]))})`); await mode('ok');
+    await until('edit arrives', async () => (await state()).rows.some(r => r[1] === 'second text')); await settled(); assert.ok(!(await state()).rows.some(r => r[1] === 'first text'));
+    await srv('/edit?drop=' + x.id); assert.ok(!(await state()).rows.some(r => r[1] === 'second text')); await js('Phone.backUpNow()'); await until('put back', async () => (await state()).rows.some(r => r[1] === 'second text')); await settled();
+    await mode('html'); await add('9', 'while signed out'); await until('link problem shown', async () => (await phone()).sync.err === 'link'); assert.ok(await js(`!${el('note')}.hidden`)); assert.equal((await phone()).sync.wait, 1);
+    await mode('down'); await js('Phone.backUpNow()'); await until('google problem', async () => (await phone()).sync.err === 'google'); await mode('ok'); await js('Phone.backUpNow()'); await settled();
+  },
+  async closed() {
+    net(false); await until('offline', () => js('!navigator.onLine')); const before = (await state()).rows.length;
+    for (let i = 0; i < 5; i++) await add(String(20 + i), 'offline ' + i);
+    assert.equal((await phone()).sync.wait, 5); assert.match(await js(`${el('back')}.textContent`), /5 changes waiting for internet/); assert.equal((await state()).rows.length, before);
+    sh('input keyevent HOME'); await sleep(8000); const pid = sh('pidof app.myexpenses'); sh('kill -9 ' + pid); await sleep(3000); let now = ''; try { now = sh('pidof app.myexpenses'); } catch { /* not running */ } assert.notEqual(now, pid);
+    console.log('  app closed, turning internet on'); const t = Date.now(); net(true);
+    await until('sent while closed', async () => (await state()).rows.length === before + 5, 280000); console.log('  sent', Math.round((Date.now() - t) / 1000), 's after internet returned');
+    assert.ok(!/ResumedActivity.*myexpenses/.test(sh('dumpsys activity activities'))); assert.match(sh('dumpsys jobscheduler app.myexpenses'), /PERIODIC/);
+    await open(); await settled();
+  },
+  async restore() {
+    const old = (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1); assert.ok(old.length > 5);
+    sh('pm clear app.myexpenses'); await open(); assert.equal((await phone()).items.length, 0);
+    await connect(); await until('offer', () => js(`!${el('plan')}.hidden`)); console.log('  ' + await js(`${el('plan')}.querySelector('p').textContent`));
+    await js(`${el('yes')}.click()`); await until('restored', async () => (await phone()).items.length === old.length); await settled();
+    assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), old);
+  },
+};
+async function upgrade(oldApk, newApk) {
+  await mode('ok'); net(true); try { sh('pm uninstall app.myexpenses'); } catch { /* not there */ }
+  execSync('adb install --no-incremental ' + oldApk); await srv('/reset'); await open();
+  await add('250.50', 'before update'); await add('5', '007'); await connect(); await settled(); await js('goBack()');
+  net(false); await until('offline', () => js('!navigator.onLine')); await add('12', 'waiting during update');
+  const old = await phone(), key = l => l.map(x => [x.id, x.a, x.c, x.n, x.d, x.u].join()).sort();
+  execSync('adb install -r --no-incremental ' + newApk); await open();
+  const p = await phone(); assert.deepEqual(key(p.items), key(old.items)); assert.equal(p.sync.wait, 1); assert.ok(p.sync.on); console.log('  expenses, link and the waiting change survived the update');
+  const row = o => ({ c: '', n: '', d: '2026-12-28', k: '', k2: '', g: '', ...o });
+  const rows = [row({ id: 'w1', t: 'W', a: 50000000, n: 'HDFC' }), row({ id: 'w2', t: 'W', a: 0, n: 'Cash' }), row({ id: 'g1', t: 'G', a: 20000000, n: 'Trip', k: 'w1' }), row({ id: 'i1', t: 'i', a: 1000000, k: 'w1' }),
+    row({ id: 'm1', t: 'm', a: 2000000, k: 'w1', k2: 'w2' }), row({ id: 's1', t: 's', a: 9000000, g: 'g1', k: 'w1' }), row({ id: 'u1', t: 'e', a: 4000000, g: 'g1', k: 'w1', c: 'Fun', n: 'Hotel' })];
+  const save = l => js(`Phone.save(${JSON.stringify(JSON.stringify(l))})`);
+  assert.equal(await save(rows), true); assert.equal(await save([row({ id: 'bad', t: 'm', a: 5, k: 'w1', k2: 'w1' })]), false);
+  const tab = async (v, box) => (await js(`document.querySelector('#tabs [data-v=${v}]').click();${el(box)}.innerText`)).replace(/\s+/g, ' ');
+  await sleep(1500); const seen = [await tab('acc', 'accs'), await tab('save', 'goals')];
+  assert.match(seen[0], /HDFC .45,000 .40,000 free · .5,000 set aside/); assert.match(seen[0], /Cash .2,000/); assert.match(seen[1], /.9,000 of .20,000 saved .4,000 used · .11,000 to go/);
+  assert.equal(await save([row({ id: 'i2', t: 'i', a: 3000000, n: 'Gift', c: 'Income' })]), true); await sleep(1500); // income without an account changes no balance
+  assert.equal(await tab('acc', 'accs'), seen[0]); const c = await tab('chart', 'charts'); assert.match(c, /Income .4,000 Expenses .4,267\.50/); assert.match(c, /Fun 94%/); console.log('  charts:', c.slice(0, 120));
+  net(true); await until('all in the sheet', async () => (await state()).rows.length === 11); await settled(); console.log('  sheet, columns after Data:', JSON.stringify((await state()).rows.slice(-3).map(r => r.slice(7))));
+  const all = (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
+  sh('pm clear app.myexpenses'); await open(); await connect(); await until('offer', () => js(`!${el('plan')}.hidden`)); await js(`${el('yes')}.click()`); await until('restored', async () => (await phone()).items.length === 11); await settled();
+  assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), all); await js('goBack()'); await sleep(500); assert.deepEqual([await tab('acc', 'accs'), await tab('save', 'goals')], seen);
+}
+(async () => {
+  sh('settings put global captive_portal_mode 0'); // the practice phone has no real internet for Android to check
+  if (process.argv[2] === 'upgrade') { await upgrade(process.argv[3], process.argv[4]); console.log('ok upgrade'); process.exit(0); }
+  const todo = process.argv.slice(2); if (todo[0] && todo[0] !== 'basics') await open();
+  for (const k of todo.length ? todo : Object.keys(parts)) { const t = Date.now(); await parts[k](); console.log('ok', k, Math.round((Date.now() - t) / 1000) + 's'); }
+  process.exit(0);
+})().catch(e => { console.error('FAILED', e); process.exit(1); });

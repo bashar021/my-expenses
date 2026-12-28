@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try My expenses</title>
+<meta name="claude:search" content="A clickable simulation of the My expenses phone app: spending, bank accounts and savings goals inside a phone frame. An internet switch and a practice sheet beside it show how offline use and backup behave. Sometimes called an app preview, demo or simulator.">
+<style>
+:root{color-scheme:light dark;--bg:#1c2b26;--ink:#fff;--soft:#bfd0c8;--panel:#2a3d36;--line:#4a6358;--sun:#ffd54a;--off:#ff8a76;--paper:light-dark(#fff,#0f1715);--pink:light-dark(#14211c,#e9f1ed);--psoft:light-dark(#4f5f58,#a5b5ad);--pline:light-dark(#dbe5e0,#2c3b36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:24px 20px;display:grid;grid-template-columns:minmax(300px,372px) minmax(0,1fr);gap:32px;align-items:start}
+.phone{background:#05070f;border-radius:44px;padding:10px;height:clamp(560px,calc(100vh - 48px),800px);display:flex;flex-direction:column;position:sticky;top:24px;box-shadow:0 20px 50px #0006}
+.bar{display:flex;justify-content:space-between;padding:4px 22px 8px;font-size:14px;color:#fff}
+iframe{flex:1;width:100%;border:0;border-radius:18px;background:var(--paper)}
+#back{align-self:center;background:none;border:0;color:#fff;min-height:44px;padding:0 24px;border-radius:22px}
+h1{font-size:36px;line-height:1.05;margin:8px 0 10px;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.2;margin:0}
+p{margin:8px 0;color:var(--soft);max-width:62ch}
+button{font:inherit;cursor:pointer}
+.b{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:#fff;padding:8px 16px}
+.go{background:var(--sun);border-color:var(--sun);color:#16182a;font-weight:600}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+section{margin-top:26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#net{display:flex;align-items:center;gap:12px;background:none;border:0;color:#fff;min-height:44px;padding:0;font-weight:600}
+#net i{width:56px;height:32px;border-radius:16px;background:var(--off);position:relative;flex:none}
+#net i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;left:4px;transition:left .15s}
+#net[aria-checked=true] i{background:#0f8f74}#net[aria-checked=true] i::after{left:28px}
+@media(prefers-reduced-motion:reduce){#net i::after{transition:none}}
+.sheet{background:var(--paper);color:var(--pink);border-radius:12px;margin-top:12px;max-height:330px;overflow:auto}
+.sheet p{padding:22px 18px;margin:0;color:var(--psoft)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:8px 12px;border-bottom:1px solid var(--pline);vertical-align:top}
+th{position:sticky;top:0;background:var(--paper);color:var(--psoft);font-weight:600}
+td:last-child,th:last-child{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--psoft);font-size:13px}
+.gone{text-decoration:line-through}
+ul{margin:8px 0;padding-inline-start:20px;color:var(--soft);max-width:62ch}li{margin:4px 0}
+[hidden]{display:none!important}
+@media(max-width:699px){main{grid-template-columns:minmax(0,1fr);padding:16px 12px}.phone{position:static;width:100%;max-width:400px;margin:auto;height:min(780px,calc(100vh - 32px))}.phone{order:-1}}
+</style>
+</head>
+<body>
+<main>
+  <div class="phone"><div class="bar"><span id="clock"></span><span id="sig"></span></div>
+    <iframe id="app" src="app.html" title="My expenses app"></iframe>
+    <button type="button" id="back">‹ Back</button></div>
+  <div>
+    <h1>Try My expenses</h1>
+    <p>These are the real screens of the phone app. Click around, add an expense, and open Accounts and Savings. It starts with made-up entries.</p>
+    <section><button type="button" id="net" role="switch" aria-checked="true"><i></i><span id="nett">Internet is on</span></button>
+      <p>Turn it off and keep adding expenses. They wait on the phone, then go to the sheet when you turn it on again.</p></section>
+    <section><div class="top"><h2>Practice sheet</h2><button type="button" id="link" class="b go">Connect practice sheet</button></div>
+      <p id="st" role="status"></p>
+      <div class="sheet" tabindex="0" role="region" aria-label="Practice sheet"><p id="none"></p><table id="tab" hidden><thead><tr><th>Date</th><th>What</th><th>Account</th><th id="ah">Amount</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+    <section><h2>Start again</h2><div class="top" style="justify-content:start;margin-top:10px"><button type="button" class="b" id="empty">Empty app</button><button type="button" class="b" id="samples">Made-up entries</button><button type="button" class="b go" id="undo" hidden>Undo</button></div></section>
+    <section><h2>What is different here</h2><ul>
+      <li id="keep">What you enter is kept in this browser only. It is separate from the app on your phone.</li>
+      <li>The sheet is a pretend one. Nothing goes to Google.</li>
+      <li>Backup is quick here. A real phone may wait a while to save battery.</li>
+      <li>This does not check whether the app installs on your phone.</li></ul></section>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id), app = $('app');
+const tell = (say, value) => app.contentWindow.postMessage({ to: 'try-phone', say, value }, '*');
+let now = null, note = '';
+const row = r => {
+  const tr = document.createElement('tr'); if (r.x) tr.className = 'gone';
+  const cell = (t, s) => { const td = document.createElement('td'); td.textContent = t; if (s) { const e = document.createElement('small'); e.textContent = s; td.append(e); } tr.append(td); };
+  cell(r.d); cell(r.n || r.type, r.n ? r.type : ''); cell(r.acc || ''); cell(Number(r.a / 1000).toLocaleString()); return tr;
+};
+function draw(m) {
+  now = m; const s = m.sync;
+  $('net').setAttribute('aria-checked', m.online); $('nett').textContent = m.online ? 'Internet is on' : 'Internet is off'; $('sig').textContent = m.online ? 'Online' : 'No internet';
+  $('link').textContent = s.on ? 'Disconnect' : 'Connect practice sheet'; $('link').className = s.on ? 'b' : 'b go'; $('link').disabled = !s.on && !m.online;
+  const w = s.wait + (s.wait === 1 ? ' change' : ' changes');
+  $('st').textContent = note || (!s.on ? (m.online ? 'Not connected, so nothing is backed up.' : 'Turn the internet on to connect.') : s.busy ? 'Backing up now.' : s.wait ? (m.online ? w + ' about to be sent.' : w + ' waiting for internet.') : 'Everything on the phone is in the sheet.');
+  $('none').textContent = 'Rows appear here once the app has backed up.'; $('none').hidden = m.count > 0; $('tab').hidden = !m.count;
+  $('ah').textContent = 'Amount' + (m.cur ? ' (' + m.cur + ')' : ''); $('rows').replaceChildren(...m.rows.map(row)); $('undo').hidden = !m.canUndo;
+  if (!m.kept) $('keep').textContent = 'This browser is not letting the page keep anything, so your entries go when you close it.';
+}
+async function save(f) {
+  let ok = false; try { const d = await window.claude?.use('downloads'); if (d) { await d.save({ filename: f.name, data: f.text }); ok = true; } } catch {}
+  tell('fileSaved', ok);
+}
+addEventListener('message', e => {
+  if (e.source !== app.contentWindow || e.data?.from !== 'try-phone') return;
+  if (e.data.file) save(e.data.file);
+  else if (e.data.wrongCode) { note = 'Real codes do not work here, and yours was not sent anywhere. Use the Connect practice sheet button.'; if (now) draw(now); }
+  else draw(e.data);
+});
+const does = (id, fn) => $(id).addEventListener('click', () => { note = ''; fn(); });
+does('net', () => tell('online', !now?.online)); does('link', () => tell(now?.sync.on ? 'disconnect' : 'connect'));
+for (const id of ['back', 'empty', 'samples', 'undo']) does(id, () => tell(id));
+const clock = () => { $('clock').textContent = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }; clock(); setInterval(clock, 10000);
+app.addEventListener('load', () => tell('hello')); tell('hello');
+}
+</script>
+</body>
+</html>
