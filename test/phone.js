@@ -1,5 +1,5 @@
 // Runs the test build (TEST=1 ./build.sh) on a connected Android device or emulator, with test/server.js running on this computer.
-// Usage: node test/phone.js [part ...]   parts: basics trouble closed restore, and upgrade <old test.apk> <new test.apk> on its own
+// Usage: node test/phone.js [part ...]   parts: basics trouble closed restore google, and upgrade <old test.apk> <new test.apk> on its own
 const { execSync } = require('child_process'), assert = require('node:assert/strict');
 const sh = c => execSync('adb shell ' + JSON.stringify(c), { encoding: 'utf8' }).trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms)), srv = async p => (await fetch('http://127.0.0.1:8099' + p)).text();
@@ -70,6 +70,30 @@ const parts = {
     await connect(); await until('offer', () => js(`!${el('plan')}.hidden`)); console.log('  ' + await js(`${el('plan')}.querySelector('p').textContent`));
     await js(`${el('yes')}.click()`); await until('restored', async () => (await phone()).items.length === old.length); await settled();
     assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), old);
+  },
+  async google() {
+    const G = async () => JSON.parse(await srv('/gstate')), ctl = q => srv('/gctl?' + q), one = async () => { const s = await G(); assert.equal(s.files.length, 1); assert.ok(!s.refused || /^No grid/.test(s.refused), s.refused); return s.files[0]; };
+    const cells = async () => (await one()).tabs.find(t => t.id === 1001).rows.slice(1), msg = re => until('message ' + re, async () => { const t = await js(`${el('msg')}.textContent`); return re.test(t) && t; }, 240000);
+    const click = i => js(`${el(i)}.click()`), now = async re => { await click('now'); return msg(re); }, items = async () => (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
+    await srv('/reset'); await ctl('mode=ok&who=me@example.com&wipe=1'); net(true); sh('pm clear app.myexpenses'); await open();
+    await add('250.50', 'Lunch'); await add('1200', '=1+1'); await add('5', '007'); await click('open-more');
+    await ctl('who=!cancel'); await click('google'); await msg(/No email was chosen/); await ctl('who=me@example.com&mode=off'); await click('google'); await msg(/not switched on/); assert.equal((await phone()).sync.on, false);
+    await ctl('mode=lose'); await click('google'); await msg(/did not answer/); await ctl('mode=ok'); await click('google'); await msg(/Everything is backed up|Found your backup/); await settled(); // the answer about the new sheet was lost: no second sheet
+    let f = await one(), r = await cells(); assert.equal(f.name, 'My expenses backup'); assert.deepEqual(f.tabs[0].hide, [6, 8]); assert.equal(f.tabs[1].hidden, true); assert.deepEqual(f.tabs[0].rows[0].slice(0, 4), ['Date', 'Category', 'Note', 'Amount']);
+    assert.deepEqual(r.map(c => [c[2], c[3], c[5], c[8]]), [['Lunch', 250.5, '', 'Expense'], ['=1+1', 1200, '', 'Expense'], ['007', 5, '', 'Expense']]); const d = JSON.parse(r[0][7]).d; assert.equal(new Date((r[0][0] - 25569) * 864e5).toISOString().slice(0, 10), d);
+    await js('goBack()'); await ctl('expire=1'); await add('99', 'automatic'); await until('job sent it', async () => (await cells()).length === 4); await settled();
+    const x = (await phone()).items.find(i => i.n === '007'); await js(`Phone.save(${JSON.stringify(JSON.stringify([{ ...x, x: 1 }]))})`); await until('delete marked', async () => (await cells()).find(c => c[2] === '007')[5] === 'Deleted (was 5)'); await settled();
+    await ctl('mode=lose'); await add('7', 'reply lost'); await until('sheet has it', async () => (await cells()).some(c => c[2] === 'reply lost')); await until('not confirmed', async () => (await phone()).sync.err === 'net'); await ctl('mode=ok'); await js('Phone.backUpNow()'); await settled(); assert.equal((await cells()).filter(c => c[2] === 'reply lost').length, 1); console.log('  sheet made once, automatic backup, new pass after the old one ran out, nothing sent twice');
+    net(false); await until('offline', () => js('!navigator.onLine')); await add('31', 'closed app'); sh('input keyevent HOME'); await sleep(8000); sh('kill -9 ' + sh('pidof app.myexpenses')); await ctl('expire=1'); net(true); await until('sent while closed', async () => (await cells()).some(c => c[2] === 'closed app'), 280000); await open(); await settled(); console.log('  sent while the app was closed');
+    await click('open-more'); await ctl('drop=' + (await cells())[0][6]); await now(/Everything is backed up/); assert.ok((await cells()).some(c => c[2] === 'Lunch')); await ctl('droptab=1001'); await now(/Everything is backed up/); assert.equal((await one()).tabs.find(t => t.id === 1001).rows.length, 6); // 5 entries and the heading
+    await js(`Phone.settings(JSON.stringify({ cur: 'INR', budget: 5000000, cats: ['Rent'] }))`); await now(/Everything is backed up/);
+    await ctl('mode=signin&expire=1'); sh('am force-stop app.myexpenses'); await open(); await click('open-more'); await now(/sign in again/); assert.ok(await js(`!${el('again')}.hidden && !${el('note')}.hidden`)); await ctl('mode=ok'); await click('again'); await msg(/Everything is backed up/); await settled();
+    const old = await items(); assert.equal(old.length, 5);
+    await ctl('trash=1'); await now(/bin of your Google Drive/); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await msg(/bin of your Google Drive/); await one(); await ctl('trash=0'); assert.equal((await phone()).sync.on, false);
+    await click('google'); console.log('  new phone: ' + await msg(/Welcome back/)); assert.deepEqual(await items(), old); await one(); assert.equal((await phone()).set.budget, 5000000); assert.equal((await phone()).sync.wait, 0);
+    await js(`Phone.save(JSON.stringify(Array.from({ length: 2300 }, (_, i) => ({ id: 'many' + i, a: 1000 + i, c: 'Food', n: 'n' + i, d: '2026-01-1' + i % 9, t: 'e' }))))`); let t = Date.now(); await now(/Everything is backed up/); await settled(); assert.equal(new Set((await cells()).map(c => c[6])).size, (await cells()).length); assert.equal((await cells()).filter(c => c[6].startsWith('many')).length, 2300); console.log('  2,300 entries sent in', Math.round((Date.now() - t) / 1000), 's');
+    await ctl('who=other@example.com'); await click('leave'); await click('yes'); await click('google'); await msg(/made a sheet named/); await settled(); assert.equal((await G()).files.length, 2); // another email never touches the first one's sheet
+    await ctl('who=me@example.com'); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await msg(/Welcome back/); assert.equal((await items()).length, 2305); await js('goBack()');
   },
 };
 async function upgrade(oldApk, newApk) {

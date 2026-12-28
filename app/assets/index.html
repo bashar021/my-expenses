@@ -117,7 +117,7 @@ section .row{grid-template-columns:minmax(0,1fr) auto}
 #more{height:100vh;max-height:100vh;border-radius:0}#msg{background:var(--tint);border-radius:12px;padding:12px 16px;margin:8px 0 0}
 #plan button{background:var(--tint)}#plan .main{background:var(--main)}
 #mycats{display:flex;flex-wrap:wrap;margin:10px -8px 0 0}#mycats button{margin:0 8px 8px 0}
-ol{margin:8px 0;padding-inline-start:22px}li{margin:0 0 8px}textarea{overflow-wrap:anywhere}
+ol{margin:8px 0;padding-inline-start:22px}li{margin:0 0 8px}textarea{overflow-wrap:anywhere}.wide{width:100%}
 
 /* charts */
 #range{margin-top:16px}
@@ -181,12 +181,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 </div></header>
 <main class="in">
   <div id="note" role="alert" hidden><div class="msg row"><span></span><button id="fix" type="button">Fix</button></div></div>
-  <div id="remind" hidden><div class="msg row"><span>Only on this phone so far. Back up to a Google Sheet.</span><button id="remind-go" type="button">Set up</button></div></div>
+  <div id="remind" hidden><div class="msg row"><span>Only on this phone so far. Back up to Google.</span><button id="remind-go" type="button">Set up</button></div></div>
   <div id="accs" hidden></div>
   <div id="goals" hidden></div>
   <div id="charts" hidden></div>
   <button id="addthing" type="button"></button>
-  <div id="empty" class="empty" hidden><i class="tile" style="--h:165"><svg aria-hidden="true"><use href="#i-wallet"/></svg></i><h2>Nothing here yet</h2><p>Use the two buttons below. “Add expense” is for what you spend, “Add income” is for money you receive. It works without internet.</p><p>Used this app before? Open Settings to get your entries back.</p></div>
+  <div id="empty" class="empty" hidden><i class="tile" style="--h:165"><svg aria-hidden="true"><use href="#i-wallet"/></svg></i><h2>Nothing here yet</h2><p>Use the two buttons below. “Add expense” is for what you spend, “Add income” is for money you receive. It works without internet.</p><p>Used this app before?</p><button type="button" id="welcome">Get my entries back</button></div>
   <div id="cols" hidden>
     <div id="where"><h2>Where it went</h2><div id="bars"></div></div>
     <h2 id="lh">Entries</h2><div id="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search all months" aria-label="Search all months" autocomplete="off"></div><div id="list"></div><button id="morerows" type="button" hidden>Show more</button>
@@ -233,20 +233,23 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <div class="top"><button type="button" data-close aria-label="Close settings"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="mt">Settings</h2><span></span></div>
   <p id="msg" role="status" style="font-weight:600" hidden></p>
   <div id="plan" class="empty" style="margin-top:12px" hidden><b></b><p></p><div class="acts"><button class="main" type="button" id="yes"></button><button type="button" id="no">Not now</button></div></div>
-  <section id="off"><h3>Back up to your Google Sheet</h3><p>Once connected, new changes go to your own sheet whenever there is internet. You set it up once, on a computer.</p>
-    <details><summary style="min-height:44px;padding-top:8px">How to set it up</summary><ol>
+  <section id="off"><h3>Back up with your Google email</h3><p>Pick your email. The app makes a sheet in your Google Drive and keeps it up to date by itself. On a new phone, use the same email to get everything back.</p>
+    <button class="main wide" type="button" id="google">Connect Google</button>
+    <p style="margin-top:10px">The app can only see the sheet it makes. It cannot see your other files or your password.</p>
+    <details><summary>Use a sheet address instead</summary><p>This way needs a computer once, and no sign-in on the phone.</p><ol>
       <li>On a computer, open sheets.new with your personal Google account.</li>
       <li>Choose Extensions, then Apps Script. Delete what is there, paste the sheet script, and save.</li>
       <li>Choose Deploy, then New deployment. Pick the type Web app. Set “Execute as” to Me and “Who has access” to Anyone. Deploy, and allow access.</li>
       <li>Copy the web app link and open it in a new tab. The page says your sheet is ready.</li>
       <li>In the sheet, open the Connect tab and paste the link in the yellow box. A code appears below it.</li>
-      <li>On this phone, open the same sheet, copy the code, and paste it here.</li></ol></details>
+      <li>On this phone, open the same sheet, copy the code, and paste it here.</li></ol>
     <label for="code">Connection code from your sheet</label><textarea id="code" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
-    <div class="acts" style="margin-top:10px"><button class="main" type="button" id="connect">Connect</button></div></section>
-  <section id="on"><h3>Your Google Sheet</h3><p id="binfo"></p>
+    <div class="acts" style="margin-top:10px"><button class="main" type="button" id="connect">Connect</button></div></details></section>
+  <section id="on"><h3>Your Google Sheet</h3><p id="who"></p><p id="binfo"></p>
+    <button class="main wide" type="button" id="again" style="margin-bottom:10px" hidden>Sign in again</button>
     <div class="acts" style="margin-top:0"><button class="main" type="button" id="now">Back up now</button><button type="button" id="restore">Restore from sheet</button></div>
     <p style="margin-top:10px">Changes are sent soon after you make them, or when internet returns. The phone may wait a while to save battery. Editing the sheet does not change the app.</p>
-    <button type="button" id="leave">Disconnect sheet</button></section>
+    <div class="acts" style="margin-top:0"><button type="button" id="see">Open sheet</button><button type="button" id="leave">Disconnect</button></div></section>
   <section><h3>Backup file</h3><p>An extra copy you can keep anywhere. You can also open a file from the web version here.</p>
     <div class="acts" style="margin-top:0"><button type="button" id="bk">Save backup file</button><button type="button" id="pick">Open backup file</button></div></section>
   <section><h3>Settings</h3>
@@ -338,12 +341,20 @@ const WHY = {
   link: 'The sheet’s link does not work. In the sheet’s script, check that the web app is still deployed and “Who has access” is set to Anyone.',
   key: 'The sheet did not accept the code. Copy the code from the Connect tab again.',
   bad: 'The sheet could not save the changes. Check that the sheet still exists and the whole script was pasted.',
+  signin: 'Google needs you to sign in again.',
+  notick: 'The box for Google Drive was not ticked, so the app cannot keep its sheet there. Sign in again and tick it.',
+  gone: 'The backup sheet is no longer in your Google Drive. Sign in again to make a new one. Your entries are safe on this phone.',
+  trash: 'The backup sheet is in the bin of your Google Drive. Open Google Drive, restore it from the bin, and then try again.',
+  full: 'Your Google storage is full. Free some space in Google, and the backup will go on.',
+  setup: 'Google sign-in is not switched on for this app yet. Until then, use a sheet address or a backup file.',
+  play: 'This needs Google Play services. On this phone it is missing, switched off, or too old.',
   code: 'That is not a complete connection code. Copy all of it from the Connect tab. It starts with https and has a # in it.',
 };
 function when(t) {
   const d = new Date(t), time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), y = new Date(); y.setDate(y.getDate() - 1);
   return (ymd(d) === today() ? 'today' : ymd(d) === ymd(y) ? 'yesterday' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === y.getFullYear() ? undefined : 'numeric' })) + ', ' + time;
 }
+const why = e => e === 'bad' && sync.email ? 'Google did not accept the changes. Your entries are safe on this phone.' : WHY[e];
 const waits = n => n === 1 ? '1 change' : n + ' changes';
 function backLine() {
   if (!sync.on) return '';
@@ -352,13 +363,15 @@ function backLine() {
   return sync.last ? 'Backed up ' + when(sync.last) : '';
 }
 function status() {
-  const stuck = sync.on && ['link', 'key', 'bad'].includes(sync.err), late = sync.on && sync.wait > 0 && sync.last && Date.now() - sync.last > 3 * 864e5;
+  const stuck = sync.on && ['link', 'key', 'bad', 'signin', 'notick', 'gone', 'trash', 'full', 'setup', 'play'].includes(sync.err), late = sync.on && sync.wait > 0 && sync.last && Date.now() - sync.last > 3 * 864e5;
   const m = broken ? 'Your expenses could not be opened. Close the app and open it again.' : stuck ? 'Backup has stopped. Your expenses are safe on this phone.' : late ? 'No backup since ' + when(sync.last) + '. Your expenses are safe on this phone.' : '';
   $('note').hidden = !m; text($('note').querySelector('span'), m); $('fix').hidden = broken;
   $('remind').hidden = !!sync.on || items.length < 3 || view !== 'spend';
   text($('back').lastElementChild, backLine()); $('back').hidden = !sync.on;
   $('off').hidden = !!sync.on; $('on').hidden = !sync.on;
-  text($('binfo'), [sync.busy ? 'Backing up…' : sync.last ? 'Last backup: ' + when(sync.last) + '.' : 'No backup yet.', sync.wait ? waits(sync.wait) + ' waiting.' : '', !sync.busy && WHY[sync.err] || ''].filter(Boolean).join(' '));
+  text($('binfo'), [sync.busy ? 'Backing up…' : sync.last ? 'Last backup: ' + when(sync.last) + '.' : 'No backup yet.', sync.wait ? waits(sync.wait) + ' waiting.' : '', !sync.busy && why(sync.err) || ''].filter(Boolean).join(' '));
+  text($('who'), sync.email ? 'In the Google Drive of ' + sync.email : 'Connected with a sheet address'); $('see').hidden = !sync.email;
+  const again = sync.email && ['signin', 'notick', 'gone'].includes(sync.err); $('again').hidden = !again; $('now').className = again ? '' : 'main';
   $('now').disabled = !!sync.busy;
 }
 const LABEL = { i: x => 'Income', m: x => 'Move', s: x => 'Set aside for ' + (nameOf(x.g) || 'savings'), r: x => 'Taken back from ' + (nameOf(x.g) || 'savings') };
@@ -624,9 +637,13 @@ $('no').addEventListener('click', () => { $('plan').hidden = true; });
 const some = n => n + (n === 1 ? ' entry' : ' entries');
 const counts = n => [n.add && `${some(n.add)} will be added`, n.upd && `${some(n.upd)} will be updated`, n.del && `${some(n.del)} you had deleted will be removed`].filter(Boolean).join(', ') + '. Nothing else on this phone changes.';
 $('connect').addEventListener('click', () => { say('Checking your sheet…'); $('connect').disabled = true; Phone.connect($('code').value); });
+const signIn = email => { say('Waiting for Google…'); $('google').disabled = $('again').disabled = true; Phone.signIn(email); };
+$('google').addEventListener('click', () => signIn('')); $('again').addEventListener('click', () => signIn(sync.email));
+$('welcome').addEventListener('click', () => { openMore(); signIn(''); }); $('see').addEventListener('click', () => Phone.openSheet());
 $('now').addEventListener('click', () => { say('Backing up…'); Phone.backUpNow(); });
 $('restore').addEventListener('click', () => { say('Reading your sheet…'); Phone.restore(false); });
-$('leave').addEventListener('click', () => ask('Disconnect your sheet?', 'New changes will no longer be backed up. The sheet and this phone both keep what they have.', 'Disconnect', () => { Phone.disconnect(); load(); draw(); say('Disconnected.'); }));
+$('leave').addEventListener('click', () => ask('Disconnect this backup?', 'New changes will no longer be backed up. The sheet and this phone both keep what they have, and you can connect again later.', 'Disconnect', () => { Phone.disconnect(); load(); draw(); say('Disconnected.'); }));
+let intro = '', coming = false; // what to say first after signing in; a phone with nothing on it takes its entries back without asking
 let asked = false; // a check right after connecting stays quiet when there is nothing to restore
 const heard = {
   changed() { load(); draw(); },
@@ -634,14 +651,29 @@ const heard = {
     $('connect').disabled = false; if (e) return say(WHY[e]);
     $('code').value = ''; load(); draw(); say('Connected. Backing up now.'); asked = true; Phone.restore(false); Phone.backUpNow();
   },
-  backedUp(e) { load(); draw(); if ($('plan').hidden) say(e ? 'Not backed up. ' + WHY[e] : 'Everything is backed up.'); },
+  signedIn(r) {
+    $('google').disabled = $('again').disabled = false; if (typeof r === 'string') return say(r === 'cancel' ? 'Not connected. No email was chosen.' : why(r));
+    load(); draw();
+    if (r.made) {
+      intro = (items.length ? '' : `No earlier backup was found for ${r.email}. If you used another email before, disconnect and pick that one. `) + 'The app made a sheet named “My expenses backup” in your Google Drive. ';
+      say(intro); return Phone.backUpNow();
+    }
+    if (!items.length) { coming = true; say('Found your backup. Bringing your entries back…'); return Phone.restore(true); }
+    say('Found your backup. Backing up now.'); asked = true; Phone.restore(false); Phone.backUpNow();
+  },
+  notOpened() { say('The sheet could not be opened. In Google Drive, look for “My expenses backup”.'); },
+  backedUp(e) { load(); draw(); const first = intro; intro = ''; if ($('plan').hidden) say(first + (e ? 'Not backed up. ' + why(e) : 'Everything is backed up.')); },
   found(n) {
     const quiet = asked; asked = false;
-    if (typeof n === 'string') return quiet ? 0 : say('Nothing was changed. ' + WHY[n]);
+    if (typeof n === 'string') return quiet ? 0 : say('Nothing was changed. ' + why(n));
     if (!(n.add + n.upd + n.del)) return quiet ? 0 : say('Everything in your sheet is already on this phone.');
     ask('Your sheet has entries that this phone does not', counts(n), 'Restore', () => { say('Restoring…'); Phone.restore(true); });
   },
-  restored(n) { load(); draw(); say(typeof n === 'string' ? 'Nothing was changed. ' + WHY[n] : 'Restored from your sheet.'); },
+  restored(n) {
+    load(); draw(); const first = coming; coming = false;
+    if (first && typeof n !== 'string') { say(n.add ? `Welcome back. ${some(n.add)} ${n.add === 1 ? 'is' : 'are'} on this phone.` : 'Connected. Your sheet is empty so far.'); return; }
+    say(typeof n === 'string' ? 'Nothing was changed. ' + why(n) : 'Restored from your sheet.');
+  },
   fileSaved(ok) { say(ok ? 'Backup file saved.' : 'The file was not saved. Try another place.'); },
   fileOpened(t) {
     const r = readBackup(t); if (r.err) return say(r.err + ' Nothing was changed.');

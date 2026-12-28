@@ -1,8 +1,8 @@
 /* The "phone side" for the try-out page. Mirrors Store.java and Sync.java closely enough to use the app,
-   but nothing leaves the browser: the sheet is a practice one. Talks to index.html around it by postMessage. */
+   but nothing leaves the browser: the Google emails and their sheets are practice ones. Talks to index.html around it by postMessage. */
 {
-const KEY = 'my-expenses-try-1', BACKUP_AFTER = 2500, TAKES = 1200;
-const fresh = () => ({ items: {}, set: {}, link: false, last: 0, err: '', online: true, sheet: {}, sheetCur: '' });
+const KEY = 'my-expenses-try-1', BACKUP_AFTER = 2500, TAKES = 1200, MAILS = ['you@example.com', 'someone.else@example.com'], ADDRESS = 'sheet address';
+const fresh = () => ({ items: {}, set: {}, link: false, last: 0, err: '', online: true, mail: '', drive: {}, sheetCur: '' }); // drive: email -> its sheet {rows, set}; mail: the one in use
 let db, busy = false, timer, kept = true, before = null;
 const pad = n => String(n).padStart(2, '0');
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -31,7 +31,9 @@ function samples() {
   return o;
 }
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch { kept = false; }
-if (!db?.items || !db.sheet) db = samples();
+if (db?.sheet && !db.drive) { db.mail = MAILS[0]; db.drive = Object.keys(db.sheet).length || db.link ? { [db.mail]: { rows: db.sheet, set: {} } } : {}; delete db.sheet; } // kept from before email sign-in
+if (!db?.items || !db.drive) db = samples();
+const sheet = () => db.drive[db.mail] || { rows: {}, set: {} };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); kept = true; } catch { kept = false; } };
 const all = () => Object.values(db.items);
 const waiting = () => all().filter(x => x.ver !== x.acked).length;
@@ -65,10 +67,10 @@ function words(o) {
   return { i: 'Income', m: 'Move to ' + nameOf(o.k2), s: 'Set aside for ' + g, r: 'Taken back from ' + g, W: 'Account', G: 'Savings goal' }[o.t] || (g ? 'Expense from savings: ' + g : 'Expense');
 }
 const hear = (what, data) => window.onPhone?.({ what, data });
-const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy });
+const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy, email: db.link && db.mail !== ADDRESS ? db.mail : '' });
 function tell() {
-  const rows = Object.values(db.sheet).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
-  parent.postMessage({ from: 'try-phone', online: db.online, kept, canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
+  const rows = Object.values(sheet().rows).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
+  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
 }
 const changed = () => { hear('changed'); tell(); };
 function soon() { tell(); clearTimeout(timer); if (db.link && db.online && waiting()) timer = setTimeout(() => backUp(), BACKUP_AFTER); }
@@ -81,13 +83,27 @@ function backUp(done) {
     if (!db.online) db.err = 'net';
     else {
       let at = Date.now();
-      for (const x of all()) if (x.ver !== x.acked) { const { ver, acked, ...row } = x; db.sheet[x.id] = { ...row, type: words(x), acc: x.t === 'W' ? x.n : nameOf(x.k), at: at++ }; x.acked = x.ver; }
+      for (const x of all()) if (x.ver !== x.acked) { const { ver, acked, ...row } = x; sheet().rows[x.id] = { ...row, type: words(x), acc: x.t === 'W' ? x.n : nameOf(x.k), at: at++ }; x.acked = x.ver; }
+      if (db.set.u) sheet().set = { ...db.set };
       db.last = Date.now(); db.err = '';
     }
     store(); changed(); done?.(db.err); if (!db.err) soon();
   }, TAKES);
 }
-function connect() { if (!db.link) { for (const x of all()) x.acked = 0; db.last = 0; } db.link = true; db.err = ''; store(); }
+function connect(mail) { // returns true when this email had no sheet yet
+  const made = !db.drive[mail]; if (made) db.drive[mail] = { rows: {}, set: {} };
+  if (!db.link || db.mail !== mail) { for (const x of all()) x.acked = 0; db.last = 0; }
+  db.link = true; db.mail = mail; db.err = ''; before = null; store(); return made;
+}
+function signIn(mail) {
+  setTimeout(() => { if (!db.online) return hear('signedIn', 'net'); const made = connect(mail); hear('signedIn', { email: mail, made }); tell(); }, 700);
+}
+function pick() { // stands in for Google's own list of the emails on the phone
+  const d = document.createElement('dialog'), h = document.createElement('h2'), p = document.createElement('p'); let mail = '';
+  d.style.cssText = 'margin:auto;max-width:320px;border:0;border-radius:20px;padding:20px;background:#fff;color:#1b1b1f'; h.textContent = 'Choose an email'; p.textContent = 'These are pretend emails. On a real phone, Google shows your own here.'; p.style.margin = '8px 0 12px'; d.append(h, p);
+  for (const m of [...MAILS, 'Cancel']) { const b = document.createElement('button'); b.type = 'button'; b.textContent = m; b.style.cssText = 'display:block;width:100%;min-height:48px;margin-top:8px;padding:8px 14px;border:1px solid #767680;border-radius:12px;background:#fff;color:#1b1b1f;text-align:start;font:inherit'; b.addEventListener('click', () => { mail = m === 'Cancel' ? '' : m; d.close(); }); d.append(b); }
+  d.addEventListener('close', () => { d.remove(); mail ? signIn(mail) : hear('signedIn', 'cancel'); }); document.body.append(d); d.showModal();
+}
 const CODE = 'https://practice-sheet#try';
 
 window.Phone = {
@@ -103,11 +119,13 @@ window.Phone = {
   connect(code) {
     if (code.trim() !== CODE) { parent.postMessage({ from: 'try-phone', wrongCode: true }, '*'); return setTimeout(hear, 300, 'connected', 'code'); }
     if (!db.online) return setTimeout(hear, 600, 'connected', 'net');
-    setTimeout(() => { connect(); hear('connected', ''); }, 600);
+    setTimeout(() => { connect(ADDRESS); hear('connected', ''); }, 600);
   },
+  signIn(mail) { db.online ? mail ? signIn(mail) : pick() : setTimeout(hear, 600, 'signedIn', 'net'); },
+  openSheet() { parent.postMessage({ from: 'try-phone', see: true }, '*'); },
   disconnect() { db.link = false; clearTimeout(timer); store(); tell(); },
   backUpNow: () => backUp(e => hear('backedUp', e)),
-  restore(apply) { setTimeout(() => hear(apply ? 'restored' : 'found', db.online ? merge(Object.values(db.sheet), true, apply) : 'net'), 500); },
+  restore(apply) { setTimeout(() => { if (apply && db.online && !db.set.u && sheet().set.u) db.set = { ...sheet().set }; hear(apply ? 'restored' : 'found', db.online ? merge(Object.values(sheet().rows), true, apply) : 'net'); }, 500); },
   saveFile(name, text) { parent.postMessage({ from: 'try-phone', file: { name, text } }, '*'); },
   openFile() {
     const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
@@ -120,14 +138,14 @@ addEventListener('message', e => {
   if (e.source !== parent || e.data?.to !== 'try-phone') return;
   const { say, value } = e.data;
   if (say === 'online') { db.online = !!value; if (db.online && db.err === 'net') db.err = ''; store(); dispatchEvent(new Event(db.online ? 'online' : 'offline')); changed(); soon(); }
-  if (say === 'connect') { connect(); changed(); backUp(); }
+  if (say === 'connect') signIn(MAILS.includes(db.mail) ? db.mail : MAILS[0]);
   if (say === 'disconnect') { window.Phone.disconnect(); changed(); }
   if (say === 'back') window.goBack?.();
   if (say === 'fileSaved') hear('fileSaved', !!value);
-  if (say === 'samples' || say === 'empty' || say === 'undo') {
+  if (say === 'samples' || say === 'empty' || say === 'phone' || say === 'undo') {
     clearTimeout(timer); busy = false;
-    if (say === 'undo') { if (before) db = before; before = null; } else { before = db; const on = db.online; db = say === 'empty' ? fresh() : samples(); db.online = on; }
-    store(); document.querySelector('dialog[open]')?.close(); changed(); soon();
+    if (say === 'undo') { if (before) db = before; before = null; } else { before = structuredClone(db); const { online, drive, mail } = db; db = say === 'samples' ? samples() : fresh(); db.online = online; if (say === 'phone') Object.assign(db, { drive, mail }); }
+    store(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); changed(); soon();
   }
   if (say === 'hello') tell();
 });

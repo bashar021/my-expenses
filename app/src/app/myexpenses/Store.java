@@ -9,6 +9,7 @@ import android.os.Build;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -175,7 +176,7 @@ final class Store extends SQLiteOpenHelper {
 
     synchronized JSONObject status() throws JSONException {
         return new JSONObject().put("on", !meta("link").isEmpty()).put("wait", waiting()).put("last", number("last"))
-            .put("err", meta("err")).put("busy", Sync.busy);
+            .put("err", meta("err")).put("email", meta("link").startsWith(Sync.GOOGLE) ? meta("email") : "").put("busy", Sync.busy);
     }
 
     private long number(String k) { String v = meta(k); return v.isEmpty() ? 0 : Long.parseLong(v); }
@@ -243,9 +244,16 @@ final class Store extends SQLiteOpenHelper {
 
     synchronized void ackSettings(long u) { meta("setSent", String.valueOf(u)); }
 
-    /** The sheet has this version. If the expense changed meanwhile, `ver` is higher and it stays waiting. */
-    synchronized void ack(String id, long ver) {
-        getWritableDatabase().execSQL("UPDATE item SET acked=? WHERE id=?", new Object[] {ver, id});
+    /** The sheet has these versions. If an expense changed meanwhile, its `ver` is higher and it stays waiting. */
+    synchronized void ack(Map<String, Long> vers) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction(); // one write to storage, not one for every expense
+        try {
+            for (Map.Entry<String, Long> e : vers.entrySet()) db.execSQL("UPDATE item SET acked=? WHERE id=?", new Object[] {e.getValue(), e.getKey()});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     /** Compares with what the sheet really holds and queues anything missing or out of date there. */
@@ -267,12 +275,13 @@ final class Store extends SQLiteOpenHelper {
     }
 
     /** A different sheet knows nothing yet, so everything is sent to it. */
-    synchronized void connect(String link) {
+    synchronized void connect(String link, String email) {
         if (!link.equals(meta("link"))) {
             getWritableDatabase().execSQL("UPDATE item SET acked=0");
             meta("setSent", "0");
             meta("last", "0");
         }
+        meta("email", email);
         meta("link", link);
         meta("err", "");
         tell();

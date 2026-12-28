@@ -33,7 +33,7 @@ public final class BackupJob extends JobService {
         new Thread(() -> {
             Sync.Problem e;
             try {
-                e = Sync.run(Store.get(this), Sync.WEB, p.getJobId() == DAILY);
+                e = Sync.run(this, p.getJobId() == DAILY);
             } catch (RuntimeException broken) { // for example the phone's storage is full
                 e = new Sync.Problem("net");
             }

@@ -1,0 +1,7 @@
+# The app itself stays whole, so crash reports are readable and the screen can call `Phone`.
+-dontobfuscate
+-keep class app.myexpenses.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+# Only used by parts of the libraries that are dropped.
+-dontwarn java.lang.invoke.**
+-dontwarn androidx.**.R$*

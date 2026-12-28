@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Try My expenses</title>
-<meta name="claude:search" content="A clickable simulation of the My expenses phone app: spending, bank accounts and savings goals inside a phone frame. An internet switch and a practice sheet beside it show how offline use and backup behave. Sometimes called an app preview, demo or simulator.">
+<meta name="claude:search" content="A clickable simulation of the My expenses phone app: spending, bank accounts and savings goals inside a phone frame. An internet switch, pretend Google emails and a practice sheet beside it show how offline use, backup and moving to a new phone behave. Sometimes called an app preview, demo or simulator.">
 <style>
 :root{color-scheme:light dark;--bg:#1c2b26;--ink:#fff;--soft:#bfd0c8;--panel:#2a3d36;--line:#4a6358;--sun:#ffd54a;--off:#ff8a76;--paper:light-dark(#fff,#0f1715);--pink:light-dark(#14211c,#e9f1ed);--psoft:light-dark(#4f5f58,#a5b5ad);--pline:light-dark(#dbe5e0,#2c3b36)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -52,13 +52,14 @@ ul{margin:8px 0;padding-inline-start:20px;color:var(--soft);max-width:62ch}li{ma
     <p>These are the real screens of the phone app. Click around, add an expense, and open Accounts and Savings. It starts with made-up entries.</p>
     <section><button type="button" id="net" role="switch" aria-checked="true"><i></i><span id="nett">Internet is on</span></button>
       <p>Turn it off and keep adding expenses. They wait on the phone, then go to the sheet when you turn it on again.</p></section>
-    <section><div class="top"><h2>Practice sheet</h2><button type="button" id="link" class="b go">Connect practice sheet</button></div>
+    <section><div class="top"><h2>Practice sheet</h2><button type="button" id="link" class="b go">Sign in with a practice email</button></div>
       <p id="st" role="status"></p>
-      <div class="sheet" tabindex="0" role="region" aria-label="Practice sheet"><p id="none"></p><table id="tab" hidden><thead><tr><th>Date</th><th>What</th><th>Account</th><th id="ah">Amount</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+      <div class="sheet" id="box" tabindex="0" role="region" aria-label="Practice sheet"><p id="none"></p><table id="tab" hidden><thead><tr><th>Date</th><th>What</th><th>Account</th><th id="ah">Amount</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+    <section><h2>Try a new phone</h2><p>This empties the phone but leaves the practice sheet alone, as if you had just installed the app on another phone. Then press “Get my entries back” in the app and pick the same email.</p><button type="button" class="b" id="phone">Switch to a new phone</button></section>
     <section><h2>Start again</h2><div class="top" style="justify-content:start;margin-top:10px"><button type="button" class="b" id="empty">Empty app</button><button type="button" class="b" id="samples">Made-up entries</button><button type="button" class="b go" id="undo" hidden>Undo</button></div></section>
     <section><h2>What is different here</h2><ul>
       <li id="keep">What you enter is kept in this browser only. It is separate from the app on your phone.</li>
-      <li>The sheet is a pretend one. Nothing goes to Google.</li>
+      <li>The emails and the sheet are pretend ones. Nothing goes to Google.</li>
       <li>Backup is quick here. A real phone may wait a while to save battery.</li>
       <li>This does not check whether the app installs on your phone.</li></ul></section>
   </div>
@@ -76,9 +77,9 @@ const row = r => {
 function draw(m) {
   now = m; const s = m.sync;
   $('net').setAttribute('aria-checked', m.online); $('nett').textContent = m.online ? 'Internet is on' : 'Internet is off'; $('sig').textContent = m.online ? 'Online' : 'No internet';
-  $('link').textContent = s.on ? 'Disconnect' : 'Connect practice sheet'; $('link').className = s.on ? 'b' : 'b go'; $('link').disabled = !s.on && !m.online;
+  $('link').textContent = s.on ? 'Disconnect' : 'Sign in with a practice email'; $('link').className = s.on ? 'b' : 'b go'; $('link').disabled = !s.on && !m.online;
   const w = s.wait + (s.wait === 1 ? ' change' : ' changes');
-  $('st').textContent = note || (!s.on ? (m.online ? 'Not connected, so nothing is backed up.' : 'Turn the internet on to connect.') : s.busy ? 'Backing up now.' : s.wait ? (m.online ? w + ' about to be sent.' : w + ' waiting for internet.') : 'Everything on the phone is in the sheet.');
+  $('st').textContent = note || (!s.on ? (m.online ? (m.count ? 'This phone is not signed in. The sheet still holds the backup.' : 'Not signed in, so nothing is backed up.') : 'Turn the internet on to sign in.') : s.busy ? 'Backing up now.' : s.wait ? (m.online ? w + ' about to be sent.' : w + ' waiting for internet.') : 'Everything on the phone is in the sheet' + (m.mail ? ' of ' + m.mail : '') + '.');
   $('none').textContent = 'Rows appear here once the app has backed up.'; $('none').hidden = m.count > 0; $('tab').hidden = !m.count;
   $('ah').textContent = 'Amount' + (m.cur ? ' (' + m.cur + ')' : ''); $('rows').replaceChildren(...m.rows.map(row)); $('undo').hidden = !m.canUndo;
   if (!m.kept) $('keep').textContent = 'This browser is not letting the page keep anything, so your entries go when you close it.';
@@ -90,12 +91,13 @@ async function save(f) {
 addEventListener('message', e => {
   if (e.source !== app.contentWindow || e.data?.from !== 'try-phone') return;
   if (e.data.file) save(e.data.file);
-  else if (e.data.wrongCode) { note = 'Real codes do not work here, and yours was not sent anywhere. Use the Connect practice sheet button.'; if (now) draw(now); }
+  else if (e.data.wrongCode) { note = 'Real sheet addresses do not work here, and yours was not sent anywhere. Use the practice email button.'; if (now) draw(now); }
+  else if (e.data.see) { $('box').scrollIntoView({ block: 'center' }); $('box').focus(); }
   else draw(e.data);
 });
 const does = (id, fn) => $(id).addEventListener('click', () => { note = ''; fn(); });
 does('net', () => tell('online', !now?.online)); does('link', () => tell(now?.sync.on ? 'disconnect' : 'connect'));
-for (const id of ['back', 'empty', 'samples', 'undo']) does(id, () => tell(id));
+for (const id of ['back', 'empty', 'samples', 'undo', 'phone']) does(id, () => tell(id));
 const clock = () => { $('clock').textContent = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }; clock(); setInterval(clock, 10000);
 app.addEventListener('load', () => tell('hello')); tell('hello');
 }

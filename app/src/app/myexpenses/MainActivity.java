@@ -83,6 +83,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int code, int result, Intent in) {
+        if (SignIn.result(this, code, result, in)) return;
         String text = saving;
         if (code == SAVE) saving = null;
         if (result != RESULT_OK || in == null || in.getData() == null) return;
@@ -99,6 +100,22 @@ public final class MainActivity extends Activity {
             } catch (IOException | RuntimeException e) {
                 send(code == SAVE ? "fileSaved" : "fileOpened", code == SAVE ? false : "");
             }
+        }).start();
+    }
+
+    /** Google answered. `why` is empty when the app may use its own files in this person's Drive. */
+    void signedIn(String email, String why) {
+        if (!why.isEmpty()) { send("signedIn", why); return; }
+        new Thread(() -> {
+            Object r;
+            try {
+                JSONObject sheet = Google.findOrMake(this, email);
+                Store store = Store.get(this);
+                store.connect(Sync.GOOGLE + sheet.getString("id"), email);
+                BackupJob.daily(this);
+                r = new JSONObject().put("email", email).put("made", sheet.getBoolean("made"));
+            } catch (Sync.Problem e) { r = e.code; } catch (JSONException | RuntimeException e) { r = "google"; }
+            send("signedIn", r);
         }).start();
     }
 
@@ -156,21 +173,31 @@ public final class MainActivity extends Activity {
             String link = Sync.parse(code);
             if (link == null) { send("connected", "code"); return; }
             work("connected", () -> {
-                Sync.call(Sync.WEB, link, new JSONObject().put("op", "hello"));
-                store.connect(link);
+                Sync.call(link, new JSONObject().put("op", "hello"));
+                store.connect(link, "");
                 BackupJob.daily(MainActivity.this);
                 return "";
             });
         }
 
+        /** Google sign-in. With an empty `email` the person picks one. */
+        @JavascriptInterface public void signIn(String email) { runOnUiThread(() -> SignIn.start(MainActivity.this, email)); }
+
+        @JavascriptInterface public void openSheet() {
+            String link = store.meta("link");
+            if (!link.startsWith(Sync.GOOGLE)) return;
+            Uri at = Uri.parse("https://docs.google.com/spreadsheets/d/" + link.substring(Sync.GOOGLE.length()));
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, at)); } catch (RuntimeException e) { send("notOpened", null); } });
+        }
+
         @JavascriptInterface public void disconnect() {
-            store.connect("");
+            store.connect("", "");
             BackupJob.daily(MainActivity.this);
         }
 
         @JavascriptInterface public void backUpNow() {
             work("backedUp", () -> {
-                Sync.Problem p = Sync.run(store, Sync.WEB, true);
+                Sync.Problem p = Sync.run(MainActivity.this, true);
                 return p == null ? "" : p.code;
             });
         }
@@ -178,7 +205,7 @@ public final class MainActivity extends Activity {
         /** Reads the sheet. Answers with counts; the phone changes only with `apply` true. */
         @JavascriptInterface public void restore(boolean apply) {
             work(apply ? "restored" : "found", () -> {
-                JSONObject all = Sync.pull(Sync.WEB, store.meta("link"));
+                JSONObject all = Sync.pull(Sync.to(MainActivity.this, store.meta("link")));
                 JSONObject n = store.merge(all.getJSONArray("rows"), true, apply);
                 if (apply) store.settingsFromSheet(all.optJSONObject("settings"));
                 return n;

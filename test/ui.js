@@ -10,9 +10,11 @@ const bridge = () => {
     save: s => { if (db.full) return false; for (const r of JSON.parse(s)) { db.items[r.id] = { ...r, x: r.x || 0, u: Date.now(), w: 1 }; if (db.sync.on) db.sync.wait++; } return true; },
     settings: s => { if (db.full) return false; db.set = { ...JSON.parse(s), u: Date.now() }; return true; },
     addFromFile: (s, a) => JSON.stringify(merge(JSON.parse(s), a)),
+    signIn: e => { const r = e ? db.next || { email: e, made: false } : db.next; if (typeof r !== 'string') { db.sync.on = true; db.sync.err = ''; db.sync.email = r.email; } later('signedIn', r); },
+    openSheet: () => db.calls.push('open'),
     connect: c => { if (!c.includes('#')) return later('connected', 'code'); db.sync.on = true; later('connected', ''); },
     showing() {},
-    disconnect: () => { db.sync.on = false; },
+    disconnect: () => { db.sync.on = false; db.sync.email = ''; },
     backUpNow: () => { db.sync.wait = 0; db.sync.last = Date.now(); later('backedUp', db.sync.err); },
     restore: a => later(a ? 'restored' : 'found', merge(db.sheet || [], a)),
     saveFile: (n, t) => { db.file = t; later('fileSaved', true); }, openFile: () => later('fileOpened', db.open),
@@ -38,8 +40,18 @@ const bridge = () => {
   // the number pad, the day buttons, and undo right after adding
   await p.click('#add'); for (const d of ['1', '2', '3', '4', '5', '6', '<', '.', '5', '.', '0', '9']) await p.click(`#pad [data-d="${d}"]`); assert.equal(await p.inputValue('#amt'), '12,345.50'); assert.equal(await p.evaluate(() => document.activeElement.id), 'amt');
   await p.keyboard.press('Backspace'); await p.click('#days [data-ago="1"]'); assert.equal(await p.getAttribute('#days [data-ago="1"]', 'aria-pressed'), 'true'); await p.click('#form [type=submit]'); assert.equal(await T('#total'), '₹13,876'); assert.match(await T('#toast'), /₹12,345.50 saved/); await p.click('#undo'); assert.equal(await T('#total'), '₹1,530.50');
+  // Google sign-in: cancelled, not set up, a new sheet, open it, sign in again after a problem, disconnect
+  const google = async (next, re) => { await p.evaluate(n => { db.next = n; }, next); await p.click('#google'); await p.waitForFunction(s => new RegExp(s).test(document.getElementById('msg').textContent), re.source); };
+  await p.click('#remind-go'); await google('cancel', /No email was chosen/); await google('setup', /not switched on/); assert.ok(!await p.isVisible('#code')); await snap('4-google');
+  await google({ email: 'me@example.com', made: true }, /made a sheet named.*Everything is backed up/); assert.match(await T('#who'), /me@example\.com/); await p.click('#see'); assert.deepEqual(await p.evaluate(() => db.calls), ['open']); await snap('4-google-on');
+  await p.evaluate(() => { db.sync.err = 'gone'; onPhone({ what: 'changed' }); }); assert.match(await T('#binfo'), /no longer in your Google Drive/); await p.evaluate(() => { db.next = null; }); await p.click('#again'); await p.waitForSelector('#again', { state: 'hidden' });
+  await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#google')); await p.click('#more [data-close]');
+  // the same email on a new phone: entries come back by themselves
+  await p.evaluate(() => { window.mine = db.items; db.items = {}; db.sheet = [{ id: 'far1', a: 7000, c: 'Food', n: 'old phone', d: new Date().toLocaleDateString('en-CA'), u: 5, x: 0 }]; db.next = { email: 'me@example.com', made: false }; onPhone({ what: 'changed' }); });
+  await p.click('#welcome'); await p.waitForSelector('text=Welcome back. 1 entry is on this phone.'); await snap('4-welcome'); assert.equal(await p.textContent('#total'), '₹7');
+  await p.evaluate(() => { db.items = mine; db.sheet = []; db.next = null; Phone.disconnect(); onPhone({ what: 'changed' }); }); await p.click('#more [data-close]');
   // connect: wrong code, then right one with something to restore
-  await p.click('#open-more'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
+  await p.click('#open-more'); await p.click('#off summary'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
   await p.evaluate(() => { db.sheet = [{ id: 'old1', a: 5000, c: 'Food', n: 'from sheet', d: '2026-11-02', u: 5, x: 0 }]; });
   await p.fill('#code', 'https://x#k'); await p.click('#connect'); await p.waitForSelector('text=1 entry will be added'); await p.waitForTimeout(100); await snap('5-restore');
   await p.click('#yes'); await p.waitForSelector('text=Restored from your sheet'); assert.ok(await p.evaluate(() => !!db.items.old1));

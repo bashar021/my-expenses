@@ -1,7 +1,7 @@
 # Offline expense app (Android) implementation plan
 
 **Goal:** an installed Android app that keeps expenses on the phone and copies changes to the user's own Google Sheet when online, with restore.
-**Architecture:** no third-party libraries. Java shell: SQLite store, JobScheduler backup, one WebView screen from bundled assets. Sheet side: a script inside the user's sheet (doPost). Built with aapt2 + javac + d8 + apksigner (`build.sh`).
+**Architecture:** no third-party libraries (since version 5 only Google's sign-in library, see `google-sign-in.md`). Java shell: SQLite store, JobScheduler backup, one WebView screen from bundled assets. Sheet side: a script inside the user's sheet (doPost). Built with aapt2 + javac + d8 + apksigner (`build.sh`).
 
 ## Constraints
 - minSdk 26, targetSdk 34. Permissions: INTERNET, ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED only.

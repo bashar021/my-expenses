@@ -1,5 +1,6 @@
 package app.myexpenses;
 
+import android.content.Context;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,19 +16,32 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Sends waiting changes to the sheet, and reads the sheet back for a restore. */
+/**
+ * Sends waiting changes to the sheet, and reads the sheet back for a restore. The sheet is either one with our script in it,
+ * reached by its connection code, or one the app made in the person's Google Drive (link = "google:" and the sheet's id).
+ */
 final class Sync {
-    static final int BATCH = 200;
+    static final String GOOGLE = "google:";
+    private static final int SCRIPT_BATCH = 200, GOOGLE_BATCH = 1000;
     static volatile boolean busy;
 
-    /** `code`: net (no answer, try later), google (Google had a problem), busy, link, key, bad. */
+    /**
+     * `code`: net (no answer, try later), google (Google had a problem), busy, link, key, bad. With Google sign-in also signin (sign in
+     * again), notick (Drive box left unticked), gone (sheet deleted), trash, full, setup (app not registered with Google), play, cancel.
+     */
     static final class Problem extends Exception {
         final String code;
         Problem(String code) { super(code); this.code = code; }
         boolean passing() { return code.equals("net") || code.equals("google") || code.equals("busy"); }
     }
 
-    interface Http { String post(String url, String body) throws Problem; }
+    /** Answers index, pull and push. */
+    interface Backup { JSONObject call(JSONObject q) throws Problem; }
+
+    static Backup to(Context c, String link) {
+        if (link.startsWith(GOOGLE)) return new Google(c, Store.get(c).meta("email"), link.substring(GOOGLE.length()));
+        return q -> call(link, q);
+    }
 
     private static final Pattern CODE =
         Pattern.compile("https://script\\.google\\.com/(a/macros/[\\w.-]+/|macros/)(?:u/\\d+/)?(s/[\\w-]+/exec)#([0-9a-f]{40})");
@@ -38,10 +52,10 @@ final class Sync {
         return m.matches() ? "https://script.google.com/" + m.group(1) + m.group(2) + "#" + m.group(3) : null;
     }
 
-    static JSONObject call(Http http, String link, JSONObject q) throws Problem {
+    static JSONObject call(String link, JSONObject q) throws Problem {
         int cut = link.lastIndexOf('#');
         try {
-            String reply = http.post(link.substring(0, cut), q.put("key", link.substring(cut + 1)).toString()).trim();
+            String reply = post(link.substring(0, cut), q.put("key", link.substring(cut + 1)).toString()).trim();
             if (!reply.startsWith("{")) throw new Problem("link"); // a Google web page, not our script
             JSONObject r = new JSONObject(reply);
             if (r.optBoolean("ok")) return r;
@@ -53,23 +67,25 @@ final class Sync {
     }
 
     /** Backs up everything that is waiting. `check` first compares with the sheet. Returns null when done, or what went wrong. */
-    static synchronized Problem run(Store s, Http http, boolean check) {
+    static synchronized Problem run(Context c, boolean check) {
+        Store s = Store.get(c);
         String link = s.meta("link");
         if (link.isEmpty()) return null;
+        Backup b = to(c, link);
         busy = true;
         Store.tell();
         Problem p = null;
         try {
-            if (check) s.requeue(call(http, link, new JSONObject().put("op", "index")).getJSONObject("ids"));
+            if (check) s.requeue(b.call(new JSONObject().put("op", "index")).getJSONObject("ids"));
             boolean sent = check;
             while (link.equals(s.meta("link"))) {
-                List<JSONObject> rows = s.pending(BATCH);
+                List<JSONObject> rows = s.pending(link.startsWith(GOOGLE) ? GOOGLE_BATCH : SCRIPT_BATCH);
                 JSONObject set = s.pendingSettings();
                 if (rows.isEmpty() && set == null) {
                     if (sent) s.meta("last", String.valueOf(System.currentTimeMillis()));
                     break;
                 }
-                push(s, http, link, rows, set);
+                push(s, b, link, rows, set);
                 sent = true;
                 Store.tell();
             }
@@ -85,7 +101,7 @@ final class Sync {
         return p;
     }
 
-    private static void push(Store s, Http http, String link, List<JSONObject> rows, JSONObject set) throws Problem, JSONException {
+    private static void push(Store s, Backup b, String link, List<JSONObject> rows, JSONObject set) throws Problem, JSONException {
         Map<String, Long> vers = new HashMap<>();
         JSONArray out = new JSONArray();
         for (JSONObject o : rows) {
@@ -96,25 +112,26 @@ final class Sync {
         }
         JSONObject q = new JSONObject().put("op", "push").put("cur", s.meta("cur")).put("rows", out);
         if (set != null) q.put("settings", set);
-        JSONArray saved = call(http, link, q).getJSONArray("saved");
+        JSONArray saved = b.call(q).getJSONArray("saved");
         if (!link.equals(s.meta("link"))) return; // moved to another sheet meanwhile
-        int n = 0;
+        Map<String, Long> done = new HashMap<>();
         for (int i = 0; i < saved.length(); i++) {
             Long v = vers.get(saved.getString(i));
-            if (v != null) { s.ack(saved.getString(i), v); n++; }
+            if (v != null) done.put(saved.getString(i), v);
         }
-        if (n < vers.size()) throw new Problem("bad"); // never go round forever on rows the sheet does not accept
+        s.ack(done);
+        if (done.size() < vers.size()) throw new Problem("bad"); // never go round forever on rows the sheet does not accept
         if (set != null) s.ackSettings(set.getLong("u"));
     }
 
     /** Everything in the sheet: {rows, settings}. Changes nothing on the phone. */
-    static JSONObject pull(Http http, String link) throws Problem {
+    static JSONObject pull(Backup b) throws Problem {
         try {
             JSONArray all = new JSONArray();
             JSONObject set = null;
             int from = 0;
             do {
-                JSONObject r = call(http, link, new JSONObject().put("op", "pull").put("from", from));
+                JSONObject r = b.call(new JSONObject().put("op", "pull").put("from", from));
                 JSONArray a = r.getJSONArray("rows");
                 for (int i = 0; i < a.length(); i++) all.put(a.get(i));
                 set = r.optJSONObject("settings");
@@ -129,7 +146,7 @@ final class Sync {
     }
 
     /** The real connection. Google answers a script call with a redirect to a one-time address that must be read with GET. */
-    static final Http WEB = (url, body) -> {
+    private static String post(String url, String body) throws Problem {
         try {
             String at = url, send = body;
             for (int hop = 0; hop < 6; hop++) {
@@ -164,9 +181,9 @@ final class Sync {
         } catch (IOException e) {
             throw new Problem("net");
         }
-    };
+    }
 
-    private static String read(InputStream in) throws IOException {
+    static String read(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] b = new byte[16384];
         for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
