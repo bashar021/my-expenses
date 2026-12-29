@@ -24,5 +24,8 @@ Google only answers apps it knows: package name plus the SHA-1 of the signing ke
 
 A phone sees the sheet from an earlier phone because both use the same project. Keep the project, and never call `revokeAccess`. Google deletes a client that nobody has used [for six months](https://support.google.com/cloud/answer/15549257).
 
+## When Google refuses
+Google closes its screen as "cancelled" and puts the reason in the answer that comes back, for example `[8] UNREGISTERED_ON_API_CONSOLE` ([seen in another app](https://github.com/apoorvdarshan/fud-ai/issues/649)). Version 5 looked only at "cancelled" and said that no email was chosen. Since version 6 the app reads the reason and shows it with Google's number: 10 and "unregistered" mean the setup above, 8 mostly too, 7 is the network.
+
 ## Checked and not checked
 Checked on an emulator, against a stand-in for Drive and Sheets (`test/google-api.js`): everything above. The requests are also compared with Google's published description of the Sheets API when `SCHEMAS` is set. On an emulator with Google's own services, the app opens the phone's real account list, and Google answers that the app is not registered yet, which the app reports in plain words. Not checked: a real Google account, so also not that a second phone finds the sheet there. Google's documents do not say it in one sentence; [an rclone test](https://forum.rclone.org/t/google-drive-changing-client-id-and-scope-drive-file-write-access/6693) shows that access goes with the project.

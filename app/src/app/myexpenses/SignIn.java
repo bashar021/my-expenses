@@ -47,12 +47,13 @@ final class SignIn {
         }
         if (code != ALLOW) return false;
         String email = Store.get(a).meta("asking");
-        if (result != Activity.RESULT_OK || in == null || email.isEmpty()) { a.signedIn(null, "cancel"); return true; }
-        try {
+        if (in == null || email.isEmpty()) { a.signedIn(null, "closed"); return true; }
+        try { // also when the result is "cancelled": Google puts its reason for refusing in the same place
+
             AuthorizationResult r = Identity.getAuthorizationClient(a).getAuthorizationResultFromIntent(in);
             a.signedIn(email, granted(r) ? "" : "notick");
         } catch (ApiException e) {
-            a.signedIn(null, why(e));
+            a.signedIn(null, refused(e));
         }
         return true;
     }
@@ -60,7 +61,7 @@ final class SignIn {
     private static void allow(MainActivity a, String email) {
         Store.get(a).meta("asking", email); // Android may close the app while Google's screen is open
         Identity.getAuthorizationClient(a).authorize(request(email)).addOnCompleteListener(t -> {
-            if (!t.isSuccessful()) { a.signedIn(null, why(t.getException())); return; }
+            if (!t.isSuccessful()) { a.signedIn(null, refused(t.getException())); return; }
             AuthorizationResult r = t.getResult();
             if (!r.hasResolution()) { a.signedIn(email, granted(r) ? "" : "notick"); return; }
             try {
@@ -100,9 +101,17 @@ final class SignIn {
         }
     }
 
+    /** Like `why`, for a person who is waiting. Adds Google's number, so that they can pass it on. */
+    private static String refused(Throwable e) {
+        int n = e instanceof ApiException ? ((ApiException) e).getStatusCode() : -1;
+        String w = why(e);
+        return w.equals("cancel") ? "closed" : w.equals("google") ? "refused " + n : w + " " + n;
+    }
+
     /** Google's numbers (CommonStatusCodes) as our words. */
     private static String why(Throwable e) {
         int n = e instanceof ApiException ? ((ApiException) e).getStatusCode() : -1;
+        if (String.valueOf(e.getMessage()).matches("(?is).*(UNREGISTERED_ON_API_CONSOLE|not registered).*")) return "setup"; // comes with number 8
         switch (n) {
             case 7: case 14: case 15: case 20: return "net"; // network, interrupted, timeout, connection suspended
             case 1: case 2: case 3: case 9: case 17: return "play"; // Google Play services missing, old, off, or not usable

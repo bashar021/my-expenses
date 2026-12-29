@@ -346,7 +346,9 @@ const WHY = {
   gone: 'The backup sheet is no longer in your Google Drive. Sign in again to make a new one. Your entries are safe on this phone.',
   trash: 'The backup sheet is in the bin of your Google Drive. Open Google Drive, restore it from the bin, and then try again.',
   full: 'Your Google storage is full. Free some space in Google, and the backup will go on.',
-  setup: 'Google sign-in is not switched on for this app yet. Until then, use a sheet address or a backup file.',
+  setup: 'Google does not know this app yet. The one-time Google setup is not finished, one of its two values is not exactly right, or it needs a few more hours. Until then, use a sheet address or a backup file.',
+  refused: 'Google did not let this app in. Most often, the one-time Google setup is not finished or one of its two values is not exactly right. A new setup can also need a few hours.',
+  closed: 'Not connected. Google’s screen closed before the sign-in was finished. If it said “Access blocked”, the “Publish app” step of the Google setup is still missing.',
   play: 'This needs Google Play services. On this phone it is missing, switched off, or too old.',
   code: 'That is not a complete connection code. Copy all of it from the Connect tab. It starts with https and has a # in it.',
 };
@@ -652,7 +654,7 @@ const heard = {
     $('code').value = ''; load(); draw(); say('Connected. Backing up now.'); asked = true; Phone.restore(false); Phone.backUpNow();
   },
   signedIn(r) {
-    $('google').disabled = $('again').disabled = false; if (typeof r === 'string') return say(r === 'cancel' ? 'Not connected. No email was chosen.' : why(r));
+    $('google').disabled = $('again').disabled = false; if (typeof r === 'string') { const [w, n] = r.split(' '); return say(w === 'cancel' ? 'Not connected. No email was chosen.' : why(w) + (n ? ` (Google’s number: ${n})` : '')); }
     load(); draw();
     if (r.made) {
       intro = (items.length ? '' : `No earlier backup was found for ${r.email}. If you used another email before, disconnect and pick that one. `) + 'The app made a sheet named “My expenses backup” in your Google Drive. ';

@@ -5,7 +5,7 @@
 **A small, fast expense tracker for Android that works offline and backs up to your own Google Sheet.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.5](https://img.shields.io/badge/version-1.5-0b4f43)
+![Version 1.6](https://img.shields.io/badge/version-1.6-0b4f43)
 ![APK size: about 240 KB](https://img.shields.io/badge/APK-about%20240%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 

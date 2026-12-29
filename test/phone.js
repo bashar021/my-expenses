@@ -77,7 +77,7 @@ const parts = {
     const click = i => js(`${el(i)}.click()`), now = async re => { await click('now'); return msg(re); }, items = async () => (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
     await srv('/reset'); await ctl('mode=ok&who=me@example.com&wipe=1'); net(true); sh('pm clear app.myexpenses'); await open();
     await add('250.50', 'Lunch'); await add('1200', '=1+1'); await add('5', '007'); await click('open-more');
-    await ctl('who=!cancel'); await click('google'); await msg(/No email was chosen/); await ctl('who=me@example.com&mode=off'); await click('google'); await msg(/not switched on/); assert.equal((await phone()).sync.on, false);
+    await ctl('who=!cancel'); await click('google'); await msg(/No email was chosen/); await ctl('who=me@example.com&mode=off'); await click('google'); await msg(/does not know this app/); assert.equal((await phone()).sync.on, false);
     await ctl('mode=lose'); await click('google'); await msg(/did not answer/); await ctl('mode=ok'); await click('google'); await msg(/Everything is backed up|Found your backup/); await settled(); // the answer about the new sheet was lost: no second sheet
     let f = await one(), r = await cells(); assert.equal(f.name, 'My expenses backup'); assert.deepEqual(f.tabs[0].hide, [6, 8]); assert.equal(f.tabs[1].hidden, true); assert.deepEqual(f.tabs[0].rows[0].slice(0, 4), ['Date', 'Category', 'Note', 'Amount']);
     assert.deepEqual(r.map(c => [c[2], c[3], c[5], c[8]]), [['Lunch', 250.5, '', 'Expense'], ['=1+1', 1200, '', 'Expense'], ['007', 5, '', 'Expense']]); const d = JSON.parse(r[0][7]).d; assert.equal(new Date((r[0][0] - 25569) * 864e5).toISOString().slice(0, 10), d);
