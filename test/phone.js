@@ -110,10 +110,14 @@ async function upgrade(oldApk, newApk) {
   await mode('ok'); net(true); try { sh('pm uninstall app.myexpenses'); } catch { /* not there */ }
   execSync('adb install --no-incremental ' + oldApk); await srv('/reset'); await open();
   await add('250.50', 'before update'); await add('5', '007'); await connect(); await settled(); await js('goBack()');
-  net(false); await until('offline', () => js('!navigator.onLine')); await add('12', 'waiting during update');
+  net(false); await until('offline', () => js('!navigator.onLine')); await add('12', 'waiting during update'); await js(`Phone.settings(JSON.stringify({ cur: 'INR', budget: 5000000, cats: ['Rent'] }))`);
   const old = await phone(), key = l => l.map(x => [x.id, x.a, x.c, x.n, x.d, x.u].join()).sort();
   execSync('adb install -r --no-incremental ' + newApk); await open();
-  const p = await phone(); assert.deepEqual(key(p.items), key(old.items)); assert.equal(p.sync.wait, 1); assert.ok(p.sync.on); console.log('  expenses, link and the waiting change survived the update');
+  const p = await phone(); assert.deepEqual(key(p.items), key(old.items)); assert.equal(p.sync.wait, 1); assert.ok(p.sync.on); assert.deepEqual([p.set.budget, p.set.cats], [5000000, ['Rent']]); console.log('  expenses, link, settings and the waiting change survived the update');
+  // the new keys and a new category, on the real phone screen
+  const press = s => js(`document.querySelector(${JSON.stringify(s)}).click()`), read = i => js(`${el(i)}.innerText.trim()`);
+  await press('#add'); await press('#kday'); await press('#quick [data-ago="1"]'); assert.equal(await read('kday'), 'Yesterday'); await press('#catnew'); await js(`${el('cn')}.value='Bijli bill';${el('cn')}.dispatchEvent(new Event('input'))`); await press('#csave'); await press('#pad [data-d="7"]'); await press('#form [type=submit]');
+  const cat = (await phone()).items.find(x => x.c === 'Bijli bill'); assert.equal(cat.a, 7000); const look = (await phone()).set; assert.deepEqual([look.cats, look.look['Bijli bill']], [['Rent', 'Bijli bill'], ['zap', 48]]); await js(`Phone.save(${JSON.stringify('[]')})`); await press('#undo'); assert.equal((await phone()).items.length, old.items.length);
   const row = o => ({ c: '', n: '', d: '2026-12-28', k: '', k2: '', g: '', ...o });
   const rows = [row({ id: 'w1', t: 'W', a: 50000000, n: 'HDFC' }), row({ id: 'w2', t: 'W', a: 0, n: 'Cash' }), row({ id: 'g1', t: 'G', a: 20000000, n: 'Trip', k: 'w1' }), row({ id: 'i1', t: 'i', a: 1000000, k: 'w1' }),
     row({ id: 'm1', t: 'm', a: 2000000, k: 'w1', k2: 'w2' }), row({ id: 's1', t: 's', a: 9000000, g: 'g1', k: 'w1' }), row({ id: 'u1', t: 'e', a: 4000000, g: 'g1', k: 'w1', c: 'Fun', n: 'Hotel' })];
@@ -124,9 +128,9 @@ async function upgrade(oldApk, newApk) {
   assert.match(seen[0], /HDFC .45,000 .40,000 free · .5,000 set aside/); assert.match(seen[0], /Cash .2,000/); assert.match(seen[1], /.9,000 of .20,000 saved .4,000 used · .11,000 to go/);
   assert.equal(await save([row({ id: 'i2', t: 'i', a: 3000000, n: 'Gift', c: 'Income' })]), true); await sleep(1500); // income without an account changes no balance
   assert.equal(await tab('acc', 'accs'), seen[0]); const c = await tab('chart', 'charts'); assert.match(c, /Income .4,000 Expenses .4,267\.50/); assert.match(c, /Fun 94%/); console.log('  charts:', c.slice(0, 120));
-  net(true); await until('all in the sheet', async () => (await state()).rows.length === 11); await settled(); console.log('  sheet, columns after Data:', JSON.stringify((await state()).rows.slice(-3).map(r => r.slice(7))));
+  net(true); await until('all in the sheet', async () => (await state()).rows.length === 12); await settled(); console.log('  sheet, columns after Data:', JSON.stringify((await state()).rows.slice(-3).map(r => r.slice(7))));
   const all = (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
-  sh('pm clear app.myexpenses'); await open(); await connect(); await until('restored', async () => (await phone()).items.length === 11); await settled();
+  sh('pm clear app.myexpenses'); await open(); await connect(); await until('restored', async () => (await phone()).items.length === 11); await settled(); { const s = (await phone()).set; assert.deepEqual([s.cats, s.look, s.budget], [look.cats, look.look, 5000000]); console.log('  a new phone gets the categories and their pictures from the sheet'); }
   assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), all); await js('goBack()'); await sleep(500); assert.deepEqual([await tab('acc', 'accs'), await tab('save', 'goals')], seen);
 }
 (async () => {

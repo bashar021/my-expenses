@@ -28,7 +28,7 @@ const bridge = () => {
   const T = s => p.locator(s).innerText();
   const add = async (a, n, cat) => { await p.click('#add'); await p.fill('#amt', a); if (cat) await p.click(`#cats label:has-text("${cat}")`); await p.fill('#memo', n); await p.click('#form [type=submit]'); };
   await snap('1-empty');
-  await p.click('#add'); assert.ok(await p.isVisible('#kindf') && !await p.isVisible('#accf')); await p.click('#form [type=submit]'); assert.match(await T('#ferr'), /number/); await snap('2-add'); await p.keyboard.press('Escape');
+  await p.click('#add'); assert.ok(await p.isVisible('#kindf')); assert.equal(await T('#kacc'), 'Add account'); assert.equal(await T('#kday'), 'Today'); await p.click('#form [type=submit]'); assert.match(await T('#ferr'), /number/); await snap('2-add'); await p.keyboard.press('Escape');
   await add('250.50', 'Lunch with team', 'Food'); await add('1,200', '<b>=1+1</b>', 'Bills'); await add('80', 'Auto', 'Transport');
   assert.equal(await T('#total'), '₹1,530.50'); assert.ok((await T('#list')).includes('<b>=1+1</b>'));
   assert.ok(await p.isVisible('#remind')); await snap('3-list');
@@ -39,7 +39,7 @@ const bridge = () => {
   await p.click('.item:has-text("Auto")'); await p.click('#del'); assert.equal(await T('#total'), '₹1,450.50'); await p.click('#undo'); assert.equal(await T('#total'), '₹1,530.50');
   // the number pad, the day buttons, and undo right after adding
   await p.click('#add'); for (const d of ['1', '2', '3', '4', '5', '6', '<', '.', '5', '.', '0', '9']) await p.click(`#pad [data-d="${d}"]`); assert.equal(await p.inputValue('#amt'), '12,345.50'); assert.equal(await p.evaluate(() => document.activeElement.id), 'amt');
-  await p.keyboard.press('Backspace'); await p.click('#days [data-ago="1"]'); assert.equal(await p.getAttribute('#days [data-ago="1"]', 'aria-pressed'), 'true'); await p.click('#form [type=submit]'); assert.equal(await T('#total'), '₹13,876'); assert.match(await T('#toast'), /₹12,345.50 saved/); await p.click('#undo'); assert.equal(await T('#total'), '₹1,530.50');
+  await p.keyboard.press('Backspace'); await p.click('#kday'); await snap('2-date'); await p.click('#quick [data-ago="1"]'); assert.equal(await T('#kday'), 'Yesterday'); await p.click('#form [type=submit]'); assert.equal(await T('#total'), '₹13,876'); assert.match(await T('#toast'), /₹12,345.50 saved/); await p.click('#undo'); assert.equal(await T('#total'), '₹1,530.50');
   // Google sign-in: cancelled, not set up, a new sheet, open it, sign in again after a problem, disconnect
   const google = async (next, re) => { await p.evaluate(n => { db.next = n; }, next); await p.evaluate(() => document.getElementById('google').click()); await p.waitForFunction(s => new RegExp(s).test(document.getElementById('msg').textContent), re.source); };
   await p.click('#remind-go');
@@ -75,17 +75,17 @@ const bridge = () => {
   await p.emulateMedia({ colorScheme: 'light' });
   // accounts and savings
   const act = async (n, t) => { await p.click(`#accs [data-open]:has-text("${n}")`); await p.click(`#tacts [data-new=${t}]`); }, close = async () => { await p.click('#thing [data-close]'); };
-  const was = await T('#total'), save = () => p.click('#form [type=submit]'), ok = () => p.click('#thing [type=submit]'), pick = (b, n) => p.click(`#${b} label:has-text("${n}")`), tab = v => p.click(`#tabs [data-v=${v}]`);
+  const was = await T('#total'), save = () => p.click('#form [type=submit]'), ok = () => p.click('#thing [type=submit]'), pick = (b, n) => p.click(`#${b} label:has-text("${n}")`), tab = v => p.click(`#tabs [data-v=${v}]`), from = async (n, key = '#kacc') => { await p.click(key); await p.click(`#acc .pickrow:has-text("${n}")`); };
   const acc = async n => (await T(`#accs .card:has-text("${n}")`)).replace(/\s+/g, ' '), pot = async n => (await T(`#goals .card:has-text("${n}")`)).replace(/\s+/g, ' ');
   await tab('acc'); await snap('9-acc-empty');
   for (const [n, a] of [['HDFC', '50,000'], ['Cash', ''], ['Card', '-2000']]) { await p.click('#addthing'); await p.fill('#tn', n); await p.fill('#ta', a); await ok(); }
   await p.click('#addthing'); await p.fill('#tn', 'hdfc'); await ok(); assert.match(await T('#terr'), /already have/); await p.keyboard.press('Escape');
   assert.equal(await T('#total'), '₹48,000'); assert.match(await acc('Card'), /-₹2,000/);
   await act('HDFC', 'i'); await p.fill('#amt', '10000'); await p.fill('#memo', 'Salary'); await save(); assert.match(await acc('HDFC'), /₹60,000/);
-  await act('HDFC', 'm'); await pick('to', 'HDFC'); await p.fill('#amt', '1500'); await save(); assert.match(await T('#ferr'), /two different/); await snap('10-move'); await pick('to', 'Cash'); await save();
+  await act('HDFC', 'm'); await from('HDFC', '.side[data-at=k2]'); assert.ok(!/HDFC[^]*→ HDFC/.test(await T('#kacc')), 'never the same account twice'); await from('HDFC'); await from('Cash', '.side[data-at=k2]'); await p.fill('#amt', '1500'); await p.click('#swap'); assert.match(await T('#kacc'), /Cash\s+→ HDFC/); await p.click('#swap'); assert.match(await T('#sides'), /From[^]*HDFC[^]*₹58,500[^]*To[^]*Cash[^]*₹1,500/); await snap('10-move'); await save();
   assert.match(await acc('HDFC'), /₹58,500/); assert.match(await acc('Cash'), /₹1,500/); assert.equal(await T('#total'), '₹58,000');
   await tab('spend'); assert.equal(await T('#total'), was, 'money in and moves are not spending');
-  await p.click('#add'); await pick('acc', 'Cash'); await p.fill('#amt', '200'); await pick('cats', 'Food'); await save(); await tab('acc'); assert.match(await acc('Cash'), /₹1,300/);
+  await p.click('#add'); await from('Cash'); await p.fill('#amt', '200'); await pick('cats', 'Food'); await save(); await tab('acc'); assert.match(await acc('Cash'), /₹1,300/);
   await p.click('#accs [data-open]:has-text("Cash")'); assert.ok(!await p.isVisible('#ta')); await p.click('#tsum'); await p.fill('#ta', '1000'); await ok(); assert.match(await acc('Cash'), /₹1,000/); // corrected by hand
   await tab('save'); await snap('11-save-empty'); await p.click('#addthing'); await p.fill('#tn', 'Goa trip'); await p.fill('#ta', '20000'); await pick('tk', 'HDFC'); await ok();
   await p.click('#goals [data-new=s]'); await p.fill('#amt', '12000'); await save(); assert.match(await pot('Goa'), /₹12,000 of ₹20,000 saved ₹8,000 to go/);
@@ -105,11 +105,24 @@ const bridge = () => {
   await p.setViewportSize({ width: 320, height: 740 }); for (const v of ['acc', 'save', 'spend']) { await tab(v); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sideways scroll in ' + v); } await p.setViewportSize({ width: 360, height: 740 });
   // income from the main screen, with and without accounts
   const acc0 = async () => p.evaluate(() => { let b = 0; for (const x of Object.values(db.items)) if (!x.x) { if (x.n === 'Cash' && x.t === 'W' || x.t === 'i' && db.items[x.k]?.n === 'Cash' || db.items[x.k2]?.n === 'Cash') b += x.a; else if (db.items[x.k]?.n === 'Cash' && 'em'.includes(x.t)) b -= x.a; } return b / 1000; }), inc0 = await acc0();
-  await p.click('#addi'); assert.equal(await T('#ft'), 'Add income'); assert.ok(!await p.isVisible('#catf')); await pick('acc', 'Cash'); await p.fill('#amt', '7000'); await p.fill('#memo', 'Freelance'); const spentWas = await T('#total'); await save();
+  await p.click('#addi'); assert.equal(await T('#ft'), 'Add income'); assert.ok(!await p.isVisible('#catf')); await from('Cash'); assert.match(await T('#kacc'), /Cash/); await p.fill('#amt', '7000'); await p.fill('#memo', 'Freelance'); const spentWas = await T('#total'); await save();
   assert.equal(await T('#total'), spentWas, 'income is not spending'); assert.match(await T('#list .item:has-text("Freelance")'), /Income · Cash[^]*\+₹7,000/); await snap('17-income'); assert.equal(await acc0(), inc0 + 7000);
   await p.click('#list .item:has-text("Freelance")'); assert.equal(await T('#ft'), 'Edit income'); await p.fill('#amt', '6000'); await save(); assert.equal(await acc0(), inc0 + 6000);
-  await p.evaluate(() => { window.kept = db.items; db.items = {}; onPhone({ what: 'changed' }); }); await p.click('#addi'); assert.ok(!await p.isVisible('#accf')); await p.fill('#amt', '30000'); await save(); assert.match(await T('#inc'), /Income\s+₹30,000\s+Left\s+₹30,000/); assert.match(await T('#list .item'), /Income/);
+  await p.evaluate(() => { window.kept = db.items; db.items = {}; onPhone({ what: 'changed' }); }); await p.click('#addi'); assert.equal(await T('#kacc'), 'Add account'); assert.ok(!await p.isVisible('#sides')); await p.fill('#amt', '30000'); await save(); assert.match(await T('#inc'), /Income\s+₹30,000\s+Left\s+₹30,000/); assert.match(await T('#list .item'), /Income/);
   await add('40000', 'Laptop', 'Shopping'); assert.match(await T('#inc'), /Spent beyond income\s+₹10,000/);
+  // categories: made and changed where they are picked, kept in the backup file, and never lose an entry
+  const cset = () => p.evaluate(() => db.set), cnt = c => p.evaluate(c => Object.values(db.items).filter(x => !x.x && x.c === c).length, c), all0 = await T('#total');
+  await p.click('#add'); await p.click('#catnew'); await p.click('#csave'); assert.match(await T('#cerr'), /name/); await p.fill('#cn', 'shopping'); await p.click('#csave'); assert.match(await T('#cerr'), /already have Shopping/);
+  await p.fill('#cn', 'Bijli bill'); await snap('17-new-category'); await p.click('#csave'); assert.equal(await p.locator('#cats :checked').getAttribute('value'), 'Bijli bill'); assert.deepEqual((await cset()).look['Bijli bill'], ['zap', 48]); await p.fill('#amt', '10'); await save(); assert.equal(await cnt('Bijli bill'), 1);
+  await p.click('#add'); await p.click('#catall'); await snap('17-categories'); await p.click('#catl [data-c="Bijli bill"]'); await p.fill('#cn', '<b>Light</b>'); await p.click('#csave'); assert.equal(await cnt('<b>Light</b>'), 1); assert.equal(await cnt('Bijli bill'), 0); assert.ok((await T('#catl')).includes('<b>Light</b>'));
+  await p.click('#catl [data-c="<b>Light</b>"]'); await p.fill('#cn', 'Bills'); await p.click('#csave'); assert.match(await T('#cask'), /already have Bills/); await p.click('#cyes'); assert.equal(await cnt('Bills'), 1); assert.ok(!(await cset()).cats.includes('<b>Light</b>'));
+  await p.click('#catl [data-c="Shopping"]'); await p.click('#cdel'); await p.click('#cyes'); assert.equal(await cnt('Shopping'), 1); assert.ok((await cset()).hide.includes('Shopping')); await p.keyboard.press('Escape'); assert.ok(await p.isVisible('#form')); assert.ok(!(await T('#cats')).includes('Shopping'));
+  await p.click('#catnew'); await p.fill('#cn', 'Rent'); await p.click('#arts label:has([value=sofa])'); await p.click('#hues label:has([value="325"])'); await p.click('#csave'); assert.deepEqual((await cset()).look.Rent, ['sofa', 325]); await p.keyboard.press('Escape');
+  const looks = await cset(); await p.click('#open-more'); await p.click('#bk'); await p.waitForTimeout(50); await p.evaluate(() => { db.open = db.file; db.set = {}; db.items = {}; onPhone({ what: 'changed' }); }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); await p.click('#more [data-close]'); for (const k of ['cats', 'look', 'hide']) assert.deepEqual((await cset())[k], looks[k], k);
+  await p.click('#list .item:has-text("Shopping")'); assert.equal(await p.locator('#cats :checked').getAttribute('value'), 'Shopping', 'an old entry keeps its removed category'); await p.keyboard.press('Escape');
+  await p.click('#list .item:has-text("₹10")'); await p.click('#del'); assert.equal((await T('#total')), all0);
+  // the calendar: another month, and the entry goes there; the next entry starts at today again
+  await p.click('#add'); await p.click('#kday'); await p.click('#calt'); await p.click('#calp'); await p.click('#cal [data-m$="-03"]'); await p.click('#cal [data-v$="-05"]'); assert.match(await T('#kday'), /5 Mar 20/); await p.fill('#amt', '3'); await p.fill('#memo', 'long ago'); await save(); assert.match(await T('#toast'), /5 Mar/); assert.match(await p.evaluate(() => Object.values(db.items).find(x => x.n === 'long ago').d), /-03-05$/); await p.click('#undo'); await p.click('#add'); assert.equal(await T('#kday'), 'Today'); await p.keyboard.press('Escape'); while (!await p.isDisabled('#next')) await p.click('#next');
   // charts: only income and expenses count
   await tab('chart'); assert.match(await T('.pair'), /Income\s+₹30,000\s+Expenses\s+₹40,000/);
   await p.evaluate(() => { const d = new Date(), k = n => { const e = new Date(d.getFullYear(), d.getMonth() - n, 3); return e.getFullYear() + '-' + String(e.getMonth() + 1).padStart(2, '0') + '-03'; };

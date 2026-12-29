@@ -5,12 +5,12 @@
 **A small, fast expense tracker for Android that works offline and backs up to your own Google Sheet.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.9](https://img.shields.io/badge/version-1.9-0b4f43)
-![APK size: about 240 KB](https://img.shields.io/badge/APK-about%20240%20KB-0b4f43)
+![Version 1.10](https://img.shields.io/badge/version-1.10-0b4f43)
+![APK size: about 250 KB](https://img.shields.io/badge/APK-about%20250%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 
 <img src="docs/screenshots/home.png" width="240" alt="Home screen: spent, income and money left this month, with spending by category">
-<img src="docs/screenshots/add-expense.png" width="240" alt="Add expense screen with a number pad and category pictures">
+<img src="docs/screenshots/add-expense.png" width="240" alt="Add expense screen with category pictures, and a number pad with keys for the date and the account">
 <img src="docs/screenshots/charts.png" width="240" alt="Charts screen comparing income and expenses over six months">
 
 </div>
@@ -22,6 +22,8 @@
 ## Features
 
 - **Quick to use.** Type an amount, pick a category, save. The last category and account are already chosen, and you can undo.
+- **Everything in the number pad.** One key opens a calendar and one picks the account. Both show the current choice.
+- **Your own categories.** Add, rename, join or remove them where you pick them, each with a picture and a colour.
 - **Works offline.** Every entry is saved on the phone first. No internet is needed to use the app.
 - **Syncs with your Google Sheet by itself.** Soon after every change, when internet returns, and once a day, also when the app is closed. The app shows the last sync, what is waiting and any problem.
 - **Every setup step is in the app.** One button sends the steps and the script link to your computer.
@@ -30,7 +32,7 @@
 - **Several accounts.** Keep a balance for each bank account and for cash, and move money between them.
 - **Savings goals.** Set money aside for something, then spend it when you have enough.
 - **Income and charts.** Compare income with expenses over 1, 6 or 12 months, and see where the money went.
-- **Monthly budget, your own categories, search, and a dark theme.**
+- **Monthly budget, search, and a dark theme.**
 
 You type account balances in yourself. The app does not connect to any bank.
 
@@ -41,6 +43,10 @@ You type account balances in yourself. The app does not connect to any bank.
 | <img src="docs/screenshots/accounts.png" width="160" alt="Accounts screen with two banks and cash"> | <img src="docs/screenshots/savings.png" width="160" alt="Savings screen with two goals and their progress"> | <img src="docs/screenshots/sign-in.png" width="160" alt="Settings screen with the steps to connect a Google Sheet"> | <img src="docs/screenshots/backup.png" width="160" alt="Settings screen with the sheet connected and the last sync time"> | <img src="docs/screenshots/home-dark.png" width="160" alt="Home screen in the dark theme"> |
 
 <sub>These are the app's real screens, captured in a browser with the [try-out page](#try-it-in-a-browser). The entries are made up, and the backup shown went to its practice sheet.</sub>
+
+| Choose the date | New category |
+|:---:|:---:|
+| <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
 
 ## Project status
 
@@ -150,7 +156,7 @@ flowchart LR
 - **One backup sheet per email.** The app looks for its earlier sheet first, and makes one only when Google confirms that there is none.
 - **Backup goes one way.** Editing the sheet does not change the app.
 
-The design notes have the details: [plan and sync protocol](docs/plan.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the version 4 redesign](docs/redesign.md).
+The design notes have the details: [plan and sync protocol](docs/plan.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the screens](docs/redesign.md).
 
 ## Privacy and security
 

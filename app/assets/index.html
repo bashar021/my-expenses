@@ -95,19 +95,39 @@ dialog input:not([type=radio]),dialog textarea,select{width:100%;min-height:50px
 .chips span,.chips button{display:grid;align-items:center;min-height:46px;padding:4px 16px;border-radius:14px;background:var(--card);font-weight:500}
 .chips :checked+span,.chips [aria-pressed=true]{background:var(--main);color:#fff}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--tint);border-radius:14px;padding:4px}.seg span,.seg button{display:grid;place-items:center;min-height:44px;border-radius:11px;text-align:center;background:none;padding:4px;font-weight:600}.seg :checked+span,.seg [aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
-.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pics span{display:grid;justify-items:center;gap:4px;padding:7px 2px 6px;border-radius:14px;font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere;border:2px solid transparent}.pics :checked+span{background:var(--card);border-color:var(--link);font-weight:700}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pics span{display:grid;justify-items:center;align-content:start;gap:4px;padding:7px 2px 6px;border-radius:14px;font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere;border:2px solid transparent;height:100%}.pics b{font-weight:inherit;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pics :checked+span{background:var(--card);border-color:var(--link);font-weight:700}
+.cath{display:flex;justify-content:space-between;align-items:center;margin:4px 0 2px}.cath h3{margin:0}.cath button{min-height:44px;background:none;color:var(--link);padding:4px 10px}.cath button svg{width:18px;height:18px}.cath div{display:flex;margin-inline-end:-10px}
 :focus-visible+span{outline:3px solid var(--link);outline-offset:1px}
 #form{max-height:100vh;height:min(100vh,760px)}#form form{height:100%;display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-#kindf legend{height:0;padding:0;overflow:hidden}
+#kindf legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#form .top.new{grid-template-columns:48px minmax(0,1fr) 0}#form .top.new h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#form .top.new #del{display:none}#form .top.new>button{width:48px;padding:0;display:grid;place-items:center;margin-inline-start:-12px}#kinds .seg button{padding:4px}
 @media(prefers-color-scheme:dark){.seg :checked+span,.seg [aria-pressed=true]{background:var(--main);color:#fff}}
 #money{display:grid;grid-template-columns:auto minmax(0,max-content);justify-content:center;align-items:center;gap:6px;font:600 40px/1 var(--num);padding:10px 0 6px}#money label{font:inherit;color:var(--soft);margin:0}
 #form #amt{border:0;background:none;padding:0;font:600 44px/1.2 var(--num);min-height:56px;max-width:78vw;text-align:start;outline:0;caret-color:var(--link)}
 #mid{flex:1;overflow:auto;margin:0 -16px;padding:0 16px 10px;border-top:1px solid var(--line)}
-#days{grid-auto-flow:row;grid-template-columns:max-content max-content minmax(132px,1fr);margin-bottom:4px}#day{min-height:46px!important;padding:4px 10px!important}
+/* note, and the keys: the date and the account sit in the number pad and show what is chosen */
+#noter{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:10px;color:var(--soft);border-top:1px solid var(--line);margin:0 -16px;padding:4px 16px 0}#noter svg{width:18px;height:18px}#form #memo{border:0;background:none;padding:0;min-height:44px;color:var(--ink);border-radius:4px}
+.pk{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:center;text-align:start;line-height:1.2}.pk svg{width:18px;height:18px;color:var(--link)}.pk b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.pk u{display:block;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pad button.pk{background:var(--tint);font:600 14px/1.2 system-ui,sans-serif;padding:4px 8px;place-items:center stretch}#pad button.pk.other{background:var(--sunbg);color:var(--sunink)}.pk.other svg{color:inherit}
+/* income and moves: where the money goes, with the balance after */
+.side{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:400}.side small{display:block;color:var(--soft);font-size:14px}.side b{overflow-wrap:anywhere}.side>span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+#swap{display:grid;place-items:center;margin:-8px auto -20px;width:48px;padding:0;border-radius:24px;position:relative;z-index:1;border:3px solid var(--page)}#swap svg{transform:rotate(90deg)}
+#usedb{display:flex;flex-wrap:wrap;margin:0 -8px 0 0}#usedb button{margin:0 8px 8px 0;background:var(--card);font-weight:500;min-height:44px}
+/* what the keys open */
+.sub{max-height:92vh}.sub .big{width:100%;margin-top:14px}
+#quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}#quick button{background:var(--card)}#quick [aria-pressed=true]{background:var(--main);color:#fff}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin-top:4px}#cal span{font-size:13px;color:var(--soft);padding:6px 0}#cal button{min-height:44px;padding:0;background:none;font-weight:500;font-variant-numeric:tabular-nums;border:2px solid transparent}#cal .now{border-color:var(--link);font-weight:700}#cal .far{color:var(--soft)}#cal [aria-pressed=true]{background:var(--main);color:#fff}
+#cal.months{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cal.months button{min-height:52px;background:var(--card)}#cal.months [aria-pressed=true]{background:var(--main)}
+#calh{display:grid;grid-template-columns:48px 1fr 48px;margin-top:10px}#calh button{background:none;padding:0}#calh button:not(#calt){display:grid;place-items:center}
+.pickrow{display:grid;grid-template-columns:42px minmax(0,1fr) 24px;gap:12px;align-items:center;width:100%;min-height:62px;background:none;border-radius:0;padding:8px 0;text-align:start;font-weight:500}.pickrow+.pickrow{border-top:1px solid var(--line)}.pickrow span{overflow-wrap:anywhere}.pickrow em{display:block;font-style:normal;font-size:14px;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}.pickrow svg:last-child{color:var(--link)}
+#cate{height:min(100vh,760px)}#cate form{height:100%;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom))}#cbody{flex:1;overflow:auto;margin:0 -16px;padding:0 16px 12px}
+#cname{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}#cname .tile{width:64px;height:64px;border-radius:20px}#cname .tile svg{width:32px;height:32px}#cname label{margin-top:0}
+#hues{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}#hues label,#arts label{position:relative;margin:0;cursor:pointer}#hues input,#arts input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}#hues span{display:block;height:44px;border-radius:12px;background:hsl(var(--h),55%,52%);border:4px solid var(--page)}#hues :checked+span{box-shadow:0 0 0 3px var(--ink)}
+#arts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#arts span{display:grid;place-items:center;height:48px;border-radius:14px;background:var(--card)}#arts :checked+span{background:hsl(var(--h),var(--ts),var(--tl));color:hsl(var(--h),70%,var(--tk));box-shadow:0 0 0 2px var(--link)}
+#cask{background:var(--sunbg);color:var(--sunink);border-radius:14px;padding:12px 14px;margin-top:12px}#cask p{margin:0}#cask .acts{margin-top:10px}#cask button{background:var(--card);color:var(--ink)}
 #ginfo{background:var(--sunbg);color:var(--sunink);border-radius:12px;padding:10px 14px;margin:14px 0 0}
-#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:8px}#pad button{min-height:50px;padding:0;background:var(--card);font:500 22px var(--num);display:grid;place-items:center;touch-action:manipulation}#pad .main{grid-row:span 3;background:var(--main);font:700 18px system-ui,sans-serif}#pad [data-d="<"]{background:var(--tint)}
-.typing #pad{grid-template-columns:1fr}.typing #pad [data-d]{display:none}.typing #pad .main{grid-row:auto}
-@media(max-height:620px){#pad button{min-height:44px}#money{padding:2px 0}#form #amt{font-size:36px;min-height:46px}.pics .tile{width:34px;height:34px}}
+#pad{display:grid;grid-template-columns:1fr 1fr 1fr 1.95fr;gap:6px;padding-top:8px}#pad button{min-height:50px;padding:0;background:var(--card);font:500 22px var(--num);display:grid;place-items:center;touch-action:manipulation}#pad .main{background:var(--main);font:700 18px system-ui,sans-serif}#pad [data-d="<"]{background:var(--tint)}
+.typing #pad{grid-template-columns:1fr}.typing #pad [data-d],.typing #pad .pk{display:none}.typing #pad .main{grid-row:auto}
+@media(max-height:660px){#pad button{min-height:44px}#money{padding:2px 0}#form #amt{font-size:36px;min-height:46px}.pics .tile{width:34px;height:34px}}
 .err{color:var(--bad);font-weight:600;margin:4px 0 8px;text-align:center}
 #tnow{text-align:center;margin:0 0 4px}#tnow b{display:block;font:600 38px/1.2 var(--num);overflow-wrap:anywhere}#tnow span{color:var(--soft)}
 .tag{font:600 13px/1 system-ui,sans-serif;padding:5px 9px;border-radius:99px;background:var(--tint);color:var(--ink);margin-inline-start:auto}.tag.good{background:var(--main);color:#fff}.tag.bad{background:var(--badbg);color:var(--bad)}.msg p{margin:4px 0 0}section h4{margin:18px 0 4px;font-size:16px}section ol,section ul{color:var(--soft);font-size:15px;margin:10px 0}section li b{color:var(--ink)}section ul{padding-inline-start:20px}
@@ -168,6 +188,48 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
 <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+<symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+<symbol id="i-washing-machine" viewBox="0 0 24 24"><path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/></symbol>
+<symbol id="i-sofa" viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+<symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></symbol>
+<symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+<symbol id="i-hand-coins" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-fuel" viewBox="0 0 24 24"><line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></symbol>
+<symbol id="i-train-front" viewBox="0 0 24 24"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-baby" viewBox="0 0 24 24"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-hand-heart" viewBox="0 0 24 24"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z"/></symbol>
+<symbol id="i-moon-star" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+<symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+<symbol id="i-paw-print" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></symbol>
+<symbol id="i-flower-2" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"/></symbol>
+<symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 <symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
 </defs></svg>
 <header><div class="in">
@@ -201,19 +263,46 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 <div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button><button type="button" id="tclose" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
 
 <dialog id="form" aria-labelledby="ft"><form novalidate>
-  <div class="top"><button type="button" data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="ft"></h2><button class="ico" type="button" id="del" style="color:var(--bad)"><svg aria-hidden="true"><use href="#i-trash-2"/></svg>Delete</button></div>
-  <fieldset id="kindf"><legend>What happened</legend><div id="kinds" class="seg"></div></fieldset>
+  <div class="top" id="ftop"><button type="button" data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="ft"></h2><fieldset id="kindf"><legend>What happened</legend><div id="kinds" class="seg"></div></fieldset><button class="ico" type="button" id="del" style="color:var(--bad)"><svg aria-hidden="true"><use href="#i-trash-2"/></svg>Delete</button></div>
   <div id="money"><label for="amt"><span class="sr">Amount in </span><span id="curl"></span></label><input id="amt" inputmode="none" autocomplete="off" placeholder="0"></div>
   <p class="err" id="ferr" role="alert" hidden></p>
   <div id="mid">
     <p id="ginfo"></p>
-    <fieldset id="catf"><legend>Category</legend><div id="cats" class="pics"></div></fieldset>
-    <fieldset id="accf"><legend id="accl"></legend><div id="acc" class="chips"></div></fieldset>
-    <fieldset id="tof"><legend>To</legend><div id="to" class="chips"></div></fieldset>
-    <label for="day">Date</label><div id="days" class="chips"><button type="button" data-ago="0">Today</button><button type="button" data-ago="1">Yesterday</button><input id="day" type="date"></div>
-    <label for="memo">Note (optional)</label><input id="memo" maxlength="200" autocomplete="off">
+    <fieldset id="catf"><legend class="sr">Category</legend><div class="cath"><h3 aria-hidden="true">Category</h3><div><button type="button" class="ico" id="catnew"><svg aria-hidden="true"><use href="#i-plus"/></svg>New</button><button type="button" id="catall">Edit</button></div></div><div id="cats" class="pics"></div></fieldset>
+    <div id="sides"></div>
+    <div id="usedf"><h3>Used before</h3><div id="usedb"></div></div>
   </div>
-  <div id="pad"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="<" aria-label="Delete last digit"><svg aria-hidden="true"><use href="#i-delete"/></svg></button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button class="main" type="submit">Save</button><button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button><button type="button" data-d="." aria-label="Decimal point">.</button><button type="button" data-d="0">0</button><button type="button" data-d="00">00</button></div>
+  <div id="noter"><svg aria-hidden="true"><use href="#i-pencil"/></svg><input id="memo" maxlength="200" autocomplete="off" aria-label="Note" placeholder="Add a note"></div>
+  <div id="pad"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="<" aria-label="Delete last digit"><svg aria-hidden="true"><use href="#i-delete"/></svg></button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" class="pk" id="kday"><svg aria-hidden="true"><use href="#i-calendar-days"/></svg><span><b></b></span></button><button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button><button type="button" class="pk" id="kacc"><svg aria-hidden="true"><use href="#i-wallet"/></svg><span><b></b></span></button><button type="button" data-d="." aria-label="Decimal point">.</button><button type="button" data-d="0">0</button><button type="button" data-d="00">00</button><button class="main" type="submit">Save</button></div>
+</form></dialog>
+
+<dialog id="dayp" class="sub" aria-labelledby="dayt"><div>
+  <div class="top"><button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="dayt">Date</h2><span></span></div>
+  <div id="quick"><button type="button" data-ago="0">Today</button><button type="button" data-ago="1">Yesterday</button></div>
+  <div id="calh"><button type="button" id="calp"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button type="button" id="calt" aria-live="polite"></button><button type="button" id="caln"><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+  <div id="cal"></div>
+</div></dialog>
+
+<dialog id="accp" class="sub" aria-labelledby="accl"><div>
+  <div class="top"><button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="accl"></h2><span></span></div>
+  <div id="acc" class="box"></div><button type="button" class="big" id="accnew">Add account</button>
+</div></dialog>
+
+<dialog id="catp" class="sub" aria-labelledby="catt"><div>
+  <div class="top"><button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="catt">Categories</h2><button type="button" class="ico" id="catnew2" style="color:var(--link)"><svg aria-hidden="true"><use href="#i-plus"/></svg>New</button></div>
+  <div id="catl" class="box"></div>
+</div></dialog>
+
+<dialog id="cate" class="sub" aria-labelledby="cett"><form novalidate>
+  <div class="top"><button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="cett"></h2><button type="button" id="cdel" style="color:var(--bad)">Remove</button></div>
+  <div id="cbody">
+    <div id="cname"><span id="cpic" aria-hidden="true"></span><div><label for="cn">Name</label><input id="cn" maxlength="30" autocomplete="off" placeholder="Such as Rent or Petrol"></div></div>
+    <p class="err" id="cerr" role="alert" hidden></p>
+    <div id="cask" role="alert" hidden><p></p><div class="acts"><button type="button" id="cyes"></button><button type="button" id="cno">Go back</button></div></div>
+    <fieldset><legend>Colour</legend><div id="hues"></div></fieldset>
+    <fieldset><legend>Picture</legend><div id="arts"></div></fieldset>
+  </div>
+  <button class="main" type="submit" id="csave"></button>
 </form></dialog>
 
 <dialog id="thing" aria-labelledby="tt"><form novalidate>
@@ -272,8 +361,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
     <div class="acts" style="margin-top:0"><button type="button" id="bk">Save backup file</button><button type="button" id="pick">Open backup file</button></div></section>
   <section><h3>Settings</h3>
     <label for="cur">Currency</label><select id="cur"></select><p>Changing this changes the symbol only. Amounts are not converted.</p>
-    <label for="budget">Monthly budget (optional)</label><div class="row"><input id="budget" inputmode="decimal" autocomplete="off" placeholder="No budget"><button type="button" id="bsave">Save</button></div>
-    <label for="newcat">Add your own category</label><div class="row"><input id="newcat" maxlength="30" autocomplete="off"><button type="button" id="cadd">Add</button></div><div id="mycats" style="margin-top:10px"></div></section>
+    <label for="budget">Monthly budget (optional)</label><div class="row"><input id="budget" inputmode="decimal" autocomplete="off" placeholder="No budget"><button type="button" id="bsave">Save</button></div></section>
 </div></dialog>
 
 <script>
@@ -338,7 +426,8 @@ function sortOut() {
 const nameOf = id => accounts.find(w => w.id === id)?.n || goals.find(g => g.id === id)?.n || '';
 const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const cur = () => CURS.includes(set.cur) ? set.cur : guessCur();
-const cats = () => [...BASE, ...(Array.isArray(set.cats) ? set.cats : [])];
+const own = () => Array.isArray(set.cats) ? set.cats : [], hid = () => Array.isArray(set.hide) ? set.hide : [];
+const cats = () => [...BASE.filter(c => !hid().includes(c)), ...own()];
 const byId = id => items.find(x => x.id === id);
 function put(x) { const ok = Phone.save(JSON.stringify([x])); load(); draw(); return ok; }
 function setCfg(o) { const ok = Phone.settings(JSON.stringify({ ...set, cur: cur(), ...o })); load(); draw(); if (!ok) say('Not saved. Your phone may be out of space.'); return ok; }
@@ -349,8 +438,15 @@ const theMonth = () => month || today().slice(0, 7);
 const text = (el, s) => { el.textContent = s; };
 const icon = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const tile = (n, h) => `<i class="tile" style="--h:${h}">${icon(n)}</i>`;
-const PICS = { Food: ['utensils', 28], Groceries: ['shopping-basket', 95], Transport: ['bus', 210], Bills: ['receipt-text', 48], Shopping: ['shopping-bag', 325], Health: ['heart-pulse', 355], Fun: ['ticket', 265], Other: ['shapes', 190] };
-const pic = c => tile(...(Object.prototype.hasOwnProperty.call(PICS, c) ? PICS[c] : ['tag', 165]));
+const HUES = [[355, 'Red'], [28, 'Orange'], [48, 'Yellow'], [95, 'Light green'], [150, 'Green'], [185, 'Teal'], [210, 'Blue'], [240, 'Indigo'], [280, 'Purple'], [325, 'Pink']];
+const ARTS = 'utensils coffee apple shopping-basket shopping-bag shirt gem scissors washing-machine house sofa hammer wrench zap droplet wifi smartphone tv receipt-text credit-card landmark hand-coins piggy-bank shield bus car fuel train-front plane bike heart users baby gift hand-heart moon-star heart-pulse pill dumbbell graduation-cap book-open briefcase ticket gamepad-2 music camera paw-print flower-2 tag shapes'.split(' ');
+// A picture for a name, until the person picks one. English, and the words people here use.
+const GUESS = [['graduation-cap', 240, /school|college|tuition|fees|exam|course|class/], ['house', 28, /rent|room|flat|hostel|kiraya/], ['landmark', 210, /emi|loan|bank|tax/], ['credit-card', 280, /credit|card/], ['zap', 48, /electric|bijli|power|light/], ['droplet', 210, /water|paani/], ['wifi', 185, /wifi|internet|broadband/], ['smartphone', 240, /mobile|phone|recharge/], ['fuel', 355, /petrol|diesel|fuel|cng/], ['train-front', 210, /metro|train/], ['plane', 185, /trip|travel|flight|holiday|tour/], ['car', 210, /car|cab|taxi|auto|uber|ola/], ['bike', 95, /bike|cycle|scooter/], ['pill', 355, /medic|dawa|pharm|pill/], ['heart-pulse', 355, /doctor|hospital|health/], ['dumbbell', 280, /gym|fitness|sport/], ['gem', 48, /gold|jewel|ring|silver/], ['shirt', 325, /cloth|shirt|dress|tailor/], ['washing-machine', 185, /laundry|wash/], ['shopping-bag', 325, /shop/], ['shopping-basket', 95, /grocer|vegetable|sabzi|ration|rashan|kirana|milk/], ['coffee', 28, /tea|chai|coffee|snack/], ['utensils', 28, /food|lunch|dinner|restaurant|eat|tiffin/], ['hammer', 28, /renovat|repair|paint|build/], ['sofa', 150, /furnitur|decor/], ['gift', 325, /gift|birthday|wedding|shaadi/], ['baby', 48, /baby|child|kid/], ['users', 150, /family|parent|friend/], ['heart', 325, /mom|mum|mother|dad|papa|father|amma|abbu|wife|husband|sister|brother/], ['hand-coins', 150, /udhar|lend|borrow|debt/], ['moon-star', 240, /eid|ramadan|ramzan|festival|diwali|puja/], ['hand-heart', 325, /charity|zakat|donat/], ['shield', 210, /insur|lic\b/], ['scissors', 280, /salon|hair|beauty|parlour/], ['paw-print', 28, /pet|dog|cat\b/], ['book-open', 28, /book|station/], ['tv', 240, /tv|netflix|ott|subscri/], ['ticket', 280, /movie|cinema|fun/], ['receipt-text', 48, /bill/], ['briefcase', 210, /office|work/], ['piggy-bank', 325, /saving|saved/]];
+const guess = n => { const g = GUESS.find(g => g[2].test(n.toLowerCase())); return g && [g[0], g[1]]; };
+const PICS = { Food: ['utensils', 28], Groceries: ['shopping-basket', 95], Transport: ['bus', 210], Bills: ['receipt-text', 48], Shopping: ['shopping-bag', 325], Health: ['heart-pulse', 355], Fun: ['ticket', 265], Other: ['shapes', 185] };
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const lookOf = c => { const l = set.look && has(set.look, c) && set.look[c]; return Array.isArray(l) && ARTS.includes(l[0]) && HUES.some(h => h[0] === l[1]) ? l : has(PICS, c) ? PICS[c] : guess(c) || ['tag', 165]; };
+const pic = c => tile(...lookOf(c));
 const KIND = { i: ['arrow-down-left', 160], m: ['arrow-left-right', 210], s: ['piggy-bank', 42], r: ['undo-2', 42] };
 const WHY = {
   net: 'No internet, or Google did not answer. It will be tried again by itself.',
@@ -505,36 +601,39 @@ $('charts').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowR
 $('charts').addEventListener('click', e => { const n = +e.target.dataset?.n; if (n) { range = n; at = -1; draw(); $('range').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } });
 
 /* ---------- add and edit ---------- */
+let acc = '', acc2 = '', day = '', which = 'k', order = [];
 let editing = null, dayTouched = false, kind = 'e', forGoal = '';
-const lastCat = () => { const l = spent.reduce((a, x) => !a || x.u > a.u ? x : a, null); return l && cats().includes(l.c) ? l.c : 'Food'; };
+const lastCat = () => { const l = spent.reduce((a, x) => !a || x.u > a.u ? x : a, null); return l && cats().includes(l.c) ? l.c : cats()[0]; };
 const lastAcc = () => entries.reduce((a, x) => bal[x.k] && (!a || x.u > a.u) ? x : a, null)?.k || accounts[0]?.id || '';
-const chips = (box, list, on, art) => { $(box).innerHTML = list.map(([v, n], i) => `<label><input type="radio" name="${box}" id="${box}${i}" value="${esc(v)}"${v === on ? ' checked' : ''}><span>${art ? art(v) : ''}${esc(n)}</span></label>`).join(''); };
+const chips = (box, list, on, art) => { $(box).innerHTML = list.map(([v, n], i) => `<label><input type="radio" name="${box}" id="${box}${i}" value="${esc(v)}"${v === on ? ' checked' : ''}><span>${art ? `${art(v)}<b>${esc(n)}</b>` : esc(n)}</span></label>`).join(''); };
 const inView = () => { for (const e of document.querySelectorAll('.chips :checked')) { const l = e.parentNode, b = l.parentNode; b.scrollLeft = l.offsetLeft - (b.clientWidth - l.offsetWidth) / 2; } };
+const usual = () => { const n = {}; for (const x of spent) n[x.c] = (n[x.c] || 0) + 1; return cats().map((c, i) => [c, i]).sort((a, b) => (n[b[0]] || 0) - (n[a[0]] || 0) || a[1] - b[1]).map(a => a[0]); }; // most used first
 const chosen = box => document.querySelector(`#${box} :checked`)?.value || '';
+const catChips = c => chips('cats', order.map(n => [n, n]), c, pic);
 const accList = () => accounts.map(w => [w.id, w.n]);
 /* id: the entry to change. Otherwise what: {t, k, g} for a new one. */
 function openForm(id, what = {}) {
   const x = id ? byId(id) : null; if (id && !x) return;
   editing = id || null; dayTouched = false; kind = x?.t || what.t || 'e'; forGoal = x?.g || what.g || '';
-  const c = x?.c && kind === 'e' ? x.c : lastCat(), names = cats(), k = x ? x.k || '' : what.k || lastAcc();
-  if (!names.includes(c)) names.push(c);
+  const c = x?.c && kind === 'e' ? x.c : lastCat(), k = x ? x.k || '' : what.k || lastAcc();
+  order = usual(); if (!order.includes(c)) order.push(c);
   chips('kinds', [['e', 'Expense'], ['i', 'Income'], ...(accounts.length > 1 ? [['m', 'Move']] : [])], kind);
-  chips('acc', [...accList(), ...(x && k && !bal[k] ? [[k, 'Removed account']] : []), ['', 'Not set']], k);
-  chips('to', [...accList(), ...(x?.k2 && !bal[x.k2] ? [[x.k2, 'Removed account']] : [])], x?.k2 || accounts.find(w => w.id !== k)?.id);
-  chips('cats', names.map(n => [n, n]), c, pic);
+  acc = k; acc2 = x?.k2 || accounts.find(w => w.id !== k)?.id || ''; day = x?.d || today(); catChips(c);
   text($('curl'), (new Intl.NumberFormat(cur() === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency: cur() }).formatToParts(0).find(p => p.type === 'currency') || { value: cur() }).value);
-  $('amt').value = x ? grouped(plain(x.a)) : ''; $('memo').value = x?.n || ''; $('day').value = x?.d || today();
-  $('ferr').hidden = true; $('del').style.visibility = x ? '' : 'hidden'; $('form').classList.remove('typing'); shape(); dayChips();
+  $('amt').value = x ? grouped(plain(x.a)) : ''; $('memo').value = x?.n || '';
+  $('ferr').hidden = true; $('del').style.visibility = x ? '' : 'hidden'; $('form').classList.remove('typing'); shape();
   if ($('thing').open) $('thing').close();
-  $('form').showModal(); $('mid').scrollTop = 0; inView(); fit(); $('amt').focus();
+  $('form').showModal(); $('mid').scrollTop = 0; $('cats').querySelector(':checked')?.parentNode.scrollIntoView({ block: 'nearest' }); fit(); $('amt').focus();
 }
 function shape() { // shows what this kind of entry needs
   const g = goals.find(g => g.id === forGoal), e = kind === 'e', on = !!accounts.length;
-  $('kindf').hidden = !!editing || !!forGoal || !'eim'.includes(kind);
-  $('catf').hidden = !e; $('accf').hidden = !on || !!forGoal; $('tof').hidden = kind !== 'm';
-  text($('accl'), { e: 'Paid from', i: 'Into', m: 'From' }[kind] || '');
-  $('acc').lastElementChild.hidden = kind === 'm'; $('memo').placeholder = kind === 'i' ? 'Such as Salary' : '';
-  if (kind === 'm' && !chosen('acc') && accounts.length) $('acc').querySelector('input').checked = true;
+  $('kindf').hidden = !!editing || !!forGoal || !'eim'.includes(kind); $('ftop').classList.toggle('new', !$('kindf').hidden); $('ft').hidden = false;
+  $('catf').hidden = !e;
+  if (kind === 'm') { if (!acc && on) acc = accounts[0].id; if (acc2 === acc) acc2 = accounts.find(w => w.id !== acc)?.id || ''; }
+  $('memo').placeholder = kind === 'i' ? 'Add a note, such as Salary' : 'Add a note';
+  const old = kind === 'i' && !editing ? [...new Set(entries.filter(x => x.t === 'i' && x.n).sort(newest).map(x => x.n))].slice(0, 6) : [];
+  $('usedf').hidden = !old.length; $('usedb').innerHTML = old.map(n => `<button type="button">${esc(n)}</button>`).join('');
+  keys();
   text($('ft'), (editing ? 'Edit ' : '') + { e: editing ? 'expense' : forGoal ? 'Use savings' : 'Add expense', i: editing ? 'income' : 'Add income', m: editing ? 'move' : 'Move money', s: editing ? 'saving' : 'Add to savings', r: editing ? 'money taken back' : 'Take money back' }[kind]);
   $('ginfo').hidden = !forGoal;
   if (forGoal) {
@@ -542,8 +641,104 @@ function shape() { // shows what this kind of entry needs
     text($('ginfo'), !g ? 'This was for a savings goal that you removed.' : kind === 's' ? `For ${g.n}.` + (b ? ` ${at} has ${money(b.all - b.kept)} free.` : '') : `${g.n} has ${money(goal[g.id].left)} saved` + (at ? `, kept in ${at}.` : '.') + (kind === 'r' ? ' Money you take back is free to spend again.' : ''));
   }
 }
+/* the two keys always show what will be saved; a day other than today stands out */
+const accName = k => nameOf(k) || (k ? 'Removed account' : 'No account');
+function keys() {
+  const now = day === today(), short = dayWord(day), role = { e: 'Paid from', i: 'Into', m: 'From and to' }[kind] || 'Account';
+  text($('kday').querySelector('b'), short); $('kday').classList.toggle('other', !now); $('kday').setAttribute('aria-label', `Date: ${now ? 'today' : longDay(day)}. Change`);
+  const a = !accounts.length && !acc ? 'Add account' : kind === 'm' ? `${accName(acc)} → ${accName(acc2)}` : accName(acc);
+  $('kacc').querySelector('b').innerHTML = kind === 'm' ? `<u>${esc(accName(acc))}</u><u>→ ${esc(accName(acc2))}</u>` : esc(a);
+  $('kacc').setAttribute('aria-label', `${role}: ${a}. Change`); $('kacc').disabled = !!forGoal; sides();
+}
+const longDay = d => local(d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function dayWord(d) { return d === today() ? 'Today' : d === ago(1) ? 'Yesterday' : local(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' }); }
+function sides() {
+  const p = parseAmt($('amt').value), a = p.a || 0, show = !forGoal && accounts.length && (kind === 'i' || kind === 'm'), box = $('sides'); box.hidden = !show; if (!show) return;
+  const card = (at, k, label, by) => `<button type="button" class="side" data-at="${at}">${tile(isCash(k) ? 'wallet' : 'landmark', 165)}<span><small>${label}</small><b>${esc(accName(k))}</b></span><span>${bal[k] ? (editing || !a ? `<small>Balance</small>${esc(money(bal[k].all))}` : `<small>After this</small><b>${esc(money(bal[k].all + by))}</b>`) : ''}</span></button>`;
+  box.innerHTML = kind === 'i' ? card('k', acc, 'Into', a) : card('k', acc, 'From', -a) + `<button type="button" id="swap" aria-label="Swap the two accounts">${icon('arrow-left-right')}</button>` + card('k2', acc2, 'To', a);
+}
+const isCash = k => /cash|wallet/i.test(nameOf(k));
+function openAcc(at) {
+  if (!accounts.length) return openThing('W');
+  which = at; const cur1 = at === 'k' ? acc : acc2;
+  text($('accl'), at === 'k2' ? 'Move to' : { e: 'Paid from', i: 'Goes into', m: 'Move from' }[kind] || 'Account');
+  const row = (k, n, b) => `<button type="button" class="pickrow" data-k="${esc(k)}" aria-pressed="${k === cur1}">${tile(!k ? 'x' : isCash(k) ? 'wallet' : 'landmark', 165)}<span>${esc(n)}${b ? `<em>${b}</em>` : ''}</span>${k === cur1 ? icon('check') : '<i></i>'}</button>`;
+  $('acc').innerHTML = accounts.map(w => row(w.id, w.n, esc(money(bal[w.id].all)))).join('') + (kind === 'm' ? '' : row('', 'No account', ''));
+  if (!$('accp').open) $('accp').showModal(); $('acc').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+}
+$('acc').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+  if (kind !== 'm') acc = k;
+  else if (which === 'k') { if (k === acc2) acc2 = acc; acc = k; } else { if (k === acc) acc = acc2; acc2 = k; }
+  $('accp').close(); keys();
+});
+$('accnew').addEventListener('click', () => { $('accp').close(); openThing('W'); });
+$('kacc').addEventListener('click', () => openAcc('k')); $('kday').addEventListener('click', () => openDay());
+$('sides').addEventListener('click', e => { if (e.target.closest('#swap')) { [acc, acc2] = [acc2, acc]; return keys(); } const at = e.target.closest('[data-at]')?.dataset.at; if (at) openAcc(at); });
+$('usedb').addEventListener('click', e => { if (e.target.closest('button')) $('memo').value = e.target.textContent; });
+/* ---------- calendar ---------- */
+let shows = '', byMonth = false;
+const firstDay = () => { try { const l = new Intl.Locale(navigator.language); return (l.getWeekInfo?.() || l.weekInfo).firstDay % 7; } catch { return 0; } };
+function openDay() { shows = day.slice(0, 7); byMonth = false; drawCal(); $('dayp').showModal(); $('cal').querySelector('[aria-pressed=true]')?.focus(); }
+function drawCal() {
+  const f = local(shows), y = f.getFullYear(), m = f.getMonth(), c = $('cal'); c.classList.toggle('months', byMonth);
+  for (const b of $('quick').children) b.setAttribute('aria-pressed', ago(+b.dataset.ago) === day);
+  $('calt').innerHTML = `${esc(byMonth ? y : f.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))} ${byMonth ? '' : '▾'}`; $('calt').setAttribute('aria-label', byMonth ? `${y}` : f.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '. Choose another month');
+  $('calp').setAttribute('aria-label', byMonth ? 'Year before' : 'Month before'); $('caln').setAttribute('aria-label', byMonth ? 'Next year' : 'Next month');
+  if (byMonth) { c.innerHTML = Array.from({ length: 12 }, (_, i) => { const v = y + '-' + pad(i + 1); return `<button type="button" data-m="${v}" class="${v === today().slice(0, 7) ? 'now' : ''}" aria-pressed="${v === day.slice(0, 7)}">${esc(new Date(y, i, 1).toLocaleDateString(undefined, { month: 'short' }))}</button>`; }).join(''); return; }
+  const w = firstDay(), skip = (f.getDay() - w + 7) % 7, n = new Date(y, m + 1, 0).getDate(), t = today();
+  c.innerHTML = Array.from({ length: 7 }, (_, i) => `<span aria-hidden="true">${esc(new Date(2023, 0, 1 + w + i).toLocaleDateString(undefined, { weekday: 'short' }))}</span>`).join('') + '<span></span>'.repeat(skip)
+    + Array.from({ length: n }, (_, i) => { const v = shows + '-' + pad(i + 1); return `<button type="button" data-v="${v}" class="${v === t ? 'now' : v > t ? 'far' : ''}" aria-pressed="${v === day}" aria-label="${esc(longDay(v))}${v === t ? ', today' : ''}">${i + 1}</button>`; }).join('');
+}
+const turn = n => { const f = local(shows); f.setMonth(f.getMonth() + (byMonth ? 12 * n : n)); shows = ymd(f).slice(0, 7); drawCal(); };
+$('calp').addEventListener('click', () => turn(-1)); $('caln').addEventListener('click', () => turn(1)); $('calt').addEventListener('click', () => { byMonth = !byMonth; drawCal(); });
+const setDay = d => { day = d; dayTouched = d !== today(); $('dayp').close(); keys(); };
+$('quick').addEventListener('click', e => { const n = e.target.dataset.ago; if (n) setDay(ago(+n)); });
+$('cal').addEventListener('click', e => { const { v, m } = e.target.dataset; if (v) setDay(v); else if (m) { shows = m; byMonth = false; drawCal(); } });
+/* ---------- categories: made and changed where they are picked ---------- */
+let was = '', artBy = false, hueBy = false, yes = null;
+const countOf = c => spent.filter(x => x.c === c).length, manyOf = n => n === 1 ? '1 expense' : n + ' expenses';
+const artNow = () => [document.querySelector('#arts :checked')?.value || 'tag', +(document.querySelector('#hues :checked')?.value || 165)];
+function drawAll() { $('catl').innerHTML = usual().map(c => `<button type="button" class="pickrow" data-c="${esc(c)}" aria-label="Change ${esc(c)}">${pic(c)}<span>${esc(c)}<em>${countOf(c) ? manyOf(countOf(c)) : 'Not used'}</em></span>${icon('chevron-right')}</button>`).join(''); }
+function look([a, h]) {
+  $('hues').innerHTML = HUES.map(([v, n]) => `<label><input type="radio" name="hue" value="${v}" aria-label="${n}"${v === h ? ' checked' : ''}><span style="--h:${v}"></span></label>`).join('');
+  $('arts').innerHTML = ARTS.map(n => `<label><input type="radio" name="art" value="${n}" aria-label="${n.replace(/-\d$/, '').replace(/-/g, ' ')}"${n === a ? ' checked' : ''}><span>${icon(n)}</span></label>`).join(''); preview();
+}
+function preview() { const [a, h] = artNow(); $('cpic').innerHTML = tile(a, h); $('arts').style.setProperty('--h', h); }
+function openCat(c) {
+  was = c || ''; artBy = hueBy = !!c; yes = null; $('cerr').hidden = $('cask').hidden = true; const l = c ? lookOf(c) : ['tag', 185];
+  text($('cett'), c ? 'Edit category' : 'New category'); text($('csave'), c ? 'Save changes' : 'Add category'); $('cdel').style.visibility = c && c !== 'Other' ? '' : 'hidden';
+  $('cn').value = was; $('cn').disabled = c === 'Other'; look([l[0], HUES.reduce((a, b) => Math.abs(b[0] - l[1]) < Math.abs(a - l[1]) ? b[0] : a, HUES[0][0])]);
+  $('cate').showModal(); $('cbody').scrollTop = 0; if (!c) $('cn').focus();
+}
+$('cn').addEventListener('input', () => { $('cerr').hidden = $('cask').hidden = true; const g = guess($('cn').value) || ['tag', 185]; if (artBy && hueBy) return; const [a, h] = artNow(); look([artBy ? a : g[0], hueBy ? h : g[1]]); });
+$('arts').addEventListener('change', () => { artBy = true; preview(); }); $('hues').addEventListener('change', () => { hueBy = true; preview(); });
+const askCat = (q, b, fn) => { text($('cask').firstElementChild, q); text($('cyes'), b); yes = fn; $('cask').hidden = false; $('cbody').scrollTop = 0; $('cyes').focus(); };
+$('cyes').addEventListener('click', () => yes?.()); $('cno').addEventListener('click', () => { $('cask').hidden = true; });
+/* Entries keep the name of their category, so a new name is written to each of them. */
+function refile(from, to) { const l = spent.filter(x => x.c === from).map(x => ({ ...x, c: to })); if (!l.length) return true; const ok = Phone.save(JSON.stringify(l)); if (pickCat === from) pickCat = ''; return ok; }
+function drop(c, o = {}) { const lk = { ...set.look }; delete lk[c]; return { cats: own().filter(x => x !== c), hide: BASE.includes(c) ? [...new Set([...hid(), c])] : hid(), look: lk, ...o }; }
+function doneCat(c, first) {
+  $('cate').close(); const now = chosen('cats'); drawAll();
+  order = [...new Set((first ? [c, ...order] : order.map(x => x === was ? c : x)).filter(x => cats().includes(x)))]; for (const x of usual()) if (!order.includes(x)) order.push(x);
+  catChips(first || now === was ? c || order[0] : now); if (first) { if ($('catp').open) $('catp').close(); $('mid').scrollTop = 0; }
+}
+$('cate').firstElementChild.addEventListener('submit', e => {
+  e.preventDefault(); const c = $('cn').value.trim().replace(/\s+/g, ' '), bad = m => { text($('cerr'), m); $('cerr').hidden = false; $('cn').focus(); };
+  if (!c) return bad('Give the category a name.');
+  const l = artNow(), same = cats().find(x => x !== was && x.toLowerCase() === c.toLowerCase());
+  if (same && !was) return bad(`You already have ${same}.`);
+  if (same) return askCat(`You already have ${same}. Move the ${manyOf(countOf(was))} from ${was} into ${same}? ${was} is then gone.`, 'Join them', () => { const n = was; if (refile(n, same) && setCfg(drop(n))) { was = n; doneCat(same); drawAll(); } });
+  if (!was) { if (setCfg({ cats: BASE.includes(c) ? own() : [...own(), c], hide: hid().filter(x => x !== c), look: { ...set.look, [c]: l } })) doneCat(c, true); return; }
+  if (c === was) { if (setCfg({ look: { ...set.look, [c]: l } })) doneCat(c); return; }
+  const o = drop(was); if (refile(was, c) && setCfg({ ...o, cats: BASE.includes(c) ? o.cats : own().includes(was) ? own().map(x => x === was ? c : x) : [...o.cats, c], hide: o.hide.filter(x => x !== c), look: { ...o.look, [c]: l } })) doneCat(c);
+});
+$('cdel').addEventListener('click', () => { const n = countOf(was); askCat(n ? `Remove ${was}? Its ${manyOf(n)} stay as they are, and you can no longer pick it for new ones.` : `Remove ${was}? No expense uses it.`, 'Remove', () => { if (setCfg(drop(was, { look: set.look || {} }))) doneCat(''); }); });
+$('catnew').addEventListener('click', () => openCat()); $('catnew2').addEventListener('click', () => openCat());
+$('catall').addEventListener('click', () => { drawAll(); $('catp').showModal(); $('catp').scrollTop = 0; });
+$('catl').addEventListener('click', e => { const c = e.target.closest('[data-c]')?.dataset.c; if (c) openCat(c); });
 const grouped = s => { const m = /^(\d*)(\.\d*)?$/.exec(s.replace(/,/g, '')); return !m ? s : (m[1] ? Number(m[1]).toLocaleString(cur() === 'INR' ? 'en-IN' : 'en-US') : '') + (m[2] || ''); };
-const fit = () => { const n = $('amt').value.length; $('amt').style.width = Math.max(1.4, n * .92 + .5) + 'ch'; $('amt').style.fontSize = n > 9 ? '30px' : ''; };
+const fit = () => { const n = $('amt').value.length; $('amt').style.width = Math.max(1.4, n * .92 + .5) + 'ch'; $('amt').style.fontSize = n > 9 ? '30px' : ''; if ($('form').open) sides(); };
 $('amt').addEventListener('input', fit);
 $('pad').addEventListener('mousedown', e => e.preventDefault()); // the amount or the note keeps the cursor, and nothing moves under the finger
 $('pad').addEventListener('click', e => {
@@ -555,8 +750,6 @@ $('pad').addEventListener('click', e => {
 $('form').addEventListener('focusin', e => { if (e.target.id === 'memo') { $('form').classList.add('typing'); setTimeout(() => $('memo').scrollIntoView({ block: 'nearest' }), 300); } else if (e.target.id === 'amt') $('form').classList.remove('typing'); }); // the phone's keyboard needs the room
 $('memo').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('memo')) $('form').classList.remove('typing'); }, 250));
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
-function dayChips() { for (const b of $('days').querySelectorAll('button')) b.setAttribute('aria-pressed', $('day').value === ago(+b.dataset.ago)); }
-$('days').addEventListener('click', e => { const n = e.target.dataset.ago; if (n) { $('day').value = ago(+n); dayTouched = n !== '0'; dayChips(); } });
 $('kinds').addEventListener('change', () => { kind = chosen('kinds'); shape(); });
 /* What the goal would hold if `old` became `now`. Money that was already used cannot be taken out from under it. */
 const leftAfter = (g, old, now) => { const v = x => !x ? 0 : x.t === 's' ? x.a : -x.a; return goal[g].left - v(old) + v(now); };
@@ -564,21 +757,20 @@ const fail = (m, f) => { text($('ferr'), m); $('ferr').hidden = false; f?.focus(
 $('form').firstElementChild.addEventListener('submit', e => {
   e.preventDefault();
   const p = parseAmt($('amt').value); if (p.err) return fail(p.err, $('amt'));
-  const d = !editing && !dayTouched ? today() : $('day').value; if (!realDate(d)) return fail('Choose a valid date.', $('day'));
+  const d = !editing && !dayTouched ? today() : day;
   const old = editing && byId(editing), g = goals.find(g => g.id === forGoal);
   const x = { id: editing || newId(), t: kind, a: p.a, c: kind === 'e' ? chosen('cats') || 'Other' : { i: 'Income', m: 'Move' }[kind] || 'Savings', n: $('memo').value.trim(), d,
-    k: forGoal ? (old ? old.k || '' : g?.k || '') : accounts.length ? chosen('acc') : old?.k || '', k2: kind === 'm' ? chosen('to') : '', g: forGoal };
+    k: forGoal ? (old ? old.k || '' : g?.k || '') : acc, k2: kind === 'm' ? acc2 : '', g: forGoal };
   if (kind === 'm' && x.k === x.k2) return fail('Choose two different accounts.');
   if (g) {
     const after = leftAfter(g.id, old, x), most = kind === 's' ? 0 : after + p.a;
     if (after < 0 && !(old && after >= goal[g.id].left)) return fail(kind === 's' ? 'Some of this money was already used, so the amount cannot be that low.' : `Only ${money(Math.max(0, most))} is saved for ${g.n}. Record the rest as a separate expense.`, $('amt'));
   }
   const fresh = !editing; if (!put(x)) return fail('Not saved. Your phone may be out of space.');
-  $('form').close(); const now = goal[forGoal]; if (fresh) toast(`${describe(x)[0]}, ${money(x.a)} saved`, () => put({ ...x, x: 1 }));
+  $('form').close(); const now = goal[forGoal]; if (fresh) toast(`${describe(x)[0]}, ${money(x.a)} saved${d === today() ? '' : ' on ' + dayWord(d)}`, () => put({ ...x, x: 1 }));
   if (view === 'spend') { month = d.slice(0, 7) === today().slice(0, 7) ? null : d.slice(0, 7); pickCat = ''; $('q').value = ''; draw(); }
   if (kind === 's' && g?.a && now.put >= g.a && now.put - p.a + (old?.a || 0) < g.a) toast(`${g.n} is fully saved. It is ready to use.`);
 });
-$('day').addEventListener('input', () => { dayTouched = true; dayChips(); });
 $('del').addEventListener('click', () => {
   const x = byId(editing); if (!x) return $('form').close();
   if (x.t === 's' && goal[x.g] && leftAfter(x.g, x, null) < 0) return fail('Some of this money was already used, so it cannot be deleted.');
@@ -619,8 +811,9 @@ $('thing').firstElementChild.addEventListener('submit', e => {
   if (v && !/^0*[.,]?0*$/.test(v)) { const p = parseAmt(v); if (p.err) return oops(p.err, $('ta')); a = neg ? -p.a : p.a; } else if (s && !W && neg) return oops('Enter an amount above zero.', $('ta'));
   if (W && x) a = s === start0 ? x.a : x.a + a - bal[id].all; // the start moves, so that the balance is what was typed
   const k = W ? '' : $('tkf').hidden ? x?.k || '' : chosen('tk');
-  if (!put({ id: id || newId(), t, a, n, c: W ? 'Account' : 'Savings goal', d: x?.d || today(), k, k2: '', g: '' })) return oops('Not saved. Your phone may be out of space.');
-  $('thing').close();
+  const fresh = id || newId();
+  if (!put({ id: fresh, t, a, n, c: W ? 'Account' : 'Savings goal', d: x?.d || today(), k, k2: '', g: '' })) return oops('Not saved. Your phone may be out of space.');
+  $('thing').close(); if (W && !id && $('form').open) { if (kind === 'm' && which === 'k2') acc2 = fresh; else acc = fresh; shape(); }
 });
 $('tdel').addEventListener('click', () => {
   const x = byId(thing.id); if (!x) return $('thing').close();
@@ -709,7 +902,7 @@ const heard = {
 window.onPhone = m => heard[m.what]?.(m.data);
 $('bk').addEventListener('click', () => {
   const l = items.map(({ w, x, ...v }) => v).sort((a, b) => a.d < b.d ? -1 : 1);
-  Phone.saveFile(`expenses-backup-${today()}.json`, JSON.stringify({ format: FORMAT, version: 2, savedAt: new Date().toISOString(), amountsIn: 'thousandths', count: l.length, total: l.reduce((t, x) => t + x.a, 0), settings: { cur: cur(), budget: set.budget || 0, cats: cats().slice(BASE.length) }, items: l }, null, 1));
+  Phone.saveFile(`expenses-backup-${today()}.json`, JSON.stringify({ format: FORMAT, version: 2, savedAt: new Date().toISOString(), amountsIn: 'thousandths', count: l.length, total: l.reduce((t, x) => t + x.a, 0), settings: { cur: cur(), budget: set.budget || 0, cats: own(), hide: hid(), look: set.look || {} }, items: l }, null, 1));
 });
 $('pick').addEventListener('click', () => Phone.openFile());
 function readBackup(t) {
@@ -719,7 +912,7 @@ function readBackup(t) {
   if (o.items.length !== o.count || o.items.reduce((t, x) => t + (x?.a || 0), 0) !== o.total) return { err: 'This backup is incomplete, so it wasn’t used.' };
   if (!o.items.length) return { err: 'There is nothing in this backup.' };
   const s = o.settings || {};
-  return { items: o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40) } };
+  return { items: o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40), hide: (Array.isArray(s.hide) ? s.hide : []).filter(c => BASE.includes(c) && c !== 'Other'), look: s.look && typeof s.look === 'object' && !Array.isArray(s.look) ? s.look : {} } };
 }
 
 /* ---------- settings and page controls ---------- */
@@ -727,20 +920,13 @@ function openMore() {
   say(''); $('plan').hidden = true;
   const names = Intl.DisplayNames && new Intl.DisplayNames(undefined, { type: 'currency' });
   $('cur').innerHTML = CURS.map(c => `<option value="${c}"${c === cur() ? ' selected' : ''}>${c} · ${esc(names ? names.of(c) : c)}</option>`).join('');
-  $('budget').value = set.budget ? plain(set.budget) : ''; mine(); draw(); $('more').showModal(); $('more').scrollTop = 0;
+  $('budget').value = set.budget ? plain(set.budget) : ''; draw(); $('more').showModal(); $('more').scrollTop = 0;
 }
-const mine = () => { $('mycats').innerHTML = cats().slice(BASE.length).map(c => `<button type="button" data-rm="${esc(c)}" aria-label="Remove ${esc(c)}">${esc(c)} ✕</button>`).join(''); };
 $('cur').addEventListener('change', e => { if (setCfg({ cur: e.target.value })) toast('Currency changed.'); });
 $('bsave').addEventListener('click', () => {
   if (!$('budget').value.trim()) { if (setCfg({ budget: 0 })) say('Budget removed.'); return; }
   const p = parseAmt($('budget').value); if (p.err) return say(p.err); if (setCfg({ budget: p.a })) say('Budget set to ' + money(p.a) + ' a month.');
 });
-$('cadd').addEventListener('click', () => {
-  const c = $('newcat').value.trim(); if (!c) return;
-  if (cats().some(x => x.toLowerCase() === c.toLowerCase())) return say('You already have that category.');
-  if (setCfg({ cats: [...cats().slice(BASE.length), c] })) { $('newcat').value = ''; mine(); say(c + ' added.'); }
-});
-$('mycats').addEventListener('click', e => { const c = e.target.closest('[data-rm]')?.dataset.rm; if (c && setCfg({ cats: cats().slice(BASE.length).filter(x => x !== c) })) { mine(); say(c + ' removed. Past expenses keep it.'); } });
 for (const i of ['open-more', 'remind-go', 'fix']) $(i).addEventListener('click', openMore);
 $('add').addEventListener('click', () => openForm()); $('addthing').addEventListener('click', () => openThing(view === 'acc' ? 'W' : 'G')); $('back').addEventListener('click', openMore);
 $('tlist').addEventListener('click', e => { const id = e.target.closest('[data-id]')?.dataset.id; if (id) openForm(id); });
@@ -754,7 +940,7 @@ $('prev').addEventListener('click', () => step(-1)); $('next').addEventListener(
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
 addEventListener('online', status); addEventListener('offline', status);
 window.goBack = () => {
-  const d = document.querySelector('dialog[open]'); if (d) { d.close(); return true; }
+  const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) { d.close(); return true; }
   if (view === 'spend') return false;
   view = 'spend'; draw(); return true;
 };
