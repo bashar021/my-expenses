@@ -1,5 +1,6 @@
 // Runs the test build (TEST=1 ./build.sh) on a connected Android device or emulator, with test/server.js running on this computer.
-// Usage: node test/phone.js [part ...]   parts: basics trouble closed restore google, and upgrade <old test.apk> <new test.apk> on its own
+// "file" also needs the practice Drive: test/cloud/build.sh, adb root, and adb shell pm install --force-queryable FILE (its file screen hides new apps otherwise).
+// Usage: node test/phone.js [part ...]   parts: basics trouble closed restore google file filenew filelost fileclosed restarted, and upgrade <old test.apk> <new test.apk> on its own
 const { execSync } = require('child_process'), assert = require('node:assert/strict');
 const sh = c => execSync('adb shell ' + JSON.stringify(c), { encoding: 'utf8' }).trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms)), srv = async p => (await fetch('http://127.0.0.1:8099' + p)).text();
@@ -30,6 +31,19 @@ const phone = async () => JSON.parse(await js('Phone.load()'));
 const net = on => sh('cmd connectivity airplane-mode ' + (on ? 'disable' : 'enable'));
 const settled = () => until('backed up', async () => { const s = (await phone()).sync; return s.on && !s.wait && !s.busy && !s.err; });
 const connect = () => js(`${el('open-more')}.click();${el('code')}.value=${JSON.stringify(' ' + CODE + '\n')};${el('connect')}.click()`);
+function practiceDrive() {
+  let picking = false;
+  const D = 'run-as app.practicedrive ', dir = 'files/drive/', NAME = 'My expenses backup.json', q = n => `'${dir}${n}'`;
+  const drive = m => sh(`${D}sh -c "echo ${m} > files/mode"`), raw = (n = NAME) => sh(D + 'cat ' + q(n)), book = () => JSON.parse(raw());
+  const click = i => js(`${el(i)}.click()`), items = async () => (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
+  const msg = re => until('message ' + re, async () => { const t = await js(`${el('msg')}.textContent`); return re.test(t) && t; }, 90000), now = async re => { await until('not busy', () => js(`${el('now')}.disabled ? false : (${el('msg')}.textContent = '', ${el('now')}.click(), true)`)); return msg(re); }; // the button is off while the phone backs up by itself
+  const find = re => { let x = ''; try { x = execSync('adb exec-out uiautomator dump /dev/tty', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+    const n = (x.match(/<node [^>]*>/g) || []).filter(n => / enabled="true"/.test(n)).find(n => [/ text="([^"]*)"/, / content-desc="([^"]*)"/].some(k => re.test(n.match(k)?.[1] || ''))); const b = n?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); return b && [(+b[1] + +b[3]) / 2, (+b[2] + +b[4]) / 2]; };
+  const tap = async re => { const [x, y] = await until('on screen ' + re, () => find(re), 90000); sh(`input tap ${x} ${y}`); await sleep(1500); };
+  const place = async re => { await tap(/^Show roots$/); await tap(re); }, make = async () => { await click('fnew'); await saveIn(); }, saveIn = () => until('saved', async () => { if (find(/^Close settings$/)) return true; const at = find(/^Save to$/) ? find(/^Practice Drive$/) : find(/^Practice Drive$/) ? find(/^SAVE$/i) : find(/^Show roots$/); if (at) { sh(`input tap ${at[0]} ${at[1]}`); await sleep(2500); } return false; }, 300000), 
+    /* the list of files ignores "input tap", so this is a real touch from the emulator */ choose = n => (picking = false, until('picked ' + n, async () => { if (find(/^Close settings$/)) return picking; const at = find(n) || find(/^Practice Drive$/) || find(/^Show roots$/); if (at) { picking = true; for (const on of [1, 0]) { execSync(`adb emu event mouse ${at[0]} ${at[1]} 0 ${on}`); await sleep(150); } await sleep(2500); } return false; }, 300000));
+  return { D, NAME, q, drive, raw, book, click, items, msg, now, find, tap, place, make, saveIn, choose };
+}
 const parts = {
   async basics() {
     await mode('ok'); net(true); sh('pm clear app.myexpenses'); await srv('/reset'); await open();
@@ -89,11 +103,47 @@ const parts = {
     await js(`Phone.settings(JSON.stringify({ cur: 'INR', budget: 5000000, cats: ['Rent'] }))`); await now(/Everything is backed up/);
     await ctl('mode=signin&expire=1'); sh('am force-stop app.myexpenses'); await open(); await click('open-more'); await now(/sign in again/); assert.ok(await js(`!${el('again')}.hidden && !${el('note')}.hidden`)); await ctl('mode=ok'); await click('again'); await msg(/Everything is backed up/); await settled();
     const old = await items(); assert.equal(old.length, 5);
-    await ctl('trash=1'); await now(/bin of your Google Drive/); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await msg(/bin of your Google Drive/); await one(); await ctl('trash=0'); assert.equal((await phone()).sync.on, false);
+    await ctl('trash=1'); await now(/bin of your Google Drive/); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await click('google'); await msg(/bin of your Google Drive/); await one(); await ctl('trash=0'); assert.equal((await phone()).sync.on, false);
     await click('google'); console.log('  new phone: ' + await msg(/Welcome back/)); assert.deepEqual(await items(), old); await one(); assert.equal((await phone()).set.budget, 5000000); assert.equal((await phone()).sync.wait, 0);
     await js(`Phone.save(JSON.stringify(Array.from({ length: 2300 }, (_, i) => ({ id: 'many' + i, a: 1000 + i, c: 'Food', n: 'n' + i, d: '2026-01-1' + i % 9, t: 'e' }))))`); let t = Date.now(); await now(/Everything is backed up/); await settled(); assert.equal(new Set((await cells()).map(c => c[6])).size, (await cells()).length); assert.equal((await cells()).filter(c => c[6].startsWith('many')).length, 2300); console.log('  2,300 entries sent in', Math.round((Date.now() - t) / 1000), 's');
     await ctl('who=other@example.com'); await click('leave'); await click('yes'); await click('google'); await msg(/made a sheet named/); await settled(); assert.equal((await G()).files.length, 2); // another email never touches the first one's sheet
-    await ctl('who=me@example.com'); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await msg(/Welcome back/); assert.equal((await items()).length, 2305); await js('goBack()');
+    await ctl('who=me@example.com'); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await click('google'); await msg(/Welcome back/); assert.equal((await items()).length, 2305); await js('goBack()');
+  },
+  /* One file in the practice Drive (test/cloud, installed beside the app), picked in Android's own file screen. */
+  async file() {
+    const { D, NAME, q, drive, raw, book, click, items, msg, now, find, tap, place, make } = practiceDrive();
+    net(true); sh(D + 'mkdir -p files/drive'); sh(D + 'sh -c "rm -f files/drive/* files/mode"'); sh('content query --uri content://app.practicedrive.files/root'); /* the first call wakes a newly installed app */ sh('pm clear app.myexpenses'); await open(); await add('250.50', 'Lunch'); await add('5', '007'); await click('open-more');
+    await click('fnew'); await until('file screen', () => find(/^Show roots$/)); sh('input keyevent BACK'); await sleep(1000); if (find(/^Show roots$/)) sh('input keyevent BACK'); await msg(/No file was chosen/);
+    await click('fnew'); await place(/^Downloads$/); await tap(/^SAVE$/i); await msg(/only on this phone/); assert.equal((await phone()).sync.on, false); assert.ok(!sh('ls /sdcard/Download').includes('expenses')); console.log('  a place on the phone itself is refused, and nothing is left there');
+    await make(); await msg(/file is made.*Everything is backed up/); assert.deepEqual([book().count, book().total, book().items.map(x => x.n)], [2, 255500, ['Lunch', '007']]);
+    await js('goBack()'); await add('99', 'automatic'); await until('job wrote it', () => book().count === 3); await settled(); console.log('  file made, first backup, automatic backup');
+    const x = (await phone()).items.find(i => i.n === '007'); await js(`Phone.save(${JSON.stringify(JSON.stringify([{ ...x, x: 1 }]))})`); await until('delete kept apart', () => book().gone.length === 1 && book().count === 2); await settled(); await click('open-more');
+    for (const [m, n] of [['half', 1], ['empty', 2], ['lost', 3]]) { drive(m); await add(String(n), 'during ' + m); await now(/Not backed up/); assert.ok((await phone()).sync.wait >= 1); drive('ok'); await now(/Everything is backed up/); assert.equal(book().count, 2 + n); } console.log('  a write that was cut short, came out empty or got lost is noticed and put right');
+    drive('late'); await add('4', 'slow drive'); await now(/Everything is backed up|Not backed up/); await until('arrived', () => book().count === 6); drive('ok'); await now(/Everything is backed up/); await settled();
+    const file = raw(); sh(D + `cp ${q(NAME)} files/keep.json`); // an older phone's contents appear in the file: they must survive the next write
+    const o = JSON.parse(file); o.items.push({ id: 'other1', a: 7000, c: 'Food', n: 'other phone', d: '2026-12-01', u: Date.now(), t: 'e', x: 0 }); o.count++; o.total += 7000; require('fs').writeFileSync('/tmp/other.json', JSON.stringify(o)); execSync('adb push /tmp/other.json /data/local/tmp/other.json'); sh('chmod 644 /data/local/tmp/other.json'); sh(D + `sh -c "cat /data/local/tmp/other.json > ${q(NAME)}"`);
+    await add('6', 'after the other phone'); await now(/Everything is backed up/); assert.ok(book().items.some(i => i.id === 'other1')); assert.equal(book().count, 8);
+  },
+  /* After "file": new phones, another file, a deleted file, a closed app. */
+  async filenew() {
+    const { D, NAME, q, raw, book, click, items, msg, now, tap, place, choose } = practiceDrive(), old = book().items.map(i => i.id).sort(); assert.equal(old.length, 8);
+    sh('pm clear app.myexpenses'); await open(); assert.equal((await items()).length, 0); await click('welcome'); await click('fold'); await choose(/^My expenses backup/); console.log('  new phone: ' + await msg(/Welcome back/)); assert.deepEqual((await items()).map(i => i.id).sort(), old); assert.deepEqual(book().items.map(i => i.id).sort(), old); await settled();
+    sh('pm clear app.myexpenses'); await open(); await add('8', 'typed before restoring'); await click('open-more'); await click('fold'); await choose(/^My expenses backup/); await until('offer', () => js(`!${el('plan')}.hidden`)); await until('added without losing any', () => book().count === 9); await click('yes'); await msg(/Restored from your backup file/); assert.equal((await items()).length, 9); await settled();
+    sh(D + `sh -c "echo hello > files/drive/notes.json"`); await click('leave'); await click('yes'); await click('fold'); await choose(/^notes/); await msg(/not a backup from this app/); assert.equal(raw('notes.json'), 'hello'); assert.equal((await phone()).sync.on, false); console.log('  another file is refused and left alone'); await click('fold'); await choose(/^My expenses backup/); await settled();
+  },
+  /* After "filenew": the file is deleted, a new one is made, and the app is closed while offline. */
+  async filelost() {
+    const { D, NAME, q, book, click, items, msg, now, saveIn } = practiceDrive(), n = (await items()).length; await click('open-more');
+    sh(D + `rm -f ${q(NAME)}`); await now(/can.t be found/); assert.ok(await js(`!${el('again')}.hidden && !${el('note')}.hidden`)); await click('again'); await saveIn(); await msg(/Everything is backed up/); assert.equal(book().count, n); console.log('  deleted file: said so, new one made with everything');
+  },
+  async fileclosed() {
+    const { book, items } = practiceDrive(), n = (await items()).length; assert.equal(book().count, n);
+    net(false); await until('offline', () => js('!navigator.onLine')); await js('goBack()'); await add('31', 'closed app'); sh('input keyevent HOME'); await sleep(8000); sh('kill -9 ' + sh('pidof app.myexpenses')); await sleep(2000); assert.equal(book().count, n); net(true); await until('saved while closed', () => book().count === n + 1, 280000); await open(); await settled(); console.log('  saved while the app was closed');
+  },
+  /* After "file" and a restart of the phone (adb reboot), before opening the app: a waiting change must arrive, so access and job both survive. */
+  async restarted() {
+    const book = () => JSON.parse(sh(`run-as app.practicedrive cat 'files/drive/My expenses backup.json'`)), n = book().count; await open(); await add('41', 'after restart'); await until('job wrote it', () => book().count === n + 1, 200000); await settled();
+    execSync('adb uninstall app.practicedrive'); await js(`${el('open-more')}.click();${el('now')}.click()`); console.log('  no Drive app: ' + await until('message', async () => { const t = await js(`${el('msg')}.textContent`); return /missing|may no longer/.test(t) && t; }));
   },
 };
 async function upgrade(oldApk, newApk) {
@@ -123,6 +173,6 @@ async function upgrade(oldApk, newApk) {
   sh('settings put global captive_portal_mode 0'); // the practice phone has no real internet for Android to check
   if (process.argv[2] === 'upgrade') { await upgrade(process.argv[3], process.argv[4]); console.log('ok upgrade'); process.exit(0); }
   const todo = process.argv.slice(2); if (todo[0] && todo[0] !== 'basics') await open();
-  for (const k of todo.length ? todo : Object.keys(parts)) { const t = Date.now(); await parts[k](); console.log('ok', k, Math.round((Date.now() - t) / 1000) + 's'); }
+  for (const k of todo.length ? todo : Object.keys(parts).filter(k => k !== 'restarted')) { const t = Date.now(); await parts[k](); console.log('ok', k, Math.round((Date.now() - t) / 1000) + 's'); }
   process.exit(0);
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

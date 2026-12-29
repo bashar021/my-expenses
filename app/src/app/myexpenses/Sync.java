@@ -19,6 +19,7 @@ import org.json.JSONObject;
 /**
  * Sends waiting changes to the sheet, and reads the sheet back for a restore. The sheet is either one with our script in it,
  * reached by its connection code, or one the app made in the person's Google Drive (link = "google:" and the sheet's id).
+ * A backup file (see FileBackup) takes the place of a sheet in the same way.
  */
 final class Sync {
     static final String GOOGLE = "google:";
@@ -28,6 +29,7 @@ final class Sync {
     /**
      * `code`: net (no answer, try later), google (Google had a problem), busy, link, key, bad. With Google sign-in also signin (sign in
      * again), notick (Drive box left unticked), gone (sheet deleted), trash, full, setup (app not registered with Google), play, cancel.
+     * With a file: local (a place on this phone), nokeep (no lasting access), notours, fileperm, filegone, noapp, space (this phone is full).
      */
     static final class Problem extends Exception {
         final String code;
@@ -40,6 +42,7 @@ final class Sync {
 
     static Backup to(Context c, String link) {
         if (link.startsWith(GOOGLE)) return new Google(c, Store.get(c).meta("email"), link.substring(GOOGLE.length()));
+        if (link.startsWith(FileBackup.LINK)) return new FileBackup(c, link);
         return q -> call(link, q);
     }
 
@@ -79,7 +82,7 @@ final class Sync {
             if (check) s.requeue(b.call(new JSONObject().put("op", "index")).getJSONObject("ids"));
             boolean sent = check;
             while (link.equals(s.meta("link"))) {
-                List<JSONObject> rows = s.pending(link.startsWith(GOOGLE) ? GOOGLE_BATCH : SCRIPT_BATCH);
+                List<JSONObject> rows = s.pending(link.startsWith(GOOGLE) ? GOOGLE_BATCH : link.startsWith(FileBackup.LINK) ? Integer.MAX_VALUE : SCRIPT_BATCH);
                 JSONObject set = s.pendingSettings();
                 if (rows.isEmpty() && set == null) {
                     if (sent) s.meta("last", String.valueOf(System.currentTimeMillis()));
@@ -107,7 +110,7 @@ final class Sync {
         for (JSONObject o : rows) {
             vers.put(o.getString("id"), o.getLong("ver"));
             o.remove("ver");
-            o.put("s", s.words(o)); // for people reading the sheet; not used when restoring
+            if (!link.startsWith(FileBackup.LINK)) o.put("s", s.words(o)); // for people reading the sheet; not used when restoring
             out.put(o);
         }
         JSONObject q = new JSONObject().put("op", "push").put("cur", s.meta("cur")).put("rows", out);

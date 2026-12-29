@@ -11,10 +11,11 @@ const bridge = () => {
     settings: s => { if (db.full) return false; db.set = { ...JSON.parse(s), u: Date.now() }; return true; },
     addFromFile: (s, a) => JSON.stringify(merge(JSON.parse(s), a)),
     signIn: e => { const r = e ? db.next || { email: e, made: false } : db.next; if (typeof r !== 'string') { db.sync.on = true; db.sync.err = ''; db.sync.email = r.email; } later('signedIn', r); },
+    keepFile: m => { const r = db.next || { made: m }; if (typeof r !== 'string') Object.assign(db.sync, { on: true, err: '', email: '', file: 'My expenses backup.json', drive: true }); db.calls.push('keep ' + m); later('kept', r); },
     openSheet: () => db.calls.push('open'),
     connect: c => { if (!c.includes('#')) return later('connected', 'code'); db.sync.on = true; later('connected', ''); },
     showing() {},
-    disconnect: () => { db.sync.on = false; db.sync.email = ''; },
+    disconnect: () => { db.sync.on = false; db.sync.email = db.sync.file = ''; },
     backUpNow: () => { db.sync.wait = 0; db.sync.last = Date.now(); later('backedUp', db.sync.err); },
     restore: a => later(a ? 'restored' : 'found', merge(db.sheet || [], a)),
     saveFile: (n, t) => { db.file = t; later('fileSaved', true); }, openFile: () => later('fileOpened', db.open),
@@ -46,12 +47,19 @@ const bridge = () => {
   await google({ email: 'me@example.com', made: true }, /made a sheet named.*Everything is backed up/); assert.match(await T('#who'), /me@example\.com/); await p.click('#see'); assert.deepEqual(await p.evaluate(() => db.calls), ['open']); await snap('4-google-on');
   await p.evaluate(() => { db.sync.err = 'gone'; onPhone({ what: 'changed' }); }); assert.match(await T('#binfo'), /no longer in your Google Drive/); await p.evaluate(() => { db.next = null; }); await p.click('#again'); await p.waitForSelector('#again', { state: 'hidden' });
   await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#google')); await p.click('#more [data-close]');
+  // one backup file, without any sign-in: a wrong place, a new file, the file deleted, disconnect
+  const file = async (b, next, re) => { await p.evaluate(n => { db.next = n; }, next); await p.click(b); await p.waitForFunction(s => new RegExp(s).test(document.getElementById('msg').textContent), re.source); };
+  await p.click('#open-more'); await snap('4-file-off'); await file('#fnew', 'nofile', /No file was chosen/); await file('#fnew', 'local', /only on this phone/); await file('#fold', 'notours', /not a backup from this app/);
+  await file('#fnew', null, /backup file is made.*Everything is backed up/); assert.match(await T('#who'), /“My expenses backup.json” in Google Drive/); assert.equal(await T('#onh'), 'Your backup file'); assert.ok(!await p.isVisible('#see') && !await p.isVisible('#off2')); await snap('4-file-on');
+  await p.evaluate(() => { db.sync.err = 'filegone'; onPhone({ what: 'changed' }); }); assert.match(await T('#binfo'), /can’t be found/); assert.equal(await T('#again'), 'Make a new file'); await p.click('#again'); await p.waitForSelector('#again', { state: 'hidden' }); assert.equal(await p.evaluate(() => db.calls.at(-1)), 'keep true');
+  await p.evaluate(() => { db.sync.err = 'fileperm'; onPhone({ what: 'changed' }); }); assert.equal(await T('#again'), 'Choose the file again'); await p.waitForTimeout(50);
+  await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#fnew')); await p.click('#more [data-close]');
   // the same email on a new phone: entries come back by themselves
   await p.evaluate(() => { window.mine = db.items; db.items = {}; db.sheet = [{ id: 'far1', a: 7000, c: 'Food', n: 'old phone', d: new Date().toLocaleDateString('en-CA'), u: 5, x: 0 }]; db.next = { email: 'me@example.com', made: false }; onPhone({ what: 'changed' }); });
-  await p.click('#welcome'); await p.waitForSelector('text=Welcome back. 1 entry is on this phone.'); await snap('4-welcome'); assert.equal(await p.textContent('#total'), '₹7');
+  await p.click('#welcome'); await p.click('#google'); await p.waitForSelector('text=Welcome back. 1 entry is on this phone.'); await snap('4-welcome'); assert.equal(await p.textContent('#total'), '₹7');
   await p.evaluate(() => { db.items = mine; db.sheet = []; db.next = null; Phone.disconnect(); onPhone({ what: 'changed' }); }); await p.click('#more [data-close]');
   // connect: wrong code, then right one with something to restore
-  await p.click('#open-more'); await p.click('#off summary'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
+  await p.click('#open-more'); await p.click('#off2 summary'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
   await p.evaluate(() => { db.sheet = [{ id: 'old1', a: 5000, c: 'Food', n: 'from sheet', d: '2026-11-02', u: 5, x: 0 }]; });
   await p.fill('#code', 'https://x#k'); await p.click('#connect'); await p.waitForSelector('text=1 entry will be added'); await p.waitForTimeout(100); await snap('5-restore');
   await p.click('#yes'); await p.waitForSelector('text=Restored from your sheet'); assert.ok(await p.evaluate(() => !!db.items.old1));

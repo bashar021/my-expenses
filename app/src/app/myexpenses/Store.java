@@ -176,7 +176,8 @@ final class Store extends SQLiteOpenHelper {
 
     synchronized JSONObject status() throws JSONException {
         return new JSONObject().put("on", !meta("link").isEmpty()).put("wait", waiting()).put("last", number("last"))
-            .put("err", meta("err")).put("email", meta("link").startsWith(Sync.GOOGLE) ? meta("email") : "").put("busy", Sync.busy);
+            .put("err", meta("err")).put("email", meta("link").startsWith(Sync.GOOGLE) ? meta("email") : "").put("busy", Sync.busy)
+            .put("file", meta("link").startsWith(FileBackup.LINK) ? meta("fileName") : "").put("drive", meta("link").startsWith(FileBackup.LINK + "content://com.google.android.apps.docs"));
     }
 
     private long number(String k) { String v = meta(k); return v.isEmpty() ? 0 : Long.parseLong(v); }

@@ -2,10 +2,10 @@
 
 # My expenses
 
-**A small, fast expense tracker for Android that works offline and backs up to your own Google Sheet.**
+**A small, fast expense tracker for Android that works offline and backs up to your own Google Drive.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.6](https://img.shields.io/badge/version-1.6-0b4f43)
+![Version 1.7](https://img.shields.io/badge/version-1.7-0b4f43)
 ![APK size: about 240 KB](https://img.shields.io/badge/APK-about%20240%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 
@@ -23,6 +23,7 @@
 
 - **Quick to use.** Type an amount, pick a category, save. The last category and account are already chosen, and you can undo.
 - **Works offline.** Every entry is saved on the phone first. No internet is needed to use the app.
+- **Backs up to one file in your Google Drive.** Pick the file once in Android's own file screen. The app keeps it up to date, with no sign-in and nothing to register.
 - **Backs up with your Google email.** Pick your email, and the app makes a sheet in your Google Drive and keeps it up to date when the phone is online, even when the app is closed.
 - **Easy to change phones.** Sign in with the same email on the new phone and your entries come back.
 - **Other ways to back up.** Use a sheet address instead of signing in, or save and open a backup file.
@@ -50,9 +51,10 @@ This is an early version. Please read this before you rely on it.
 | Screens, sheet script and try-out page | Automated tests pass |
 | Saving, background backup and restore | Tested on an Android 11 emulator against a stand-in for Google Sheets |
 | Backup by Google email, and moving to a new phone | Tested on the same emulator against a stand-in for Google Drive and Sheets. **Not tested yet with a real Google account** |
+| Backup to one file in Google Drive, and moving to a new phone | Tested on the same emulator against a stand-in for the Drive app. **Not tested yet with the real Drive app** |
 | Backup to a real Google Sheet | **Not tested yet** |
-| Installing on a real phone | **Known problem:** on one phone, installation got stuck on "Installing". The cause has not been found |
-| Backup after the phone restarts | Not tested yet |
+| Installing on a real phone | Version 1.6 runs on a real phone. An earlier version got stuck on "Installing" there, and the cause has not been found |
+| Backup after the phone restarts | Tested on the same emulator with the backup file |
 
 Until the backup has been tested with a real sheet, save a backup file now and then from **Settings → Save backup file**.
 
@@ -102,11 +104,17 @@ You can also copy the file to the phone and open it there.
 
 ## Set up the backup
 
-The backup is optional. There are two ways, and you can change your mind later.
+The backup is optional. There are three ways, and you can change your mind later.
+
+### With one file in Google Drive
+
+The phone needs the Google Drive app. In the app, open **Settings** and tap **Make a backup file**. Android's file screen opens: tap the menu ☰, choose **Drive**, open **My Drive** and tap **Save**. On a new phone, tap **Get my entries back**, then **Use the backup file I already have**, and open the same file.
+
+This needs no registration with Google. It makes a backup file, not a sheet you can read. [How it works](docs/backup-file.md) has the details.
 
 ### With your Google email
 
-In the app, open **Settings**, tap **Connect Google** and pick your email. On a new phone, tap **Get my entries back** and pick the same email.
+In the app, open **Settings**, tap **Connect Google** and pick your email. On a new phone, tap **Get my entries back** then **Connect Google**, and pick the same email.
 
 Google only lets apps sign in that it knows. If you build the app with your own key, register it once. No secret goes into the app, and you do not need to build it again.
 
@@ -137,6 +145,7 @@ This way needs no sign-in on the phone and no Google Cloud project. You do it on
 flowchart LR
     UI["App screens<br/>(WebView, bundled files)"] --> DB[("SQLite<br/>on the phone")]
     DB --> JOB["Background job<br/>runs when online"]
+    JOB -- "backup file" --> GF["One file you picked<br/>in your Google Drive"]
     JOB -- "Google email" --> GD["Sheet the app made<br/>in your Google Drive"]
     JOB -- "sheet address" --> GS["Script in<br/>your Google Sheet"]
     GD -. "restore" .-> DB
@@ -149,12 +158,12 @@ flowchart LR
 - **One backup sheet per email.** The app looks for its earlier sheet first, and makes one only when Google confirms that there is none.
 - **Backup goes one way.** Editing the sheet does not change the app.
 
-The design notes have the details: [plan and sync protocol](docs/plan.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the version 4 redesign](docs/redesign.md).
+The design notes have the details: [plan and sync protocol](docs/plan.md), [backup file in Google Drive](docs/backup-file.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the version 4 redesign](docs/redesign.md).
 
 ## Privacy and security
 
 - No ads, analytics or tracking. Signing in is optional.
-- Entries stay on your phone and, if you turn on the backup, in your own Google Sheet.
+- Entries stay on your phone and, if you turn on the backup, in your own Google Drive.
 - The app itself only contacts Google, over HTTPS: `www.googleapis.com` and `sheets.googleapis.com` with your email, or `script.google.com` and `script.googleusercontent.com` with a sheet address. The sign-in is done by Google Play services on the phone. The app never sees your password.
 - It asks for three permissions: internet, network state, and running after a restart (for the backup).
 

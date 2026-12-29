@@ -21,7 +21,7 @@ import org.json.JSONObject;
 
 /** The only screen. The page in assets/index.html draws it and talks to `Phone` below. */
 public final class MainActivity extends Activity {
-    private static final int SAVE = 1, OPEN = 2;
+    private static final int SAVE = 1, OPEN = 2, MAKE = 3, KEEP = 4;
     private static final int MAX_FILE = 30_000_000;
     private static long lastGone;
     private WebView web;
@@ -84,6 +84,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent in) {
         if (SignIn.result(this, code, result, in)) return;
+        if (code == MAKE || code == KEEP) { kept(result == RESULT_OK && in != null ? in.getData() : null, code == MAKE); return; }
         String text = saving;
         if (code == SAVE) saving = null;
         if (result != RESULT_OK || in == null || in.getData() == null) return;
@@ -100,6 +101,25 @@ public final class MainActivity extends Activity {
             } catch (IOException | RuntimeException e) {
                 send(code == SAVE ? "fileSaved" : "fileOpened", code == SAVE ? false : "");
             }
+        }).start();
+    }
+
+    /** The person picked the file to keep up to date, or closed the file screen (null). */
+    private void kept(Uri uri, boolean made) {
+        if (uri == null) { send("kept", "nofile"); return; }
+        new Thread(() -> {
+            Object r;
+            try {
+                String name = FileBackup.keep(this, uri, made), link = FileBackup.LINK + uri;
+                Store store = Store.get(this);
+                String old = store.meta("link");
+                if (!old.equals(link)) FileBackup.release(this, old);
+                store.meta("fileName", name);
+                store.connect(link, "");
+                BackupJob.daily(this);
+                r = new JSONObject().put("made", made);
+            } catch (Sync.Problem e) { r = e.code; } catch (JSONException | RuntimeException e) { r = "bad"; }
+            send("kept", r);
         }).start();
     }
 
@@ -190,7 +210,15 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, at)); } catch (RuntimeException e) { send("notOpened", null); } });
         }
 
+        /** Lets the person pick the one file that the app then keeps up to date: a new one, or the one from an earlier phone. */
+        @JavascriptInterface public void keepFile(boolean make) {
+            Intent i = make ? new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, "My expenses backup.json")
+                : new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
+            open(i, make ? MAKE : KEEP);
+        }
+
         @JavascriptInterface public void disconnect() {
+            FileBackup.release(MainActivity.this, store.meta("link"));
             store.connect("", "");
             BackupJob.daily(MainActivity.this);
         }
@@ -222,7 +250,7 @@ public final class MainActivity extends Activity {
         private void open(Intent i, int code) {
             i.addCategory(Intent.CATEGORY_OPENABLE);
             runOnUiThread(() -> {
-                try { startActivityForResult(i, code); } catch (RuntimeException e) { send(code == SAVE ? "fileSaved" : "fileOpened", code == SAVE ? false : ""); }
+                try { startActivityForResult(i, code); } catch (RuntimeException e) { if (code > OPEN) send("kept", "nofile"); else send(code == SAVE ? "fileSaved" : "fileOpened", code == SAVE ? false : ""); }
             });
         }
 

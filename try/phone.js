@@ -1,7 +1,7 @@
 /* The "phone side" for the try-out page. Mirrors Store.java and Sync.java closely enough to use the app,
    but nothing leaves the browser: the Google emails and their sheets are practice ones. Talks to index.html around it by postMessage. */
 {
-const KEY = 'my-expenses-try-1', BACKUP_AFTER = 2500, TAKES = 1200, MAILS = ['you@example.com', 'someone.else@example.com'], ADDRESS = 'sheet address';
+const KEY = 'my-expenses-try-1', BACKUP_AFTER = 2500, TAKES = 1200, MAILS = ['you@example.com', 'someone.else@example.com'], ADDRESS = 'sheet address', FILE = 'My expenses backup.json';
 const fresh = () => ({ items: {}, set: {}, link: false, last: 0, err: '', online: true, mail: '', drive: {}, sheetCur: '' }); // drive: email -> its sheet {rows, set}; mail: the one in use
 let db, busy = false, timer, kept = true, before = null;
 const pad = n => String(n).padStart(2, '0');
@@ -67,10 +67,10 @@ function words(o) {
   return { i: 'Income', m: 'Move to ' + nameOf(o.k2), s: 'Set aside for ' + g, r: 'Taken back from ' + g, W: 'Account', G: 'Savings goal' }[o.t] || (g ? 'Expense from savings: ' + g : 'Expense');
 }
 const hear = (what, data) => window.onPhone?.({ what, data });
-const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy, email: db.link && db.mail !== ADDRESS ? db.mail : '' });
+const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy, email: db.link && db.mail !== ADDRESS && db.mail !== FILE ? db.mail : '', file: db.link && db.mail === FILE ? FILE : '', drive: true });
 function tell() {
   const rows = Object.values(sheet().rows).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
-  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
+  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail === FILE ? 'your backup file' : db.mail, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
 }
 const changed = () => { hear('changed'); tell(); };
 function soon() { tell(); clearTimeout(timer); if (db.link && db.online && waiting()) timer = setTimeout(() => backUp(), BACKUP_AFTER); }
@@ -122,6 +122,10 @@ window.Phone = {
     setTimeout(() => { connect(ADDRESS); hear('connected', ''); }, 600);
   },
   signIn(mail) { db.online ? mail ? signIn(mail) : pick() : setTimeout(hear, 600, 'signedIn', 'net'); },
+  keepFile(make) { // stands in for Android's file screen: the practice Drive holds one backup file
+    if (!make && !db.drive[FILE]) return setTimeout(hear, 400, 'kept', 'nofile');
+    setTimeout(() => { if (make) delete db.drive[FILE]; connect(FILE); hear('kept', { made: make }); tell(); }, 700);
+  },
   openSheet() { parent.postMessage({ from: 'try-phone', see: true }, '*'); },
   disconnect() { db.link = false; clearTimeout(timer); store(); tell(); },
   backUpNow: () => backUp(e => hear('backedUp', e)),
