@@ -72,10 +72,13 @@ public final class MainActivity extends Activity {
         web.evaluateJavascript("window.goBack ? goBack() : false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
 
-    private void send(String what, Object data) {
+    private void send(String what, Object data) { send(what, data, ""); }
+
+    /** `way`: which of the two backups this is about. */
+    private void send(String what, Object data, String way) {
         String js;
         try {
-            js = "window.onPhone && onPhone(" + new JSONObject().put("what", what).put("data", data) + ")";
+            js = "window.onPhone && onPhone(" + new JSONObject().put("what", what).put("data", data).put("way", way) + ")";
         } catch (JSONException e) {
             return;
         }
@@ -112,10 +115,9 @@ public final class MainActivity extends Activity {
             try {
                 String name = FileBackup.keep(this, uri, made), link = FileBackup.LINK + uri;
                 Store store = Store.get(this);
-                String old = store.meta("link");
+                String old = store.meta("fileLink");
                 if (!old.equals(link)) FileBackup.release(this, old);
-                store.meta("fileName", name);
-                store.connect(link, "");
+                store.connect(Way.FILE, link, name);
                 BackupJob.daily(this);
                 r = new JSONObject().put("made", made);
             } catch (Sync.Problem e) { r = e.code; } catch (JSONException | RuntimeException e) { r = "bad"; }
@@ -131,7 +133,7 @@ public final class MainActivity extends Activity {
             try {
                 JSONObject sheet = Google.findOrMake(this, email);
                 Store store = Store.get(this);
-                store.connect(Sync.GOOGLE + sheet.getString("id"), email);
+                store.connect(Way.SHEET, Sync.GOOGLE + sheet.getString("id"), email);
                 BackupJob.daily(this);
                 r = new JSONObject().put("email", email).put("made", sheet.getBoolean("made"));
             } catch (Sync.Problem e) { r = e.code; } catch (JSONException | RuntimeException e) { r = "google"; }
@@ -183,7 +185,7 @@ public final class MainActivity extends Activity {
         /** Counts, and with `apply` true also takes, the expenses of a backup file. */
         @JavascriptInterface public String addFromFile(String rows, boolean apply) {
             try {
-                String r = store.merge(new JSONArray(rows), false, apply).toString();
+                String r = store.merge(new JSONArray(rows), null, apply).toString();
                 if (apply) BackupJob.soon(MainActivity.this);
                 return r;
             } catch (JSONException | RuntimeException e) { return ""; }
@@ -192,9 +194,9 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void connect(String code) {
             String link = Sync.parse(code);
             if (link == null) { send("connected", "code"); return; }
-            work("connected", () -> {
+            work("connected", Way.SHEET, () -> {
                 Sync.call(link, new JSONObject().put("op", "hello"));
-                store.connect(link, "");
+                store.connect(Way.SHEET, link, "");
                 BackupJob.daily(MainActivity.this);
                 return "";
             });
@@ -217,25 +219,28 @@ public final class MainActivity extends Activity {
             open(i, make ? MAKE : KEEP);
         }
 
-        @JavascriptInterface public void disconnect() {
-            FileBackup.release(MainActivity.this, store.meta("link"));
-            store.connect("", "");
+        @JavascriptInterface public void disconnect(String way) {
+            Way w = Way.of(way);
+            if (w == Way.FILE) FileBackup.release(MainActivity.this, store.meta("fileLink"));
+            store.connect(w, "", "");
             BackupJob.daily(MainActivity.this);
         }
 
-        @JavascriptInterface public void backUpNow() {
-            work("backedUp", () -> {
-                Sync.Problem p = Sync.run(MainActivity.this, true);
+        @JavascriptInterface public void backUpNow(String way) {
+            work("backedUp", Way.of(way), () -> {
+                Sync.Problem p = Sync.run(MainActivity.this, Way.of(way), true);
                 return p == null ? "" : p.code;
             });
         }
 
-        /** Reads the sheet. Answers with counts; the phone changes only with `apply` true. */
-        @JavascriptInterface public void restore(boolean apply) {
-            work(apply ? "restored" : "found", () -> {
-                JSONObject all = Sync.pull(Sync.to(MainActivity.this, store.meta("link")));
-                JSONObject n = store.merge(all.getJSONArray("rows"), true, apply);
-                if (apply) store.settingsFromSheet(all.optJSONObject("settings"));
+        /** Reads one backup. Answers with counts; the phone changes only with `apply` true. */
+        @JavascriptInterface public void restore(String way, boolean apply) {
+            Way w = Way.of(way);
+            work(apply ? "restored" : "found", w, () -> {
+                JSONObject all = Sync.pull(Sync.to(MainActivity.this, w));
+                JSONObject n = store.merge(all.getJSONArray("rows"), w, apply);
+                if (apply) store.settingsFrom(w, all.optJSONObject("settings"));
+                if (apply) BackupJob.soon(MainActivity.this); // the other backup gets them too
                 return n;
             });
         }
@@ -254,11 +259,11 @@ public final class MainActivity extends Activity {
             });
         }
 
-        private void work(String what, Job job) {
+        private void work(String what, Way w, Job job) {
             new Thread(() -> {
                 Object r;
                 try { r = job.run(); } catch (Sync.Problem e) { r = e.code; } catch (JSONException | RuntimeException e) { r = "bad"; }
-                send(what, r);
+                send(what, r, w.toString());
             }).start();
         }
     }

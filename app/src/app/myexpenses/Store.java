@@ -16,12 +16,13 @@ import org.json.JSONObject;
 
 /**
  * Every expense on this phone. Each row has `ver`, which goes up on every change, and `acked`,
- * the last version the sheet confirmed. A row is waiting for backup while they differ.
+ * the last version the sheet confirmed, and `filed`, the same for the backup file. A row waits for a place while they differ.
  */
 final class Store extends SQLiteOpenHelper {
     /** t: type (e expense, i money in, m move, s set aside, r taken back, W account, G goal), k: account, k2: move to, g: goal. */
     private static final String[] COLUMNS_2 =
         {"t TEXT NOT NULL DEFAULT 'e'", "k TEXT NOT NULL DEFAULT ''", "k2 TEXT NOT NULL DEFAULT ''", "g TEXT NOT NULL DEFAULT ''"};
+    private static final String COLUMN_3 = "filed INTEGER NOT NULL DEFAULT 0";
     private static final long MOST = 1_000_000_000_000L;
     private static final String ID = "[A-Za-z0-9][\\w-]{0,39}";
     private static Store shared;
@@ -41,18 +42,30 @@ final class Store extends SQLiteOpenHelper {
         return new SQLiteDatabase.OpenParams.Builder().setJournalMode("TRUNCATE").setSynchronousMode("FULL").build();
     }
 
-    Store(Context c, String name) { super(c, name, null, 2); }
-    private Store(Context c, String name, SQLiteDatabase.OpenParams p) { super(c, name, 2, p); }
+    Store(Context c, String name) { super(c, name, null, 3); }
+    private Store(Context c, String name, SQLiteDatabase.OpenParams p) { super(c, name, 3, p); }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE item(id TEXT PRIMARY KEY,a INTEGER NOT NULL,c TEXT NOT NULL,n TEXT NOT NULL,d TEXT NOT NULL,"
-            + "u INTEGER NOT NULL,x INTEGER NOT NULL,ver INTEGER NOT NULL,acked INTEGER NOT NULL" + "," + String.join(",", COLUMNS_2) + ")");
+            + "u INTEGER NOT NULL,x INTEGER NOT NULL,ver INTEGER NOT NULL,acked INTEGER NOT NULL," + String.join(",", COLUMNS_2) + "," + COLUMN_3 + ")");
         db.execSQL("CREATE TABLE meta(k TEXT PRIMARY KEY,v TEXT NOT NULL)");
     }
 
-    /** Version 1 had expenses only. They keep everything they had and get no account. Android runs this as one step: all or nothing. */
+    /**
+     * Version 1 had expenses only. They keep everything they had and get no account. Version 2 had one backup, a sheet or a file;
+     * a file moves to its own place with all it had confirmed. Android runs this as one step: all or nothing.
+     */
     @Override public void onUpgrade(SQLiteDatabase db, int from, int to) {
         if (from < 2) for (String c : COLUMNS_2) db.execSQL("ALTER TABLE item ADD " + c);
+        if (from < 3) {
+            db.execSQL("ALTER TABLE item ADD " + COLUMN_3);
+            try (Cursor q = db.rawQuery("SELECT 1 FROM meta WHERE k='link' AND v LIKE '" + FileBackup.LINK + "%'", null)) { if (!q.moveToFirst()) return; }
+            db.execSQL("UPDATE item SET filed=acked, acked=0");
+            for (String k : new String[] {"link", "last", "err", "setSent"}) {
+                db.execSQL("INSERT OR REPLACE INTO meta(k,v) SELECT ?,v FROM meta WHERE k=?", new Object[] {Way.FILE.key(k), k});
+                db.execSQL("DELETE FROM meta WHERE k=?", new Object[] {k});
+            }
+        }
     }
 
     // ---------- small values ----------
@@ -102,7 +115,7 @@ final class Store extends SQLiteOpenHelper {
                 if (o == null) throw new JSONException("bad expense");
                 long[] old = version(db, o.getString("id"));
                 o.put("u", Math.max(System.currentTimeMillis(), old == null ? 0 : old[0] + 1));
-                write(db, o, old == null ? 1 : old[1] + 1, old == null ? 0 : old[2]);
+                write(db, o, old == null ? 1 : old[1] + 1, old == null ? 0 : old[2], old == null ? 0 : old[4]);
             }
             db.setTransactionSuccessful();
         } finally {
@@ -112,10 +125,10 @@ final class Store extends SQLiteOpenHelper {
     }
 
     /**
-     * Brings in expenses from the sheet or a backup file. Adds what is missing and takes a newer version; never drops anything
-     * that is only on this phone. With `apply` false it only counts. Returns {add, upd, del}.
+     * Brings in expenses from a backup, or from a file opened by hand (`from` is null). Adds what is missing and takes a newer version; never drops anything
+     * that is only on this phone. The other place still has to get them. With `apply` false it only counts. Returns {add, upd, del}.
      */
-    synchronized JSONObject merge(JSONArray rows, boolean fromSheet, boolean apply) throws JSONException {
+    synchronized JSONObject merge(JSONArray rows, Way from, boolean apply) throws JSONException {
         int add = 0, upd = 0, del = 0;
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -130,7 +143,7 @@ final class Store extends SQLiteOpenHelper {
                 boolean here = old != null && old[3] == 0;
                 if (gone) { if (here) del++; } else if (here) upd++; else add++;
                 long ver = old == null ? 1 : old[1] + 1;
-                if (apply) write(db, o, ver, fromSheet ? ver : 0);
+                if (apply) write(db, o, ver, from == Way.SHEET ? ver : old == null ? 0 : old[2], from == Way.FILE ? ver : old == null ? 0 : old[4]);
             }
             db.setTransactionSuccessful();
         } finally {
@@ -141,28 +154,30 @@ final class Store extends SQLiteOpenHelper {
     }
 
     private static long[] version(SQLiteDatabase db, String id) {
-        try (Cursor q = db.rawQuery("SELECT u,ver,acked,x FROM item WHERE id=?", new String[] {id})) {
-            return q.moveToFirst() ? new long[] {q.getLong(0), q.getLong(1), q.getLong(2), q.getLong(3)} : null;
+        try (Cursor q = db.rawQuery("SELECT u,ver,acked,x,filed FROM item WHERE id=?", new String[] {id})) {
+            return q.moveToFirst() ? new long[] {q.getLong(0), q.getLong(1), q.getLong(2), q.getLong(3), q.getLong(4)} : null;
         }
     }
 
-    private static void write(SQLiteDatabase db, JSONObject o, long ver, long acked) throws JSONException {
+    private static void write(SQLiteDatabase db, JSONObject o, long ver, long acked, long filed) throws JSONException {
         ContentValues v = new ContentValues();
         for (String k : new String[] {"id", "c", "n", "d", "t", "k", "k2", "g"}) v.put(k, o.getString(k));
         for (String k : new String[] {"a", "u", "x"}) v.put(k, o.getLong(k));
         v.put("ver", ver);
         v.put("acked", acked);
+        v.put("filed", filed);
         if (db.insertWithOnConflict("item", null, v, SQLiteDatabase.CONFLICT_REPLACE) < 0) throw new IllegalStateException("not saved");
     }
 
     private JSONArray rows(String where, boolean withVersion) throws JSONException {
         JSONArray out = new JSONArray();
-        try (Cursor q = getReadableDatabase().rawQuery("SELECT id,a,c,n,d,u,x,ver,acked,t,k,k2,g FROM item WHERE " + where, null)) {
+        boolean sheet = on(Way.SHEET), file = on(Way.FILE);
+        try (Cursor q = getReadableDatabase().rawQuery("SELECT id,a,c,n,d,u,x,ver,acked,t,k,k2,g,filed FROM item WHERE " + where, null)) {
             while (q.moveToNext()) {
                 JSONObject o = new JSONObject().put("id", q.getString(0)).put("a", q.getLong(1)).put("c", q.getString(2)).put("n", q.getString(3))
                     .put("d", q.getString(4)).put("u", q.getLong(5)).put("x", q.getInt(6)).put("t", q.getString(9));
                 for (int i = 10; i < 13; i++) if (!q.getString(i).isEmpty()) o.put(q.getColumnName(i), q.getString(i));
-                if (withVersion) o.put("ver", q.getLong(7)); else if (q.getLong(7) != q.getLong(8)) o.put("w", 1);
+                if (withVersion) o.put("ver", q.getLong(7)); else if (sheet && q.getLong(7) != q.getLong(8) || file && q.getLong(7) != q.getLong(13)) o.put("w", 1);
                 out.put(o);
             }
         }
@@ -174,16 +189,23 @@ final class Store extends SQLiteOpenHelper {
         return new JSONObject().put("items", rows("x=0", false)).put("set", settings()).put("sync", status());
     }
 
+    boolean on(Way w) { return !meta(w.key("link")).isEmpty(); }
+
+    /** {sheet, file}: how each of the two is doing. */
     synchronized JSONObject status() throws JSONException {
-        return new JSONObject().put("on", !meta("link").isEmpty()).put("wait", waiting()).put("last", number("last"))
-            .put("err", meta("err")).put("email", meta("link").startsWith(Sync.GOOGLE) ? meta("email") : "").put("busy", Sync.busy)
-            .put("file", meta("link").startsWith(FileBackup.LINK) ? meta("fileName") : "").put("drive", meta("link").startsWith(FileBackup.LINK + "content://com.google.android.apps.docs"));
+        String sheet = meta("link"), file = meta("fileLink");
+        return new JSONObject().put("sheet", status(Way.SHEET).put("email", sheet.startsWith(Sync.GOOGLE) ? meta("email") : ""))
+            .put("file", status(Way.FILE).put("name", meta("fileName")).put("drive", file.startsWith(FileBackup.LINK + "content://com.google.android.apps.docs")));
+    }
+
+    private JSONObject status(Way w) throws JSONException {
+        return new JSONObject().put("on", on(w)).put("wait", on(w) ? waiting(w) : 0).put("last", number(w.key("last"))).put("err", meta(w.key("err"))).put("busy", w.busy);
     }
 
     private long number(String k) { String v = meta(k); return v.isEmpty() ? 0 : Long.parseLong(v); }
 
-    private int waiting() {
-        try (Cursor q = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM item WHERE ver<>acked", null)) {
+    private int waiting(Way w) {
+        try (Cursor q = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM item WHERE ver<>" + w.column, null)) {
             q.moveToFirst();
             return q.getInt(0);
         }
@@ -222,52 +244,52 @@ final class Store extends SQLiteOpenHelper {
         tell();
     }
 
-    synchronized void settingsFromSheet(JSONObject s) throws JSONException {
+    synchronized void settingsFrom(Way w, JSONObject s) throws JSONException {
         if (s == null || s.optLong("u") <= settings().optLong("u")) return;
         meta("set", s.toString());
-        meta("setSent", String.valueOf(s.optLong("u")));
+        meta(w.key("setSent"), String.valueOf(s.optLong("u")));
         tell();
     }
 
     // ---------- backup ----------
-    synchronized List<JSONObject> pending(int max) throws JSONException {
-        JSONArray a = rows("ver<>acked ORDER BY rowid LIMIT " + max, true);
+    synchronized List<JSONObject> pending(Way w, int max) throws JSONException {
+        JSONArray a = rows("ver<>" + w.column + " ORDER BY rowid LIMIT " + max, true);
         List<JSONObject> out = new ArrayList<>();
         for (int i = 0; i < a.length(); i++) out.add(a.getJSONObject(i));
         return out;
     }
 
-    /** The settings, when the sheet does not have this version yet. */
-    synchronized JSONObject pendingSettings() throws JSONException {
+    /** The settings, when this place does not have this version yet. */
+    synchronized JSONObject pendingSettings(Way w) throws JSONException {
         JSONObject s = settings();
-        return s.optLong("u") > number("setSent") ? s : null;
+        return s.optLong("u") > number(w.key("setSent")) ? s : null;
     }
 
-    synchronized void ackSettings(long u) { meta("setSent", String.valueOf(u)); }
+    synchronized void ackSettings(Way w, long u) { meta(w.key("setSent"), String.valueOf(u)); }
 
-    /** The sheet has these versions. If an expense changed meanwhile, its `ver` is higher and it stays waiting. */
-    synchronized void ack(Map<String, Long> vers) {
+    /** This place has these versions. If an expense changed meanwhile, its `ver` is higher and it stays waiting. */
+    synchronized void ack(Way w, Map<String, Long> vers) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction(); // one write to storage, not one for every expense
         try {
-            for (Map.Entry<String, Long> e : vers.entrySet()) db.execSQL("UPDATE item SET acked=? WHERE id=?", new Object[] {e.getValue(), e.getKey()});
+            for (Map.Entry<String, Long> e : vers.entrySet()) db.execSQL("UPDATE item SET " + w.column + "=? WHERE id=?", new Object[] {e.getValue(), e.getKey()});
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
     }
 
-    /** Compares with what the sheet really holds and queues anything missing or out of date there. */
-    synchronized void requeue(JSONObject inSheet) throws JSONException {
-        JSONArray all = rows("ver=acked", false);
+    /** Compares with what the backup really holds and queues anything missing or out of date there. */
+    synchronized void requeue(Way w, JSONObject there) throws JSONException {
+        JSONArray all = rows("ver=" + w.column, false);
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
             for (int i = 0; i < all.length(); i++) {
                 JSONObject o = all.getJSONObject(i);
                 String id = o.getString("id");
-                boolean stale = inSheet.has(id) ? inSheet.getLong(id) < o.getLong("u") : o.getInt("x") == 0;
-                if (stale) db.execSQL("UPDATE item SET acked=0 WHERE id=?", new Object[] {id});
+                boolean stale = there.has(id) ? there.getLong(id) < o.getLong("u") : o.getInt("x") == 0;
+                if (stale) db.execSQL("UPDATE item SET " + w.column + "=0 WHERE id=?", new Object[] {id});
             }
             db.setTransactionSuccessful();
         } finally {
@@ -275,16 +297,16 @@ final class Store extends SQLiteOpenHelper {
         }
     }
 
-    /** A different sheet knows nothing yet, so everything is sent to it. */
-    synchronized void connect(String link, String email) {
-        if (!link.equals(meta("link"))) {
-            getWritableDatabase().execSQL("UPDATE item SET acked=0");
-            meta("setSent", "0");
-            meta("last", "0");
+    /** A different place knows nothing yet, so everything is sent to it. An empty link disconnects. `who`: the email or the file's name. */
+    synchronized void connect(Way w, String link, String who) {
+        if (!link.equals(meta(w.key("link")))) {
+            getWritableDatabase().execSQL("UPDATE item SET " + w.column + "=0");
+            meta(w.key("setSent"), "0");
+            meta(w.key("last"), "0");
         }
-        meta("email", email);
-        meta("link", link);
-        meta("err", "");
+        meta(w == Way.FILE ? "fileName" : "email", who);
+        meta(w.key("link"), link);
+        meta(w.key("err"), "");
         tell();
     }
 

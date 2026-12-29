@@ -2,22 +2,22 @@
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 const shots = process.argv[2];
 const bridge = () => {
-  const db = window.db = { items: {}, set: {}, sync: { on: false, wait: 0, last: 0, err: '', busy: false }, sheet: null, full: false, calls: [] };
-  const later = (what, data) => setTimeout(() => onPhone({ what, data }), 10);
+  const db = window.db = { items: {}, set: {}, sync: { sheet: { on: false, wait: 0, last: 0, err: '', busy: false, email: '' }, file: { on: false, wait: 0, last: 0, err: '', busy: false, name: '', drive: false } }, sheet: null, full: false, calls: [] };
+  const later = (what, data, way = '') => setTimeout(() => onPhone({ what, data, way }), 10);
   const merge = (rows, apply) => { const n = { add: 0, upd: 0, del: 0 }; for (const r of rows) { const o = db.items[r.id]; if (o && o.u >= r.u) continue; const here = o && !o.x; r.x ? here && n.del++ : here ? n.upd++ : n.add++; if (apply) db.items[r.id] = r; } return n; };
   window.Phone = {
     load: () => JSON.stringify({ items: Object.values(db.items).filter(x => !x.x), set: db.set, sync: db.sync }),
-    save: s => { if (db.full) return false; for (const r of JSON.parse(s)) { db.items[r.id] = { ...r, x: r.x || 0, u: Date.now(), w: 1 }; if (db.sync.on) db.sync.wait++; } return true; },
+    save: s => { if (db.full) return false; for (const r of JSON.parse(s)) { db.items[r.id] = { ...r, x: r.x || 0, u: Date.now(), w: 1 }; for (const y of Object.values(db.sync)) if (y.on) y.wait++; } return true; },
     settings: s => { if (db.full) return false; db.set = { ...JSON.parse(s), u: Date.now() }; return true; },
     addFromFile: (s, a) => JSON.stringify(merge(JSON.parse(s), a)),
-    signIn: e => { const r = e ? db.next || { email: e, made: false } : db.next; if (typeof r !== 'string') { db.sync.on = true; db.sync.err = ''; db.sync.email = r.email; } later('signedIn', r); },
-    keepFile: m => { const r = db.next || { made: m }; if (typeof r !== 'string') Object.assign(db.sync, { on: true, err: '', email: '', file: 'My expenses backup.json', drive: true }); db.calls.push('keep ' + m); later('kept', r); },
+    signIn: e => { const r = e ? db.next || { email: e, made: false } : db.next; if (typeof r !== 'string') Object.assign(db.sync.sheet, { on: true, err: '', email: r.email }); later('signedIn', r); },
+    keepFile: m => { const r = db.next || { made: m }; if (typeof r !== 'string') Object.assign(db.sync.file, { on: true, err: '', name: 'My expenses backup.json', drive: true }); db.calls.push('keep ' + m); later('kept', r); },
     openSheet: () => db.calls.push('open'),
-    connect: c => { if (!c.includes('#')) return later('connected', 'code'); db.sync.on = true; later('connected', ''); },
+    connect: c => { if (!c.includes('#')) return later('connected', 'code'); db.sync.sheet.on = true; later('connected', ''); },
     showing() {},
-    disconnect: () => { db.sync.on = false; db.sync.email = db.sync.file = ''; },
-    backUpNow: () => { db.sync.wait = 0; db.sync.last = Date.now(); later('backedUp', db.sync.err); },
-    restore: a => later(a ? 'restored' : 'found', merge(db.sheet || [], a)),
+    disconnect: w => { Object.assign(db.sync[w], { on: false, wait: 0, last: 0, err: '' }); db.sync.sheet.email = db.sync.sheet.on ? db.sync.sheet.email : ''; },
+    backUpNow: w => { const y = db.sync[w]; if (!y.err) { y.wait = 0; y.last = Date.now(); } later('backedUp', y.err, w); },
+    restore: (w, a) => later(a ? 'restored' : 'found', merge(db.sheet || [], a), w),
     saveFile: (n, t) => { db.file = t; later('fileSaved', true); }, openFile: () => later('fileOpened', db.open),
   };
 };
@@ -44,22 +44,28 @@ const bridge = () => {
   // Google sign-in: cancelled, not set up, a new sheet, open it, sign in again after a problem, disconnect
   const google = async (next, re) => { await p.evaluate(n => { db.next = n; }, next); await p.click('#google'); await p.waitForFunction(s => new RegExp(s).test(document.getElementById('msg').textContent), re.source); };
   await p.click('#remind-go'); await google('cancel', /No email was chosen/); await google('setup', /does not know this app/); await google('refused 8', /did not let this app in.*Google’s number: 8/); await google('closed', /closed before the sign-in was finished/); await google('setup 10', /number: 10/); assert.ok(await p.isEnabled('#google')); assert.ok(!await p.isVisible('#code')); await snap('4-google');
-  await google({ email: 'me@example.com', made: true }, /made a sheet named.*Everything is backed up/); assert.match(await T('#who'), /me@example\.com/); await p.click('#see'); assert.deepEqual(await p.evaluate(() => db.calls), ['open']); await snap('4-google-on');
-  await p.evaluate(() => { db.sync.err = 'gone'; onPhone({ what: 'changed' }); }); assert.match(await T('#binfo'), /no longer in your Google Drive/); await p.evaluate(() => { db.next = null; }); await p.click('#again'); await p.waitForSelector('#again', { state: 'hidden' });
-  await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#google')); await p.click('#more [data-close]');
+  await google({ email: 'me@example.com', made: true }, /made a sheet named.*Everything is backed up/); assert.match(await T('#swho'), /me@example\.com/); await p.click('#see'); assert.deepEqual(await p.evaluate(() => db.calls), ['open']); await snap('4-google-on');
+  await p.evaluate(() => { db.sync.sheet.err = 'gone'; onPhone({ what: 'changed' }); }); assert.match(await T('#sinfo'), /no longer in your Google Drive/); await p.evaluate(() => { db.next = null; }); await p.click('#sagain'); await p.waitForSelector('#sagain', { state: 'hidden' });
+  await p.click('#sleave'); await p.click('#yes'); assert.ok(await p.isVisible('#google')); await p.click('#more [data-close]');
   // one backup file, without any sign-in: a wrong place, a new file, the file deleted, disconnect
   const file = async (b, next, re) => { await p.evaluate(n => { db.next = n; }, next); await p.click(b); await p.waitForFunction(s => new RegExp(s).test(document.getElementById('msg').textContent), re.source); };
   await p.click('#open-more'); await snap('4-file-off'); await file('#fnew', 'nofile', /No file was chosen/); await file('#fnew', 'local', /only on this phone/); await file('#fold', 'notours', /not a backup from this app/);
-  await file('#fnew', null, /backup file is made.*Everything is backed up/); assert.match(await T('#who'), /“My expenses backup.json” in Google Drive/); assert.equal(await T('#onh'), 'Your backup file'); assert.ok(!await p.isVisible('#see') && !await p.isVisible('#off2')); await snap('4-file-on');
-  await p.evaluate(() => { db.sync.err = 'filegone'; onPhone({ what: 'changed' }); }); assert.match(await T('#binfo'), /can’t be found/); assert.equal(await T('#again'), 'Make a new file'); await p.click('#again'); await p.waitForSelector('#again', { state: 'hidden' }); assert.equal(await p.evaluate(() => db.calls.at(-1)), 'keep true');
-  await p.evaluate(() => { db.sync.err = 'fileperm'; onPhone({ what: 'changed' }); }); assert.equal(await T('#again'), 'Choose the file again'); await p.waitForTimeout(50);
-  await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#fnew')); await p.click('#more [data-close]');
+  await file('#fnew', null, /backup file is made.*Everything is backed up/); assert.match(await T('#fwho'), /“My expenses backup.json” in Google Drive/); assert.equal(await T('#ftag'), 'On'); assert.equal(await T('#stag'), 'Off'); assert.ok(!await p.isVisible('#see') && await p.isVisible('#google')); await snap('4-file-on');
+  await p.evaluate(() => { db.sync.file.err = 'filegone'; onPhone({ what: 'changed' }); }); assert.match(await T('#finfo'), /can’t be found/); assert.equal(await T('#fagain'), 'Make a new file'); await p.click('#fagain'); await p.waitForSelector('#fagain', { state: 'hidden' }); assert.equal(await p.evaluate(() => db.calls.at(-1)), 'keep true');
+  await p.evaluate(() => { db.sync.file.err = 'fileperm'; onPhone({ what: 'changed' }); }); assert.equal(await T('#fagain'), 'Choose the file again'); await p.waitForTimeout(50);
+  await p.click('#fleave'); await p.click('#yes'); assert.ok(await p.isVisible('#fnew')); await p.click('#more [data-close]');
+  // both at once: each has its own state, one that stops says so and does not hide that the other goes on
+  await p.click('#open-more'); await file('#fnew', null, /Everything is backed up/); await file('#google', { email: 'me@example.com', made: false }, /Google Sheet: Everything is backed up/); assert.deepEqual([await T('#ftag'), await T('#stag')], ['On', 'On']); await p.locator('#local').scrollIntoViewIfNeeded(); await snap('4-both');
+  await p.evaluate(() => { db.sync.sheet.err = 'gone'; db.sync.sheet.wait = 2; onPhone({ what: 'changed' }); }); assert.deepEqual([await T('#ftag'), await T('#stag')], ['On', 'Stopped']); assert.match(await T('#sinfo'), /2 changes waiting.*no longer in your/); assert.ok(!/waiting/.test(await T('#finfo'))); assert.ok(await p.isVisible('#sagain') && !await p.isVisible('#fagain'));
+  await p.evaluate(() => document.getElementById('sheet').scrollIntoView()); await snap('4-one-stopped'); await p.click('#fnow'); await p.waitForFunction(() => /Google Drive: Everything is backed up/.test(document.getElementById('msg').textContent)); assert.equal(await T('#stag'), 'Stopped'); await p.click('#more [data-close]');
+  assert.match(await T('#note'), /Google Sheet backup has stopped. The other backup is not affected/); assert.match(await T('#back'), /2 changes waiting for Google Sheet/); await snap('4-note');
+  await p.click('#fix'); await p.click('#sleave'); assert.match(await T('#plan'), /Disconnect Google Sheet.*The other backup goes on/s); await p.click('#yes'); assert.deepEqual([await T('#ftag'), await T('#stag')], ['On', 'Off']); await p.click('#fleave'); await p.click('#yes'); assert.deepEqual([await T('#ftag'), await T('#stag')], ['Off', 'Off']); await p.click('#more [data-close]');
   // the same email on a new phone: entries come back by themselves
   await p.evaluate(() => { window.mine = db.items; db.items = {}; db.sheet = [{ id: 'far1', a: 7000, c: 'Food', n: 'old phone', d: new Date().toLocaleDateString('en-CA'), u: 5, x: 0 }]; db.next = { email: 'me@example.com', made: false }; onPhone({ what: 'changed' }); });
   await p.click('#welcome'); await p.click('#google'); await p.waitForSelector('text=Welcome back. 1 entry is on this phone.'); await snap('4-welcome'); assert.equal(await p.textContent('#total'), '₹7');
-  await p.evaluate(() => { db.items = mine; db.sheet = []; db.next = null; Phone.disconnect(); onPhone({ what: 'changed' }); }); await p.click('#more [data-close]');
+  await p.evaluate(() => { db.items = mine; db.sheet = []; db.next = null; Phone.disconnect('sheet'); onPhone({ what: 'changed' }); }); await p.click('#more [data-close]');
   // connect: wrong code, then right one with something to restore
-  await p.click('#open-more'); await p.click('#off2 summary'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
+  await p.click('#open-more'); await p.click('#soff summary'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
   await p.evaluate(() => { db.sheet = [{ id: 'old1', a: 5000, c: 'Food', n: 'from sheet', d: '2026-11-02', u: 5, x: 0 }]; });
   await p.fill('#code', 'https://x#k'); await p.click('#connect'); await p.waitForSelector('text=1 entry will be added'); await p.waitForTimeout(100); await snap('5-restore');
   await p.click('#yes'); await p.waitForSelector('text=Restored from your sheet'); assert.ok(await p.evaluate(() => !!db.items.old1));
@@ -70,7 +76,7 @@ const bridge = () => {
   await p.evaluate(() => { db.open = db.file.slice(0, 300); }); await p.click('#pick'); await p.waitForSelector('text=can’t be read');
   await snap('6-backup'); await p.click('#more [data-close]');
   assert.match(await T('#back'), /Backed up today/); await add('10', 'offline one'); await c.setOffline(true); await p.waitForTimeout(100); assert.match(await T('#back'), /1 change waiting for internet/); await snap('7-offline');
-  await p.evaluate(() => { db.sync.err = 'key'; onPhone({ what: 'changed' }); }); assert.match(await T('#note'), /Backup has stopped/);
+  await p.evaluate(() => { db.sync.sheet.err = 'key'; onPhone({ what: 'changed' }); }); assert.match(await T('#note'), /Backup has stopped/);
   await p.click('#prev'); assert.match(await T('#mname'), /November/); assert.equal(await T('#total'), '₹5');
   for (const w of [320, 800, 1280]) { await p.setViewportSize({ width: w, height: 740 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sideways scroll at ' + w); }
   await p.setViewportSize({ width: 360, height: 740 }); await p.waitForTimeout(200); await p.focus('#q'); await p.setViewportSize({ width: 360, height: 440 }); await p.waitForSelector('#dock', { state: 'hidden' }); await p.setViewportSize({ width: 360, height: 740 }); await p.waitForSelector('#dock'); // keyboard open, then closed

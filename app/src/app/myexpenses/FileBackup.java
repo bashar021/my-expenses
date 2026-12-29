@@ -117,7 +117,7 @@ final class FileBackup implements Sync.Backup {
             if (at.equals("com.android.externalstorage.documents") || at.startsWith("com.android.providers.")) throw new Sync.Problem("local");
             try { r.takePersistableUriPermission(uri, BOTH); } catch (SecurityException e) { throw new Sync.Problem("nokeep"); }
             synchronized (ONE) {
-                boolean same = Store.get(c).meta("link").equals(LINK + uri);
+                boolean same = Store.get(c).meta("fileLink").equals(LINK + uri);
                 if (!same || made) f.copy().delete();
                 if (made) f.remember(new Book().text());
                 else f.look(); // stops here when it is not our backup
@@ -126,7 +126,7 @@ final class FileBackup implements Sync.Backup {
         } catch (JSONException e) {
             throw new Sync.Problem("bad");
         } catch (Sync.Problem e) {
-            if (!Store.get(c).meta("link").equals(LINK + uri)) {
+            if (!Store.get(c).meta("fileLink").equals(LINK + uri)) {
                 if (made) try { DocumentsContract.deleteDocument(r, uri); } catch (IOException | RuntimeException left) { /* an empty file stays */ }
                 release(c, LINK + uri);
             }

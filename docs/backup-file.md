@@ -5,7 +5,7 @@ Version 7. Google sign-in needs a one-time registration of the app with Google. 
 ## How it works
 - **Make a backup file** uses Android's `ACTION_CREATE_DOCUMENT`, **Use the backup file I already have** uses `ACTION_OPEN_DOCUMENT`. The app takes [lasting access](https://developer.android.com/training/data-storage/shared/documents-files#persist-permissions) to that one file. Android keeps this access, also after a restart. It sees no other file.
 - The Drive app does the uploading. The app never talks to Google itself here.
-- It uses the same queue and job as the sheets (`Sync`, `BackupJob`). `FileBackup` answers the same three questions as a sheet: index, pull and push.
+- It uses the same code as the sheets (`Sync`, `BackupJob`), with its own queue and jobs since version 8, so both can be on ([more](two-backups.md)). `FileBackup` answers the same three questions as a sheet: index, pull and push.
 - The file has the same format as **Save backup file**, with deleted entries kept apart in `gone`.
 
 ## Rules that protect the backup

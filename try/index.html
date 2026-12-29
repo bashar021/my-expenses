@@ -51,15 +51,17 @@ ul{margin:8px 0;padding-inline-start:20px;color:var(--soft);max-width:62ch}li{ma
     <h1>Try My expenses</h1>
     <p>These are the real screens of the phone app. Click around, add an expense, and open Accounts and Savings. It starts with made-up entries.</p>
     <section><button type="button" id="net" role="switch" aria-checked="true"><i></i><span id="nett">Internet is on</span></button>
-      <p>Turn it off and keep adding expenses. They wait on the phone, then go to the sheet when you turn it on again.</p></section>
+      <p>Turn it off and keep adding expenses. They wait on the phone, then go to every backup you connected when you turn it on again.</p></section>
+    <section><div class="top"><h2>Practice Google Drive</h2><button type="button" id="dlink" class="b go">Connect Drive</button></div>
+      <p id="dst" role="status"></p></section>
     <section><div class="top"><h2>Practice sheet</h2><button type="button" id="link" class="b go">Sign in with a practice email</button></div>
       <p id="st" role="status"></p>
       <div class="sheet" id="box" tabindex="0" role="region" aria-label="Practice sheet"><p id="none"></p><table id="tab" hidden><thead><tr><th>Date</th><th>What</th><th>Account</th><th id="ah">Amount</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-    <section><h2>Try a new phone</h2><p>This empties the phone but leaves the practice sheet alone, as if you had just installed the app on another phone. Then press “Get my entries back” in the app and pick the same email or backup file.</p><button type="button" class="b" id="phone">Switch to a new phone</button></section>
+    <section><h2>Try a new phone</h2><p>This empties the phone but leaves the practice Drive and sheet alone, as if you had just installed the app on another phone. Then press “Get my entries back” in the app and pick the same email or backup file.</p><button type="button" class="b" id="phone">Switch to a new phone</button></section>
     <section><h2>Start again</h2><div class="top" style="justify-content:start;margin-top:10px"><button type="button" class="b" id="empty">Empty app</button><button type="button" class="b" id="samples">Made-up entries</button><button type="button" class="b go" id="undo" hidden>Undo</button></div></section>
     <section><h2>What is different here</h2><ul>
       <li id="keep">What you enter is kept in this browser only. It is separate from the app on your phone.</li>
-      <li>The emails and the sheet are pretend ones. Nothing goes to Google.</li>
+      <li>The Google Drive, the emails and the sheet are pretend ones. Nothing goes to Google, so this cannot show whether your own Drive accepts the backup. Only the app on a phone can.</li>
       <li>Backup is quick here. A real phone may wait a while to save battery.</li>
       <li>This does not check whether the app installs on your phone.</li></ul></section>
   </div>
@@ -75,11 +77,13 @@ const row = r => {
   cell(r.d); cell(r.n || r.type, r.n ? r.type : ''); cell(r.acc || ''); cell(Number(r.a / 1000).toLocaleString()); return tr;
 };
 function draw(m) {
-  now = m; const s = m.sync;
+  now = m; const s = m.sync.sheet, d = m.sync.file;
   $('net').setAttribute('aria-checked', m.online); $('nett').textContent = m.online ? 'Internet is on' : 'Internet is off'; $('sig').textContent = m.online ? 'Online' : 'No internet';
   $('link').textContent = s.on ? 'Disconnect' : 'Sign in with a practice email'; $('link').className = s.on ? 'b' : 'b go'; $('link').disabled = !s.on && !m.online;
-  const w = s.wait + (s.wait === 1 ? ' change' : ' changes');
-  $('st').textContent = note || (!s.on ? (m.online ? (m.count ? 'This phone is not signed in. The sheet still holds the backup.' : 'Not signed in, so nothing is backed up.') : 'Turn the internet on to sign in.') : s.busy ? 'Backing up now.' : s.wait ? (m.online ? w + ' about to be sent.' : w + ' waiting for internet.') : 'Everything on the phone is in the sheet' + (m.mail ? ' of ' + m.mail : '') + '.');
+  const w2 = n => n + (n === 1 ? ' change' : ' changes'), w = w2(s.wait);
+  $('st').textContent = note || (!s.on ? (m.online ? (m.count ? 'This phone is not signed in. The sheet still holds the backup.' : 'Not signed in, so nothing is backed up.') : 'Turn the internet on to sign in.') : s.busy ? 'Backing up now.' : s.wait ? (m.online ? w + ' about to be sent.' : w + ' waiting for internet.') : 'Everything on the phone is in the sheet' + (s.email ? ' of ' + s.email : '') + '.');
+  $('dlink').textContent = d.on ? 'Disconnect' : 'Connect Drive'; $('dlink').className = d.on ? 'b' : 'b go'; $('dlink').disabled = !d.on && !m.online;
+  $('dst').textContent = !d.on ? (m.filed >= 0 ? `Not connected. The file still holds ${m.filed} entries.` : 'Not connected. You can connect Drive, the sheet, or both.') : d.busy ? 'Saving the file now.' : d.wait ? (m.online ? w2(d.wait) + ' about to be saved.' : w2(d.wait) + ' waiting for internet.') : `“${d.name}” is up to date with ${m.filed} entries.`;
   $('none').textContent = 'Rows appear here once the app has backed up.'; $('none').hidden = m.count > 0; $('tab').hidden = !m.count;
   $('ah').textContent = 'Amount' + (m.cur ? ' (' + m.cur + ')' : ''); $('rows').replaceChildren(...m.rows.map(row)); $('undo').hidden = !m.canUndo;
   if (!m.kept) $('keep').textContent = 'This browser is not letting the page keep anything, so your entries go when you close it.';
@@ -96,7 +100,7 @@ addEventListener('message', e => {
   else draw(e.data);
 });
 const does = (id, fn) => $(id).addEventListener('click', () => { note = ''; fn(); });
-does('net', () => tell('online', !now?.online)); does('link', () => tell(now?.sync.on ? 'disconnect' : 'connect'));
+does('net', () => tell('online', !now?.online)); does('link', () => now?.sync.sheet.on ? tell('disconnect', 'sheet') : tell('connect')); does('dlink', () => now?.sync.file.on ? tell('disconnect', 'file') : tell('drive'));
 for (const id of ['back', 'empty', 'samples', 'undo', 'phone']) does(id, () => tell(id));
 const clock = () => { $('clock').textContent = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }; clock(); setInterval(clock, 10000);
 app.addEventListener('load', () => tell('hello')); tell('hello');

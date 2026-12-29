@@ -2,13 +2,14 @@
    but nothing leaves the browser: the Google emails and their sheets are practice ones. Talks to index.html around it by postMessage. */
 {
 const KEY = 'my-expenses-try-1', BACKUP_AFTER = 2500, TAKES = 1200, MAILS = ['you@example.com', 'someone.else@example.com'], ADDRESS = 'sheet address', FILE = 'My expenses backup.json';
-const fresh = () => ({ items: {}, set: {}, link: false, last: 0, err: '', online: true, mail: '', drive: {}, sheetCur: '' }); // drive: email -> its sheet {rows, set}; mail: the one in use
-let db, busy = false, timer, kept = true, before = null;
+const WAYS = ['file', 'sheet'], COL = { file: 'filed', sheet: 'acked' }, off = () => ({ link: '', last: 0, err: '' }); // link: the email or file in use
+const fresh = () => ({ items: {}, set: {}, online: true, on: { file: off(), sheet: off() }, drive: {}, sheetCur: '' }); // drive: email or file name -> what it holds {rows, set}; on: the two backups
+let db, busy = {}, timer = {}, kept = true, before = null;
 const pad = n => String(n).padStart(2, '0');
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 function samples() {
   const o = fresh(); let u = Date.now() - 1e6;
-  const add = (id, t, a, n, day, more) => { o.items[id] = { id, t, a: a * 1000, c: 'Other', n, d: daysAgo(day), u: u += 1000, x: 0, k: '', k2: '', g: '', ver: 1, acked: 0, ...more }; };
+  const add = (id, t, a, n, day, more) => { o.items[id] = { id, t, a: a * 1000, c: 'Other', n, d: daysAgo(day), u: u += 1000, x: 0, k: '', k2: '', g: '', ver: 1, acked: 0, filed: 0, ...more }; };
   add('w1bank', 'W', 24000, 'Main bank', 9, { c: 'Account' });
   add('w2second', 'W', 18500, 'Second bank', 9, { c: 'Account' });
   add('w3cash', 'W', 3000, 'Cash', 9, { c: 'Account' });
@@ -32,11 +33,15 @@ function samples() {
 }
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch { kept = false; }
 if (db?.sheet && !db.drive) { db.mail = MAILS[0]; db.drive = Object.keys(db.sheet).length || db.link ? { [db.mail]: { rows: db.sheet, set: {} } } : {}; delete db.sheet; } // kept from before email sign-in
+if (db?.drive && !db.on) { // kept from when only one backup could be connected
+  const w = db.mail === FILE ? 'file' : 'sheet', { link, last, err, mail, ...rest } = db; db = { ...rest, on: { file: off(), sheet: off() } }; if (link) db.on[w] = { link: mail, last, err };
+  for (const x of Object.values(db.items)) { x.filed = 0; if (w === 'file') { x.filed = x.acked; x.acked = 0; } }
+}
 if (!db?.items || !db.drive) db = samples();
-const sheet = () => db.drive[db.mail] || { rows: {}, set: {} };
+const none = { rows: {}, set: {} }, held = w => db.drive[db.on[w].link] || none, shown = () => db.on.sheet.link || MAILS.find(m => db.drive[m]) || ADDRESS;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); kept = true; } catch { kept = false; } };
 const all = () => Object.values(db.items);
-const waiting = () => all().filter(x => x.ver !== x.acked).length;
+const waiting = w => db.on[w].link ? all().filter(x => x.ver !== x[COL[w]]).length : 0;
 
 /* ---------- the same checks as Store.clean ---------- */
 const ID = /^[A-Za-z0-9][\w-]{0,39}$/, MOST = 1e12;
@@ -49,12 +54,12 @@ function clean(o) {
   const [y, m, d] = o.d.split('-').map(Number), real = new Date(y, m - 1, d); if (real.getMonth() !== m - 1 || real.getDate() !== d) return null;
   return { id: o.id, a: o.a, c: String(o.c ?? 'Other').slice(0, 30), n: String(o.n ?? '').slice(0, 200), d: o.d, u: Math.max(0, Number(o.u) || 0), x: o.x === 1 ? 1 : 0, t, k, k2, g };
 }
-function merge(rows, fromSheet, apply) {
+function merge(rows, from, apply) {
   const n = { add: 0, upd: 0, del: 0 };
   for (const r of rows) {
     const o = clean(r), old = o && db.items[o.id]; if (!o || old && old.u >= o.u) continue;
     const here = old && !old.x; if (o.x) { if (here) n.del++; } else here ? n.upd++ : n.add++;
-    const ver = old ? old.ver + 1 : 1; if (apply) db.items[o.id] = { ...o, ver, acked: fromSheet ? ver : 0 };
+    const ver = old ? old.ver + 1 : 1; if (apply) db.items[o.id] = { ...o, ver, acked: old?.acked || 0, filed: old?.filed || 0, ...(from && { [COL[from]]: ver }) };
   }
   if (apply) { store(); soon(); }
   return n;
@@ -66,37 +71,38 @@ function words(o) {
   const g = nameOf(o.g);
   return { i: 'Income', m: 'Move to ' + nameOf(o.k2), s: 'Set aside for ' + g, r: 'Taken back from ' + g, W: 'Account', G: 'Savings goal' }[o.t] || (g ? 'Expense from savings: ' + g : 'Expense');
 }
-const hear = (what, data) => window.onPhone?.({ what, data });
-const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy, email: db.link && db.mail !== ADDRESS && db.mail !== FILE ? db.mail : '', file: db.link && db.mail === FILE ? FILE : '', drive: true });
+const hear = (what, data, way) => window.onPhone?.({ what, data, way });
+const one = w => { const { link, last, err } = db.on[w]; return { on: !!link, wait: waiting(w), last, err, busy: !!busy[w], ...(w === 'file' ? { name: FILE, drive: true } : { email: link === ADDRESS ? '' : link }) }; };
+const status = () => ({ file: one('file'), sheet: one('sheet') });
 function tell() {
-  const rows = Object.values(sheet().rows).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
-  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail === FILE ? 'your backup file' : db.mail, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
+  const rows = Object.values((db.drive[shown()] || none).rows).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
+  parent.postMessage({ from: 'try-phone', online: db.online, kept, filed: db.drive[FILE] ? Object.values(db.drive[FILE].rows).filter(r => !r.x).length : -1, canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
 }
 const changed = () => { hear('changed'); tell(); };
-function soon() { tell(); clearTimeout(timer); if (db.link && db.online && waiting()) timer = setTimeout(() => backUp(), BACKUP_AFTER); }
-function backUp(done) {
-  if (!db.link || busy) return done?.(busy ? 'busy' : 'net');
-  if (!db.online) { db.err = 'net'; store(); changed(); return done?.('net'); }
-  busy = true; const now = db; changed();
+function soon() { tell(); for (const w of WAYS) { clearTimeout(timer[w]); if (db.online && waiting(w)) timer[w] = setTimeout(() => backUp(w), BACKUP_AFTER); } }
+function backUp(w, done) {
+  const s = db.on[w]; if (!s.link || busy[w]) return done?.(busy[w] ? 'busy' : 'net');
+  if (!db.online) { s.err = 'net'; store(); changed(); return done?.('net'); }
+  busy[w] = true; const now = db; changed();
   setTimeout(() => {
-    busy = false; if (now !== db) return;
-    if (!db.online) db.err = 'net';
+    busy[w] = false; if (now !== db || !s.link) return;
+    if (!db.online) s.err = 'net';
     else {
-      let at = Date.now();
-      for (const x of all()) if (x.ver !== x.acked) { const { ver, acked, ...row } = x; sheet().rows[x.id] = { ...row, type: words(x), acc: x.t === 'W' ? x.n : nameOf(x.k), at: at++ }; x.acked = x.ver; }
-      if (db.set.u) sheet().set = { ...db.set };
-      db.last = Date.now(); db.err = '';
+      let at = Date.now(); const c = COL[w];
+      for (const x of all()) if (x.ver !== x[c]) { const { ver, acked, filed, ...row } = x; held(w).rows[x.id] = { ...row, type: words(x), acc: x.t === 'W' ? x.n : nameOf(x.k), at: at++ }; x[c] = x.ver; }
+      if (db.set.u) held(w).set = { ...db.set };
+      s.last = Date.now(); s.err = '';
     }
-    store(); changed(); done?.(db.err); if (!db.err) soon();
+    store(); changed(); done?.(s.err); if (!s.err) soon();
   }, TAKES);
 }
-function connect(mail) { // returns true when this email had no sheet yet
-  const made = !db.drive[mail]; if (made) db.drive[mail] = { rows: {}, set: {} };
-  if (!db.link || db.mail !== mail) { for (const x of all()) x.acked = 0; db.last = 0; }
-  db.link = true; db.mail = mail; db.err = ''; before = null; store(); return made;
+function connect(w, link) { // returns true when this email had no sheet yet
+  const made = !db.drive[link], s = db.on[w]; if (made) db.drive[link] = { rows: {}, set: {} };
+  if (s.link !== link) { for (const x of all()) x[COL[w]] = 0; s.last = 0; }
+  s.link = link; s.err = ''; before = null; store(); return made;
 }
 function signIn(mail) {
-  setTimeout(() => { if (!db.online) return hear('signedIn', 'net'); const made = connect(mail); hear('signedIn', { email: mail, made }); tell(); }, 700);
+  setTimeout(() => { if (!db.online) return hear('signedIn', 'net'); const made = connect('sheet', mail); hear('signedIn', { email: mail, made }); tell(); }, 700);
 }
 function pick() { // stands in for Google's own list of the emails on the phone
   const d = document.createElement('dialog'), h = document.createElement('h2'), p = document.createElement('p'); let mail = '';
@@ -107,29 +113,29 @@ function pick() { // stands in for Google's own list of the emails on the phone
 const CODE = 'https://practice-sheet#try';
 
 window.Phone = {
-  load: () => JSON.stringify({ items: all().filter(x => !x.x).map(({ ver, acked, x, ...o }) => ver === acked ? o : { ...o, w: 1 }), set: db.set, sync: status() }),
+  load: () => JSON.stringify({ items: all().filter(x => !x.x).map(({ ver, acked, filed, x, ...o }) => db.on.sheet.link && ver !== acked || db.on.file.link && ver !== filed ? { ...o, w: 1 } : o), set: db.set, sync: status() }),
   save(s) {
     const rows = JSON.parse(s).map(clean); if (rows.some(r => !r)) return false;
-    for (const o of rows) { const old = db.items[o.id]; db.items[o.id] = { ...o, u: Math.max(Date.now(), old ? old.u + 1 : 0), ver: old ? old.ver + 1 : 1, acked: old ? old.acked : 0 }; }
+    for (const o of rows) { const old = db.items[o.id]; db.items[o.id] = { ...o, u: Math.max(Date.now(), old ? old.u + 1 : 0), ver: old ? old.ver + 1 : 1, acked: old?.acked || 0, filed: old?.filed || 0 }; }
     before = null; store(); soon(); return true;
   },
   settings(s) { db.set = { ...JSON.parse(s), u: Date.now() }; store(); return true; },
   showing(c) { if (db.sheetCur !== c) { db.sheetCur = c; store(); tell(); } },
-  addFromFile: (s, apply) => { const n = merge(JSON.parse(s), false, apply); return JSON.stringify(n); },
+  addFromFile: (s, apply) => { const n = merge(JSON.parse(s), '', apply); return JSON.stringify(n); },
   connect(code) {
     if (code.trim() !== CODE) { parent.postMessage({ from: 'try-phone', wrongCode: true }, '*'); return setTimeout(hear, 300, 'connected', 'code'); }
     if (!db.online) return setTimeout(hear, 600, 'connected', 'net');
-    setTimeout(() => { connect(ADDRESS); hear('connected', ''); }, 600);
+    setTimeout(() => { connect('sheet', ADDRESS); hear('connected', ''); }, 600);
   },
   signIn(mail) { db.online ? mail ? signIn(mail) : pick() : setTimeout(hear, 600, 'signedIn', 'net'); },
   keepFile(make) { // stands in for Android's file screen: the practice Drive holds one backup file
     if (!make && !db.drive[FILE]) return setTimeout(hear, 400, 'kept', 'nofile');
-    setTimeout(() => { if (make) delete db.drive[FILE]; connect(FILE); hear('kept', { made: make }); tell(); }, 700);
+    setTimeout(() => { if (make) { delete db.drive[FILE]; db.on.file = off(); } connect('file', FILE); hear('kept', { made: make }); tell(); }, 700);
   },
   openSheet() { parent.postMessage({ from: 'try-phone', see: true }, '*'); },
-  disconnect() { db.link = false; clearTimeout(timer); store(); tell(); },
-  backUpNow: () => backUp(e => hear('backedUp', e)),
-  restore(apply) { setTimeout(() => { if (apply && db.online && !db.set.u && sheet().set.u) db.set = { ...sheet().set }; hear(apply ? 'restored' : 'found', db.online ? merge(Object.values(sheet().rows), true, apply) : 'net'); }, 500); },
+  disconnect(w) { db.on[w] = off(); clearTimeout(timer[w]); store(); tell(); },
+  backUpNow: w => backUp(w, e => hear('backedUp', e, w)),
+  restore(w, apply) { setTimeout(() => { const b = held(w); if (apply && db.online && !db.set.u && b.set.u) db.set = { ...b.set }; hear(apply ? 'restored' : 'found', db.online ? merge(Object.values(b.rows), w, apply) : 'net', w); }, 500); },
   saveFile(name, text) { parent.postMessage({ from: 'try-phone', file: { name, text } }, '*'); },
   openFile() {
     const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
@@ -141,14 +147,15 @@ Object.defineProperty(navigator, 'onLine', { get: () => db.online, configurable:
 addEventListener('message', e => {
   if (e.source !== parent || e.data?.to !== 'try-phone') return;
   const { say, value } = e.data;
-  if (say === 'online') { db.online = !!value; if (db.online && db.err === 'net') db.err = ''; store(); dispatchEvent(new Event(db.online ? 'online' : 'offline')); changed(); soon(); }
-  if (say === 'connect') signIn(MAILS.includes(db.mail) ? db.mail : MAILS[0]);
-  if (say === 'disconnect') { window.Phone.disconnect(); changed(); }
+  if (say === 'online') { db.online = !!value; if (db.online) for (const w of WAYS) if (db.on[w].err === 'net') db.on[w].err = ''; store(); dispatchEvent(new Event(db.online ? 'online' : 'offline')); changed(); soon(); }
+  if (say === 'connect') signIn(MAILS.includes(shown()) ? shown() : MAILS[0]);
+  if (say === 'drive') window.Phone.keepFile(!db.drive[FILE]);
+  if (say === 'disconnect') { window.Phone.disconnect(value); changed(); }
   if (say === 'back') window.goBack?.();
   if (say === 'fileSaved') hear('fileSaved', !!value);
   if (say === 'samples' || say === 'empty' || say === 'phone' || say === 'undo') {
-    clearTimeout(timer); busy = false;
-    if (say === 'undo') { if (before) db = before; before = null; } else { before = structuredClone(db); const { online, drive, mail } = db; db = say === 'samples' ? samples() : fresh(); db.online = online; if (say === 'phone') Object.assign(db, { drive, mail }); }
+    for (const w of WAYS) { clearTimeout(timer[w]); busy[w] = false; }
+    if (say === 'undo') { if (before) db = before; before = null; } else { before = structuredClone(db); const { online, drive } = db; db = say === 'samples' ? samples() : fresh(); db.online = online; if (say === 'phone') db.drive = drive; }
     store(); for (const d of document.querySelectorAll('dialog[open]')) d.close(); changed(); soon();
   }
   if (say === 'hello') tell();

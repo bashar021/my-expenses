@@ -5,7 +5,7 @@
 **A small, fast expense tracker for Android that works offline and backs up to your own Google Drive.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.7](https://img.shields.io/badge/version-1.7-0b4f43)
+![Version 1.8](https://img.shields.io/badge/version-1.8-0b4f43)
 ![APK size: about 240 KB](https://img.shields.io/badge/APK-about%20240%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 
@@ -23,10 +23,10 @@
 
 - **Quick to use.** Type an amount, pick a category, save. The last category and account are already chosen, and you can undo.
 - **Works offline.** Every entry is saved on the phone first. No internet is needed to use the app.
-- **Backs up to one file in your Google Drive.** Pick the file once in Android's own file screen. The app keeps it up to date, with no sign-in and nothing to register.
-- **Backs up with your Google email.** Pick your email, and the app makes a sheet in your Google Drive and keeps it up to date when the phone is online, even when the app is closed.
-- **Easy to change phones.** Sign in with the same email on the new phone and your entries come back.
-- **Other ways to back up.** Use a sheet address instead of signing in, or save and open a backup file.
+- **Three places for your entries.** The phone always keeps the main copy. Add Google Drive, a Google Sheet, or both, and the app keeps each of them up to date by itself, even when it is closed. If one has a problem, the other goes on.
+- **Google Drive.** One backup file that you pick once in Android's own file screen. No sign-in and nothing to register.
+- **Google Sheet.** A sheet you can read. The app makes it when you sign in with your Google email, or you connect your own with a sheet address.
+- **Easy to change phones.** Open the same file, or sign in with the same email, and your entries come back.
 - **Several accounts.** Keep a balance for each bank account and for cash, and move money between them.
 - **Savings goals.** Set money aside for something, then spend it when you have enough.
 - **Income and charts.** Compare income with expenses over 1, 6 or 12 months, and see where the money went.
@@ -36,11 +36,11 @@ You type account balances in yourself. The app does not connect to any bank.
 
 ## Screenshots
 
-| Accounts | Savings goals | Sign in to back up | Backup and settings | Dark theme |
+| Accounts | Savings goals | Where entries are kept | Drive and sheet, both on | Dark theme |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/accounts.png" width="160" alt="Accounts screen with two banks and cash"> | <img src="docs/screenshots/savings.png" width="160" alt="Savings screen with two goals and their progress"> | <img src="docs/screenshots/sign-in.png" width="160" alt="Settings screen with a button to connect a Google email"> | <img src="docs/screenshots/backup.png" width="160" alt="Settings screen after signing in: the backup sheet, the last backup time and the backup file"> | <img src="docs/screenshots/home-dark.png" width="160" alt="Home screen in the dark theme"> |
+| <img src="docs/screenshots/accounts.png" width="160" alt="Accounts screen with two banks and cash"> | <img src="docs/screenshots/savings.png" width="160" alt="Savings screen with two goals and their progress"> | <img src="docs/screenshots/sign-in.png" width="160" alt="Settings screen with the phone always on and Google Drive off"> | <img src="docs/screenshots/backup.png" width="160" alt="Settings screen with Google Drive and a Google Sheet both on, each with its last backup time"> | <img src="docs/screenshots/home-dark.png" width="160" alt="Home screen in the dark theme"> |
 
-<sub>These are the app's real screens, captured in a browser with the [try-out page](#try-it-in-a-browser). The entries are made up, and the backup shown went to its practice sheet.</sub>
+<sub>These are the app's real screens, captured in a browser with the [try-out page](#try-it-in-a-browser). The entries are made up, and the backups shown went to its practice file and sheet.</sub>
 
 ## Project status
 
@@ -52,6 +52,7 @@ This is an early version. Please read this before you rely on it.
 | Saving, background backup and restore | Tested on an Android 11 emulator against a stand-in for Google Sheets |
 | Backup by Google email, and moving to a new phone | Tested on the same emulator against a stand-in for Google Drive and Sheets. **Not tested yet with a real Google account** |
 | Backup to one file in Google Drive, and moving to a new phone | Tested on the same emulator against a stand-in for the Drive app. **Not tested yet with the real Drive app** |
+| Google Drive and a sheet at the same time, and one failing while the other goes on | Tested in a browser with a pretend phone. On the emulator, only the update from version 1.7 was tested. **Not tested yet on a phone** |
 | Backup to a real Google Sheet | **Not tested yet** |
 | Installing on a real phone | Version 1.6 runs on a real phone. An earlier version got stuck on "Installing" there, and the cause has not been found |
 | Backup after the phone restarts | Tested on the same emulator with the backup file |
@@ -104,15 +105,15 @@ You can also copy the file to the phone and open it there.
 
 ## Set up the backup
 
-The backup is optional. There are three ways, and you can change your mind later.
+The backup is optional. You can connect Google Drive, a Google Sheet, or both, and change your mind later. A sheet can be connected in two ways.
 
-### With one file in Google Drive
+### Google Drive: one backup file
 
 The phone needs the Google Drive app. In the app, open **Settings** and tap **Make a backup file**. Android's file screen opens: tap the menu ☰, choose **Drive**, open **My Drive** and tap **Save**. On a new phone, tap **Get my entries back**, then **Use the backup file I already have**, and open the same file.
 
 This needs no registration with Google. It makes a backup file, not a sheet you can read. [How it works](docs/backup-file.md) has the details.
 
-### With your Google email
+### Google Sheet: with your Google email
 
 In the app, open **Settings**, tap **Connect Google** and pick your email. On a new phone, tap **Get my entries back** then **Connect Google**, and pick the same email.
 
@@ -125,7 +126,7 @@ Google only lets apps sign in that it knows. If you build the app with your own 
 
 The app asks for one permission, [`drive.file`](https://developers.google.com/workspace/sheets/api/scopes): it can only see files that it made itself. [How the sign-in works](docs/google-sign-in.md) has the details.
 
-### With a sheet address
+### Google Sheet: with a sheet address
 
 This way needs no sign-in on the phone and no Google Cloud project. You do it once, on a computer.
 
@@ -148,17 +149,18 @@ flowchart LR
     JOB -- "backup file" --> GF["One file you picked<br/>in your Google Drive"]
     JOB -- "Google email" --> GD["Sheet the app made<br/>in your Google Drive"]
     JOB -- "sheet address" --> GS["Script in<br/>your Google Sheet"]
+    GF -. "restore" .-> DB
     GD -. "restore" .-> DB
     GS -. "restore" .-> DB
 ```
 
 - **The phone holds the main copy.** The screen says "saved" only after the entry is in the database.
-- **An entry counts as backed up only when the sheet confirms it.** If a reply is lost, sending again does not create a duplicate.
-- **A daily check** finds rows missing from the sheet and sends them again.
+- **An entry counts as backed up only when that backup confirms it.** Google Drive and the sheet each keep their own list, so one never counts for the other. If a reply is lost, sending again does not create a duplicate.
+- **A daily check** finds entries missing from a backup and sends them again.
 - **One backup sheet per email.** The app looks for its earlier sheet first, and makes one only when Google confirms that there is none.
 - **Backup goes one way.** Editing the sheet does not change the app.
 
-The design notes have the details: [plan and sync protocol](docs/plan.md), [backup file in Google Drive](docs/backup-file.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the version 4 redesign](docs/redesign.md).
+The design notes have the details: [plan and sync protocol](docs/plan.md), [two backups side by side](docs/two-backups.md), [backup file in Google Drive](docs/backup-file.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the version 4 redesign](docs/redesign.md).
 
 ## Privacy and security
 
