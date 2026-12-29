@@ -3,10 +3,6 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <queries><!-- so that Android lets the app reach the Drive app, or another place, that holds the backup file -->
-        <package android:name="com.google.android.apps.docs"/>
-        <intent><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent>
-    </queries>
     <application android:label="My expenses" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:usesCleartextTraffic="false">
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false"/>
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true"/>

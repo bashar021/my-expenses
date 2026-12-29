@@ -11,15 +11,14 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, path.basename
   await p.goto('http://127.0.0.1:8123/'); const f = p.frameLocator('#app');
   const T = s => f.locator(s).innerText(), snap = n => shots && p.screenshot({ path: `${shots}/try-${n}.png` });
   const st = re => p.waitForFunction(s => new RegExp(s).test(document.getElementById('st').textContent), re.source);
-  const dst = re => p.waitForFunction(s => new RegExp(s).test(document.getElementById('dst').textContent), re.source);
   const total = v => f.locator('#total').filter({ hasText: v }).waitFor();
   const add = async (a, n) => { await f.locator('#add').click(); await f.locator('#amt').fill(a); await f.locator('#memo').fill(n); await f.locator('#form [type=submit]').click(); };
-  await st(/Not signed in/); await snap('1');
+  await st(/Not connected/); await snap('1');
   await f.locator('[data-v=acc]').click(); assert.equal(await T('#total'), '₹86,740'); // 24000+18500+3000+45000-1850-1240-90-460-120
   await f.locator('[data-v=save]').click(); assert.match(await T('#goals'), /Ready to use/); assert.match(await T('#goals'), /₹8,000 to go/); await snap('2-savings');
   await p.click('#back'); await f.locator('#mon').waitFor();
   // connect, back up, go offline, add, come back
-  await p.click('#link'); await st(/Everything on the phone/); assert.equal(await p.locator('#rows tr').count(), 34); assert.match(await T('#back'), /Backed up today/);
+  await p.click('#link'); await st(/Everything on the phone/); assert.equal(await p.locator('#rows tr').count(), 34); assert.match(await T('#back'), /Synced today/);
   await p.click('#net'); await add('77', 'Offline tea'); await st(/1 change waiting for internet/); assert.match(await T('#back'), /1 change waiting for internet/);
   assert.equal(await p.locator('#rows tr').count(), 34); await snap('3-offline');
   await p.click('#net'); await st(/Everything on the phone/); assert.match(await p.locator('#rows tr').first().innerText(), /Offline tea/); await snap('4-synced');
@@ -30,22 +29,20 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, path.basename
   // kept after closing the page
   const was = await T('#total'); await p.reload(); await f.locator('#total').waitFor(); assert.equal(await T('#total'), was); await st(/Everything on the phone/);
   // a real code is refused with a reason, and is not kept
-  await p.click('#link'); await f.locator('#open-more').click(); await f.locator('#sheet details summary').click(); await f.locator('#code').fill('https://script.google.com/macros/s/abc/exec#secret'); await f.locator('#connect').click(); await st(/Real sheet addresses do not work/);
+  await p.click('#link'); await f.locator('#open-more').click(); await f.locator('#code').fill('https://script.google.com/macros/s/abc/exec#secret'); await f.locator('#connect').click(); await st(/Real sheet addresses do not work/);
   assert.ok(!(await p.evaluate(() => JSON.stringify(localStorage))).includes('secret'));
   // file out and in
   await f.locator('#bk').click(); await f.locator('text=Backup file saved').waitFor(); const saved = await p.evaluate(() => window.saved); fs.writeFileSync('/tmp/try-backup.json', saved.data);
   await f.locator('#more [data-close]').click(); await p.click('#empty'); await total(/^₹0$/); await p.click('#undo'); await total(was);
   await p.click('#empty'); await total(/^₹0$/); await f.locator('#open-more').click(); const [ch] = await Promise.all([p.waitForEvent('filechooser'), f.locator('#pick').click()]); await ch.setFiles('/tmp/try-backup.json'); await f.locator('#yes').click(); await f.locator('text=Done. Everything').waitFor(); await f.locator('#more [data-close]').click(); assert.equal(await T('#total'), was);
-  // new phone: sign in with the same email and everything is back; another email starts its own sheet
-  await p.click('#samples'); await f.locator('#open-more').click(); await f.locator('#google').click(); await f.locator('text=Cancel').click(); await f.locator('text=No email was chosen').waitFor();
-  await f.locator('#google').click(); await snap('6-pick'); await f.locator('text=you@example.com').click(); await f.locator('text=Everything is backed up').waitFor(); assert.match(await T('#swho'), /you@example\.com/); await st(/of you@example\.com/); await f.locator('#more [data-close]').click(); const mine = await T('#total');
-  await p.click('#phone'); await total(/^₹0$/); await st(/still holds the backup/); await snap('7-new-phone'); await f.locator('#welcome').click(); await f.locator('#google').click(); await f.locator('button:text-is("you@example.com")').click(); await f.locator('text=Welcome back').waitFor(); await snap('8-back'); await f.locator('#more [data-close]').click(); await total(mine); assert.equal(await p.locator('#rows tr').count(), 34);
-  await p.click('#phone'); await f.locator('#welcome').click(); await f.locator('#google').click(); await f.locator('text=someone.else').click(); await f.locator('text=No earlier backup was found for someone.else').waitFor(); await f.locator('#see').click(); await f.locator('#more [data-close]').click();
-  await p.click('#samples'); await f.locator('#open-more').click(); await f.locator('#fold').click(); await f.locator('text=No file was chosen').waitFor(); await f.locator('#fnew').click(); await f.locator('text=Your backup file is made').waitFor(); await f.locator('text=Everything is backed up').waitFor(); await f.locator('#more [data-close]').click(); await p.click('#phone'); await f.locator('#welcome').click(); await f.locator('#fold').click(); await f.locator('text=Welcome back').waitFor(); await f.locator('#more [data-close]').click();
-  // both at once: the same change reaches both, and one can be switched off without the other
-  await p.click('#samples'); await p.click('#dlink'); await dst(/up to date with 34 entries/); await st(/Not signed in/); await p.click('#link'); await st(/Everything on the phone/); await f.locator('#more[open]').waitFor({ state: 'hidden' }); await add('55', 'To both'); await dst(/up to date with 35 entries/); await st(/Everything on the phone/); assert.match(await p.locator('#rows tr').first().innerText(), /To both/); await snap('9-both');
-  await p.click('#link'); await add('56', 'Drive only'); await dst(/up to date with 36 entries/); assert.ok(!(await p.locator('#rows').innerText()).includes('Drive only'));
-  await p.click('#samples'); await st(/Not signed in/); await p.locator('#tab').waitFor({ state: 'hidden' });
+  // like a real phone: read the steps, send them, paste the code, and on a new phone the same code brings everything back
+  await p.click('#samples'); await f.locator('#open-more').click(); assert.equal(await f.locator('#steps li').count(), 8); await f.locator('#send').click(); await p.locator('#mail').waitFor(); const sent = await p.locator('#msg').innerText(); assert.match(sent, /raw\.githubusercontent\.com.*Code\.gs/); assert.match(sent, /1\. Open sheets\.new[^]*8\. Go back to the sheet/); assert.ok(!sent.includes('<b>')); await snap('6-sent');
+  const paste = async () => { await f.locator('#code').fill(await p.locator('#code').innerText()); await f.locator('#connect').click(); };
+  await paste(); await f.locator('text=Synced. Everything is in the sheet.').waitFor(); assert.equal(await T('#tag'), 'On'); assert.match(await T('#binfo'), /Last sync: today/); await snap('6-on'); await f.locator('#more [data-close]').click(); const mine = await T('#total');
+  await p.click('#phone'); await total(/^₹0$/); await st(/still holds the entries/); await snap('7-new-phone'); await f.locator('#welcome').click(); await paste(); await f.locator('text=Welcome back').waitFor(); await snap('8-back'); await f.locator('#more [data-close]').click(); await total(mine); assert.equal(await p.locator('#rows tr').count(), 34);
+  // a browser that used version 7 or 8 with a file in Drive: entries stay, the sheet is off, and it is said once
+  await p.evaluate(() => { const k = 'my-expenses-try-1', d = JSON.parse(localStorage.getItem(k)); for (const x of ['link', 'mail', 'last', 'err']) delete d[x]; d.on = { file: { link: 'My expenses backup.json', last: 5, err: '' }, sheet: { link: '', last: 0, err: '' } }; localStorage.setItem(k, JSON.stringify(d)); }); await p.reload(); await f.locator('text=Google Drive backup has ended').waitFor(); await total(mine); await st(/connected/); await f.locator('#ended-ok').click(); await f.locator('#ended').waitFor({ state: 'hidden' }); await p.reload(); await total(mine); assert.ok(!await f.locator('#ended').isVisible());
+  await p.click('#samples'); await st(/Not connected/); await p.locator('#tab').waitFor({ state: 'hidden' });
   for (const w of [360, 720]) { await p.setViewportSize({ width: w, height: 760 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sideways at ' + w); await snap('w' + w); }
   await p.setViewportSize({ width: 1200, height: 800 }); await p.emulateMedia({ colorScheme: 'dark' }); await p.click('#link'); await st(/Everything on/); await snap('5-dark');
   assert.deepEqual(errs, []); console.log('try-out page test passed'); await b.close(); srv.close();

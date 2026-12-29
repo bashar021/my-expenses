@@ -17,18 +17,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Sends waiting changes to one backup, and reads it back for a restore. A sheet is either one with our script in it,
+ * Sends waiting changes to the sheet, and reads the sheet back for a restore. The sheet is either one with our script in it,
  * reached by its connection code, or one the app made in the person's Google Drive (link = "google:" and the sheet's id).
- * A backup file (see FileBackup) takes the place of a sheet in the same way.
  */
 final class Sync {
     static final String GOOGLE = "google:";
     private static final int SCRIPT_BATCH = 200, GOOGLE_BATCH = 1000;
+    static volatile boolean busy;
 
     /**
      * `code`: net (no answer, try later), google (Google had a problem), busy, link, key, bad. With Google sign-in also signin (sign in
      * again), notick (Drive box left unticked), gone (sheet deleted), trash, full, setup (app not registered with Google), play, cancel.
-     * With a file: local (a place on this phone), nokeep (no lasting access), notours, fileperm, filegone, noapp, space (this phone is full).
      */
     static final class Problem extends Exception {
         final String code;
@@ -39,10 +38,8 @@ final class Sync {
     /** Answers index, pull and push. */
     interface Backup { JSONObject call(JSONObject q) throws Problem; }
 
-    static Backup to(Context c, Way w) {
-        String link = Store.get(c).meta(w.key("link"));
+    static Backup to(Context c, String link) {
         if (link.startsWith(GOOGLE)) return new Google(c, Store.get(c).meta("email"), link.substring(GOOGLE.length()));
-        if (link.startsWith(FileBackup.LINK)) return new FileBackup(c, link);
         return q -> call(link, q);
     }
 
@@ -69,30 +66,26 @@ final class Sync {
         }
     }
 
-    /** Backs up everything that is waiting for this place. `check` first compares with what is there. Returns null when done, or what went wrong. */
-    static Problem run(Context c, Way w, boolean check) {
-        synchronized (w) { return alone(c, w, check); } // the other place goes on meanwhile
-    }
-
-    private static Problem alone(Context c, Way w, boolean check) {
+    /** Backs up everything that is waiting. `check` first compares with the sheet. Returns null when done, or what went wrong. */
+    static synchronized Problem run(Context c, boolean check) {
         Store s = Store.get(c);
-        String at = w.key("link"), link = s.meta(at);
+        String link = s.meta("link");
         if (link.isEmpty()) return null;
-        Backup b = to(c, w);
-        w.busy = true;
+        Backup b = to(c, link);
+        busy = true;
         Store.tell();
         Problem p = null;
         try {
-            if (check) s.requeue(w, b.call(new JSONObject().put("op", "index")).getJSONObject("ids"));
+            if (check) s.requeue(b.call(new JSONObject().put("op", "index")).getJSONObject("ids"));
             boolean sent = check;
-            while (link.equals(s.meta(at))) {
-                List<JSONObject> rows = s.pending(w, link.startsWith(GOOGLE) ? GOOGLE_BATCH : w == Way.FILE ? Integer.MAX_VALUE : SCRIPT_BATCH);
-                JSONObject set = s.pendingSettings(w);
+            while (link.equals(s.meta("link"))) {
+                List<JSONObject> rows = s.pending(link.startsWith(GOOGLE) ? GOOGLE_BATCH : SCRIPT_BATCH);
+                JSONObject set = s.pendingSettings();
                 if (rows.isEmpty() && set == null) {
-                    if (sent) s.meta(w.key("last"), String.valueOf(System.currentTimeMillis()));
+                    if (sent) s.meta("last", String.valueOf(System.currentTimeMillis()));
                     break;
                 }
-                push(s, b, w, link, rows, set);
+                push(s, b, link, rows, set);
                 sent = true;
                 Store.tell();
             }
@@ -101,34 +94,34 @@ final class Sync {
         } catch (JSONException e) {
             p = new Problem("bad");
         } finally {
-            w.busy = false;
+            busy = false;
         }
-        if (link.equals(s.meta(at))) s.meta(w.key("err"), p == null ? "" : p.code);
+        if (link.equals(s.meta("link"))) s.meta("err", p == null ? "" : p.code);
         Store.tell();
         return p;
     }
 
-    private static void push(Store s, Backup b, Way w, String link, List<JSONObject> rows, JSONObject set) throws Problem, JSONException {
+    private static void push(Store s, Backup b, String link, List<JSONObject> rows, JSONObject set) throws Problem, JSONException {
         Map<String, Long> vers = new HashMap<>();
         JSONArray out = new JSONArray();
         for (JSONObject o : rows) {
             vers.put(o.getString("id"), o.getLong("ver"));
             o.remove("ver");
-            if (w == Way.SHEET) o.put("s", s.words(o)); // for people reading the sheet; not used when restoring
+            o.put("s", s.words(o)); // for people reading the sheet; not used when restoring
             out.put(o);
         }
         JSONObject q = new JSONObject().put("op", "push").put("cur", s.meta("cur")).put("rows", out);
         if (set != null) q.put("settings", set);
         JSONArray saved = b.call(q).getJSONArray("saved");
-        if (!link.equals(s.meta(w.key("link")))) return; // moved to another sheet or file meanwhile
+        if (!link.equals(s.meta("link"))) return; // moved to another sheet meanwhile
         Map<String, Long> done = new HashMap<>();
         for (int i = 0; i < saved.length(); i++) {
             Long v = vers.get(saved.getString(i));
             if (v != null) done.put(saved.getString(i), v);
         }
-        s.ack(w, done);
+        s.ack(done);
         if (done.size() < vers.size()) throw new Problem("bad"); // never go round forever on rows the sheet does not accept
-        if (set != null) s.ackSettings(w, set.getLong("u"));
+        if (set != null) s.ackSettings(set.getLong("u"));
     }
 
     /** Everything in the sheet: {rows, settings}. Changes nothing on the phone. */
