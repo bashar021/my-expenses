@@ -24,11 +24,13 @@ function samples() {
   add('e08', 'e', 460, 'Dinner', 1, { c: 'Food', k: 'w1bank' });
   add('e09', 'e', 120, 'Tea and snacks', 0, { c: 'Food', k: 'w3cash' });
   const rule = (id, t, a, n, c, day) => ({ id, t, a: a * 1000, c, n, k: 'w1bank', k2: '', day, from: daysAgo(-1), off: 0 });
-  o.set = { cur: 'INR', monthly: [rule('salary1', 'i', 45000, 'Salary', 'Income', 1), rule('rent1', 'e', 9500, 'Rent', 'Bills', 5), rule('emi1', 'e', 3200, 'Scooter EMI', 'Transport', 10)] };
+  const soonest = new Date(); soonest.setDate(1); soonest.setMonth(soonest.getMonth() + 4);
+  o.set = { cur: 'INR', by: { g1trip: soonest.getFullYear() + '-' + pad(soonest.getMonth() + 1) }, monthly: [rule('salary1', 'i', 45000, 'Salary', 'Income', 1), rule('rent1', 'e', 9500, 'Rent', 'Bills', 5), rule('emi1', 'e', 3200, 'Scooter EMI', 'Transport', 10)] };
   [[42000, 9800, 2100, 3400], [42000, 8200, 1900, 6100], [45000, 11400, 2300, 2600], [45000, 9100, 2700, 12500], [45000, 10300, 2200, 4800]].forEach(([got, food, bills, shop], i) => { // earlier months, for the charts
     const d = new Date(), day = n => { const e = new Date(d.getFullYear(), d.getMonth() - 5 + i, n); return { d: e.getFullYear() + '-' + pad(e.getMonth() + 1) + '-' + pad(e.getDate()) }; };
     add('p' + i + 'i', 'i', got, 'Salary', 0, { c: 'Income', ...day(1) }); add('p' + i + 'f', 'e', food, 'Food for the month', 0, { c: 'Food', ...day(27) });
-    add('p' + i + 'b', 'e', bills, 'Bills', 0, { c: 'Bills', ...day(5) }); add('p' + i + 's', 'e', shop, 'Shopping', 0, { c: 'Shopping', ...day(18) });
+    add('p' + i + 'b', 'e', bills, 'Electricity', 0, { c: 'Bills', ...day(5) }); add('p' + i + 's', 'e', shop, 'Shopping', 0, { c: 'Shopping', ...day(18) });
+    if (i !== 3) add('p' + i + 'n', 'e', i > 3 ? 899 : 799, 'Home internet', 0, { c: 'Bills', ...day(3) }); add('p' + i + 'o', 'e', [600, 0, 900, 750, 1100][i] || 450, i === 1 ? 'Gift' : 'Petrol', 0, { ...day(14) }); // for Insights: a missing bill, a new price, notes that fit another category
   });
   return o;
 }
@@ -91,7 +93,7 @@ const hear = (what, data) => window.onPhone?.({ what, data });
 const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy, email: db.link && db.mail !== ADDRESS ? db.mail : '', drive: !!db.wasDrive });
 function tell() {
   const rows = Object.values(sheet().rows).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
-  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail, code: CODE, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 40) }, '*');
+  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail, code: CODE, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 60) }, '*');
 }
 const changed = () => { hear('changed'); tell(); };
 function soon() { tell(); clearTimeout(timer); if (db.link && db.online && waiting()) timer = setTimeout(() => backUp(), BACKUP_AFTER); }

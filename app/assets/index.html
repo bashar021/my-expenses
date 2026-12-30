@@ -73,9 +73,9 @@ h3{display:grid;grid-auto-flow:column;justify-content:space-between;gap:8px;font
 /* bottom of the screen: add, and the four places */
 #dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom);z-index:2}
 #adds{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:auto;padding:10px 8px 2px}#adds button{min-height:52px;padding:8px}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:520px;margin:auto}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);max-width:520px;margin:auto}
 #tabs button{display:grid;justify-items:center;gap:2px;background:none;color:var(--soft);font-size:13px;font-weight:500;line-height:1.3;padding:8px 0 10px;min-height:64px}
-#tabs svg{box-sizing:content-box;padding:4px 18px;border-radius:16px}#tabs [aria-pressed=true]{color:var(--ink);font-weight:700}#tabs [aria-pressed=true] svg{background:var(--tint);color:var(--link)}
+#tabs svg{box-sizing:content-box;padding:4px 16px;border-radius:16px}#tabs [aria-pressed=true]{color:var(--ink);font-weight:700}#tabs [aria-pressed=true] svg{background:var(--tint);color:var(--link)}
 #toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:var(--page);border-radius:14px;padding:4px 6px 4px 16px;display:grid;grid-auto-flow:column;align-items:center;gap:8px;z-index:3}.v-spend #toast{bottom:150px}
 #toast button{background:none;padding:0 12px}#undo{text-decoration:underline}
 
@@ -161,6 +161,19 @@ ol{margin:8px 0;padding-inline-start:22px}li{margin:0 0 8px}textarea{overflow-wr
 .share{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0}.share .tile{grid-row:span 2}.share b{font-variant-numeric:tabular-nums}.share .bar{grid-column:2/-1;height:8px}.share .bar i{background:var(--out);min-width:3px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:start}th{color:var(--soft)}
 
+
+/* insights */
+.go{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border-radius:18px;padding:12px 14px;margin-top:14px;font-weight:500}.go small{display:block;color:var(--soft);font-size:14px;font-weight:400}.go b{font:600 20px/1.2 var(--num);font-variant-numeric:tabular-nums;text-align:end}.go b small{font-family:system-ui,sans-serif}.go.warn{background:var(--sunbg);color:var(--sunink)}.go.warn small{color:inherit}.go>svg{color:var(--soft)}
+.go+.go{margin-top:10px}.low{color:var(--bad)}
+.sums{margin:0}.sums div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0}.sums div+div{border-top:1px solid var(--line)}.sums dt small{display:block;color:var(--soft);font-size:14px}.sums dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600;text-align:end}.sums .end{border-top:2px solid var(--ink)!important;font-weight:700}
+.panel>p{margin:0 0 10px;color:var(--soft);font-size:15px}.panel>p.say{color:var(--ink);font-size:17px}.panel h3{margin:14px 0 2px;justify-content:start}.panel .item{min-height:56px;padding:8px 0}
+.al{padding:12px 0}.al+.al{border-top:1px solid var(--line)}.al>div:first-child{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:start}.al b{display:block}.al p{margin:2px 0 0;color:var(--soft);font-size:15px}.al .acts{margin:10px 0 0 54px;justify-content:start;grid-auto-columns:max-content}.al .acts button{min-height:44px;font-size:15px;padding:6px 14px}
+.turn{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin:-6px -8px 6px}.turn h2{margin:0}.turn button{background:none;padding:0;display:grid;place-items:center}
+.by{font-size:14px;font-weight:400;color:var(--soft)}
+#w-range{width:100%;height:44px;margin:4px 0 0;accent-color:var(--main)}#w-out{background:var(--tint);border-radius:14px;padding:12px 14px;margin-top:10px}#w-out p{margin:0}#w-out p+p{margin-top:6px}.panel .chips span{background:var(--page)}.panel .chips :checked+span{background:var(--main)}#w-t{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--page);padding:8px 14px}
+.coach{margin:10px 14px 0;background:var(--tint);border-radius:14px;padding:10px 14px}.goal .coach p{margin:0;color:var(--ink)}.goal .coach p+p{margin-top:6px}.coach.warn{background:var(--sunbg)}.goal .coach.warn p{color:var(--sunink)}.coach button{background:none;min-height:44px;padding:4px 0;color:var(--link)}.coach.warn button{color:inherit;text-decoration:underline}
+.pickm{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;margin:0;color:var(--ink);font-weight:400;font-size:16px;border-top:1px solid var(--line);cursor:pointer}.pickm input{width:22px;height:22px;margin:0;accent-color:var(--main)}.pickm small{display:block;color:var(--soft)}
+#often{margin-top:10px}#often button{background:var(--card);font-size:15px;min-height:44px;padding:4px 14px}#hint{display:block;width:100%;text-align:start;min-height:44px;border-radius:12px;font-size:15px;padding:6px 14px;margin:6px 0;font-weight:500;color:var(--ink)}
 @media(max-width:345px){.pics span{font-size:12px;padding:7px 0 6px}#adds button{padding:0 6px;font-size:15px}.chips span,.chips button{padding:4px 12px}}
 .kb #dock{display:none}
 @supports not selector(:focus-visible){:focus{outline:2px solid var(--link)}#form #amt:focus,dialog:focus{outline:0}}
@@ -248,6 +261,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 <symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+<symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
 </defs></svg>
 <header><div class="in">
   <div class="row"><h1 id="title">My expenses</h1><button id="open-more" class="ico" type="button"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
@@ -263,10 +278,13 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <div id="note" role="alert" hidden><div class="msg row"><span></span><button id="fix" type="button">Fix</button></div></div>
   <div id="ended" hidden><div class="msg"><b>Google Drive backup has ended</b><p>This version syncs with a Google Sheet only. All your entries are still on this phone. Your file “My expenses backup” stays in Google Drive, but it is no longer updated.</p><div class="acts"><button id="ended-go" type="button">Connect a sheet</button><button id="ended-ok" type="button">OK</button></div></div></div>
   <div id="remind" hidden><div class="msg row"><span>Only on this phone so far. Sync with a Google Sheet.</span><button id="remind-go" type="button">Set up</button></div></div>
+  <button id="safe" class="go" type="button" hidden></button>
+  <button id="heed" class="go" type="button" hidden></button>
   <button id="up" type="button" hidden></button>
   <div id="accs" hidden></div>
   <div id="goals" hidden></div>
   <div id="charts" hidden></div>
+  <div id="ins" hidden></div>
   <button id="addthing" type="button"></button>
   <div id="empty" class="empty" hidden><i class="tile" style="--h:165"><svg aria-hidden="true"><use href="#i-wallet"/></svg></i><h2>Nothing here yet</h2><p>Use the two buttons below. “Add expense” is for what you spend, “Add income” is for money you receive. It works without internet.</p><p>Used this app before?</p><button type="button" id="welcome">Get my entries back</button></div>
   <div id="cols" hidden>
@@ -276,7 +294,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 </main>
 <div id="dock">
   <div id="adds"><button id="addi" class="ico" type="button"><svg aria-hidden="true"><use href="#i-arrow-down-left"/></svg>Add income</button><button id="add" class="main ico" type="button"><svg aria-hidden="true"><use href="#i-arrow-up-right"/></svg>Add expense</button></div>
-  <nav id="tabs" aria-label="Main"><button type="button" data-v="spend"><svg aria-hidden="true"><use href="#i-house"/></svg>Home</button><button type="button" data-v="acc"><svg aria-hidden="true"><use href="#i-wallet"/></svg>Accounts</button><button type="button" data-v="save"><svg aria-hidden="true"><use href="#i-piggy-bank"/></svg>Savings</button><button type="button" data-v="chart"><svg aria-hidden="true"><use href="#i-chart-column"/></svg>Charts</button></nav>
+  <nav id="tabs" aria-label="Main"><button type="button" data-v="spend"><svg aria-hidden="true"><use href="#i-house"/></svg>Home</button><button type="button" data-v="acc"><svg aria-hidden="true"><use href="#i-wallet"/></svg>Accounts</button><button type="button" data-v="save"><svg aria-hidden="true"><use href="#i-piggy-bank"/></svg>Savings</button><button type="button" data-v="chart"><svg aria-hidden="true"><use href="#i-chart-column"/></svg>Charts</button><button type="button" data-v="ins"><svg aria-hidden="true"><use href="#i-lightbulb"/></svg>Insights</button></nav>
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button><button type="button" id="tclose" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
 
@@ -349,10 +367,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <div id="mid">
     <p id="ginfo"></p>
     <div id="rinfo" hidden><p role="status"></p><button type="button" id="rgo"></button></div>
+    <div id="often" class="chips" hidden></div>
     <fieldset id="catf"><legend class="sr">Category</legend><div class="cath"><h3 aria-hidden="true">Category</h3><div><button type="button" class="ico" id="catnew"><svg aria-hidden="true"><use href="#i-plus"/></svg>New</button><button type="button" id="catall">Edit</button></div></div><div id="cats" class="pics"></div></fieldset>
     <div id="sides"></div>
     <div id="usedf"><h3>Used before</h3><div id="usedb"></div></div>
   </div>
+  <button type="button" id="hint" hidden></button>
   <div id="noter"><svg aria-hidden="true"><use href="#i-pencil"/></svg><input id="memo" maxlength="200" autocomplete="off" aria-label="Note" placeholder="Add a note"><button type="button" id="rep" class="ico" aria-pressed="false"><svg aria-hidden="true"><use href="#i-repeat"/></svg>Monthly</button></div>
   <div id="pad"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="<" aria-label="Delete last digit"><svg aria-hidden="true"><use href="#i-delete"/></svg></button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" class="pk" id="kday"><svg aria-hidden="true"><use href="#i-calendar-days"/></svg><span><b></b></span></button><button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button><button type="button" class="pk" id="kacc"><svg aria-hidden="true"><use href="#i-wallet"/></svg><span><b></b></span></button><button type="button" data-d="." aria-label="Decimal point">.</button><button type="button" data-d="0">0</button><button type="button" data-d="00">00</button><button class="main" type="submit">Save</button></div>
 </form></dialog>
@@ -393,6 +413,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <details id="tedit"><summary id="tsum"></summary>
     <label for="tn" id="tnl" style="margin-top:0"></label><input id="tn" maxlength="40" autocomplete="off">
     <label for="ta" id="tal"></label><input id="ta" inputmode="text" autocomplete="off" placeholder="0">
+    <div id="tdf"><label for="td">By when do you want it? (optional)</label><select id="td"></select></div>
     <fieldset id="tkf"><legend>Which account is the money kept in?</legend><div id="tk" class="chips"></div></fieldset>
     <p id="thelp"></p>
     <p class="err" id="terr" role="alert" hidden></p>
@@ -401,6 +422,162 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <h2 id="thh">Latest</h2><div id="tlist" class="box"></div>
 </form></dialog>
 
+<script id="smart">
+/* ---------- the sums behind Insights. No AI and no internet: only what was entered. Amounts are thousandths, months are YYYY-MM. ---------- */
+const Smart = (() => {
+const two = n => String(n).padStart(2, '0'), mon = d => d.slice(0, 7), dayOf = d => +d.slice(8), sum = l => l.reduce((t, x) => t + x.a, 0);
+const addM = (m, n) => { const [y, k] = m.split('-').map(Number), t = y * 12 + k - 1 + n; return Math.floor(t / 12) + '-' + two(t % 12 + 1); };
+const gapM = (a, b) => { const [y, k] = a.split('-').map(Number), [z, l] = b.split('-').map(Number); return (z - y) * 12 + l - k; };
+const daysIn = m => { const [y, k] = m.split('-').map(Number); return new Date(y, k, 0).getDate(); };
+const daysApart = (a, b) => { const v = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }; return v(b) - v(a); };
+const median = l => { if (!l.length) return 0; const s = [...l].sort((a, b) => a - b), i = s.length >> 1; return s.length % 2 ? s[i] : Math.round((s[i - 1] + s[i]) / 2); };
+const mean = l => l.length ? Math.round(l.reduce((t, a) => t + a, 0) / l.length) : 0;
+const up = a => Math.ceil(a / 1000) * 1000, down = a => Math.floor(a / 1000) * 1000; // whole rupees
+const norm = s => (s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+// Not offered as something to spend less on.
+const FIXED = /\b(rent|kiraya|emi|loan|fees?|school|college|tuition|insur\w*|lic|tax|medic\w*|dawa|doctor|hospital|health|charity|zakat|donat\w*|mom|mum|mummy|mother|dad|papa|father|amma|abbu|wife|husband|sis|sister|brother|bhai|family|parents?|baby|kids?|udhar|uudhar|debt|credit|gold|sav\w*)\b/i;
+
+const PEOPLE = /\b(mom|mum|mummy|mother|dad|papa|father|amma|abbu|wife|husband|sis|sister|brother|bhai|family|parents?)\b/i; // money for people changes and pauses, and that is no mistake
+
+/* Months: what came in, what went out, and `own`, which leaves out what savings paid for. */
+function months(entries) {
+  const m = new Map();
+  for (const x of entries) {
+    if (x.t !== 'e' && x.t !== 'i' && x.t !== 's' && x.t !== 'r') continue;
+    const k = mon(x.d); let o = m.get(k); if (!o) m.set(k, o = { in: 0, out: 0, own: 0, set: 0, first: 31, cat: {}, list: [] });
+    if (x.t === 'i') o.in += x.a; else if (x.t === 's') o.set += x.a; else if (x.t === 'r') o.set -= x.a;
+    else { o.out += x.a; o.list.push(x); if (!x.g) { o.own += x.a; o.cat[x.c] = (o.cat[x.c] || 0) + x.a; } }
+    o.first = Math.min(o.first, dayOf(x.d));
+  }
+  return m;
+}
+/* Whole months before m to compare with, newest last. A first month that began late is only a part, so it is left out. */
+function before(ms, m, n = 6) {
+  const all = [...ms.keys()].sort(), l = all.filter((k, i) => k < m && !(i === 0 && ms.get(k).first > 7) && ms.get(k).own > 0);
+  return l.slice(-n);
+}
+
+/* Bills: something paid once in most months, for about the same amount. Known by its category, or by its note. */
+function bills(ms, cur, rules) {
+  const win = before(ms, cur), need = Math.max(3, Math.ceil(win.length * .6)), found = [];
+  if (win.length < 3) return [];
+  const group = key => { const g = new Map(); for (const m of win) for (const x of ms.get(m).list) if (!x.g) { const k = key(x); if (k === null) continue; let o = g.get(k); if (!o) g.set(k, o = {}); (o[m] = o[m] || []).push(x); } return g; };
+  const test = (o, is, c, n) => {
+    const seen = win.filter(m => o[m]); if (seen.length < need || median(seen.map(m => o[m].length)) !== 1) return false;
+    if (Math.max(...seen.map(m => o[m].length)) > 2) return false;
+    const one = seen.filter(m => o[m].length === 1).map(m => o[m][0]), mid = median(one.map(x => x.a));
+    if (one.filter(x => Math.abs(x.a - mid) <= mid * .2).length < one.length * .6) return false;
+    if (gapM(seen[seen.length - 1], cur) > 2) return false; // it has probably ended
+    if (rules.some(r => r.t === 'e' && r.c === c && (!n || norm(r.n) === n || Math.abs(r.a - mid) <= mid * .25))) return false; // the app already adds it
+    const now = ms.get(cur)?.list.filter(x => !x.g && is(x) && x.a >= mid * .5) || []; // a small extra in the same category is not the bill
+    found.push({ key: n ? c + '|' + n : c, c, n: n ? one[one.length - 1].n : one[one.length - 1].n || '', name: norm(one[0].n) && one.every(x => norm(x.n) === norm(one[0].n)) ? one[one.length - 1].n.trim() : c, day: median(one.map(x => dayOf(x.d))), a: one[one.length - 1].a, one, seen, win, now });
+    return true;
+  };
+  const whole = new Set();
+  for (const [c, o] of group(x => x.c)) if (c !== 'Other' && test(o, x => x.c === c, c, '')) whole.add(c);
+  for (const [k, o] of group(x => norm(x.n) && !whole.has(x.c) ? x.c + '|' + norm(x.n) : null)) { const c = k.slice(0, k.lastIndexOf('|')), n = k.slice(k.lastIndexOf('|') + 1); test(o, x => x.c === c && norm(x.n) === n, c, n); }
+  return found;
+}
+
+/* d: entries, goals [{id, n, target, put, start, due}], rules [{t, a, c, n, name, next}] (active ones), budget, cash (free in the accounts, or null), today */
+function think(d) {
+  const ms = months(d.entries), cur = mon(d.today), day = dayOf(d.today), now = ms.get(cur) || { in: 0, out: 0, own: 0, set: 0, cat: {}, list: [] };
+  const base = before(ms, cur), usual = base.length >= 2 ? median(base.map(m => ms.get(m).own)) : 0, days = daysIn(cur) - day + 1;
+  const regular = bills(ms, cur, d.rules);
+
+  /* goals */
+  const paid = before(ms, cur, 12).filter(m => ms.get(m).in > 0), room = paid.length >= 2 ? mean(paid.map(m => ms.get(m).in - ms.get(m).own)) : null; // what is left in an average month
+  const putIn = {}; for (const x of d.entries) if (x.g && (x.t === 's' || x.t === 'r')) { const o = putIn[x.g] = putIn[x.g] || {}, k = mon(x.d); o[k] = (o[k] || 0) + (x.t === 's' ? x.a : -x.a); }
+  const goals = d.goals.filter(g => g.target > 0).map(g => {
+    const mine = putIn[g.id] || {}, nowPut = mine[cur] || 0, had = g.put - nowPut, o = { ...g, togo: Math.max(0, g.target - g.put), nowPut };
+    if (!o.togo) return { ...o, state: 'full' };
+    if (!g.due) { const pace = mean([1, 2, 3].map(n => mine[addM(cur, -n)] || 0)); return { ...o, state: 'free', pace, ready: finish(o.togo, pace, cur) }; }
+    if (g.due < cur) return { ...o, state: 'late' };
+    const from = dayOf(g.start) > 15 && g.due > mon(g.start) ? addM(mon(g.start), 1) : mon(g.start), wait = from > cur, n = gapM(wait ? from : cur, g.due) + 1; // a goal made late in a month starts with the next one
+    const base = wait ? g.put : had, each = Math.min(up((g.target - base) / n), g.target - base), still = wait ? 0 : Math.min(o.togo, Math.max(0, each - nowPut));
+    const past = Math.max(0, gapM(from, cur)), whole = Math.max(1, gapM(from, g.due) + 1), short = Math.round(g.target * past / whole) - had;
+    return { ...o, wait, from, each, still, short: short > each * .25 ? up(short) : 0, state: short > each * .25 ? 'behind' : still || wait ? 'on' : 'done' };
+  });
+  const each = goals.reduce((t, g) => t + (g.each || 0), 0), still = goals.reduce((t, g) => t + (g.still || 0), 0);
+  const loose = Object.keys(Object.assign({}, ...base.map(m => ms.get(m).cat))).filter(c => !FIXED.test(c) && !regular.some(b => b.c === c && !b.key.includes('|')) && base.filter(m => ms.get(m).cat[c]).length >= Math.min(3, base.length))
+    .map(c => ({ c, a: median(base.map(m => ms.get(m).cat[c] || 0)) })).filter(o => o.a >= 1000).sort((a, b) => b.a - a.a);
+  const lack = each && room !== null ? up(each - room) : 0, cut = lack > 0 ? loose.find(o => o.a * .5 >= lack) || null : null;
+
+  /* safe to spend: income - spent - bills still to come - savings */
+  const inThis = r => r.next && mon(r.next) === cur;
+  const coming = [...d.rules.filter(r => r.t === 'e' && inThis(r)).map(r => ({ name: r.name, a: r.a, d: r.next })), ...regular.filter(b => !b.now.length).map(b => ({ name: b.name, a: b.a, d: cur + '-' + two(Math.min(b.day, daysIn(cur))), guess: true }))].sort((a, b) => a.d < b.d ? -1 : 1);
+  const paying = d.rules.filter(r => r.t === 'i'), usualIn = median(base.slice(-3).map(m => ms.get(m).in)), soon = paying.length ? sum(paying.filter(inThis)) : now.in < usualIn * .8 ? usualIn - now.in : 0;
+  const due = sum(coming); let safe = null;
+  if (now.in + soon > 0 || d.budget) {
+    const byIn = now.in + soon > 0 ? now.in + soon - now.own - due - now.set - still : Infinity, byBud = d.budget ? d.budget - now.own - due : Infinity;
+    const byCash = d.cash === null || d.cash === undefined ? Infinity : d.cash + soon - due - still, left = Math.min(byIn, byBud, byCash);
+    safe = { in: now.in, soon, soonGuess: !paying.length, spent: now.own, coming, due, set: now.set, still, left, days, each: Math.max(0, down(left / days)), by: left === byIn ? 'in' : left === byBud ? 'budget' : 'cash', byIn, byBud, byCash };
+  }
+
+  return { ms, cur, day, days, now, base, usual, regular, goals, each, still, room, lack, cut, loose, safe, soFar: usual ? median(base.map(m => sum(ms.get(m).list.filter(x => !x.g && dayOf(x.d) <= day)))) : 0, alerts: [] };
+}
+/* the month in which `togo` is reached when `a` is saved each month, starting with this month */
+function finish(togo, a, cur) { if (!(a > 0)) return null; const n = Math.ceil(togo / a); return n > 600 ? null : addM(cur, n - 1); }
+
+/* Things worth a look. Facts only, the words are made on the screen. Each has a key, so that "It's fine" is remembered. */
+function notice(r, d, seen) {
+  const out = [], push = o => { if (!seen.includes(o.key)) out.push(o); }, { ms, cur, day, now, usual, base, regular } = r, small = Math.max(usual * .03, 1000);
+  // early warnings
+  if (r.safe && r.safe.left < 0) push({ kind: 'warn', what: 'over', key: 'over-' + cur, a: -r.safe.left, by: r.safe.by });
+  if (d.budget && now.own < d.budget && now.own >= d.budget * .8 && r.days > 5) push({ kind: 'warn', what: 'budget', key: 'budget-' + cur, p: Math.floor(now.own / d.budget * 100), left: d.budget - now.own });
+  if (usual && r.days > 5 && now.own >= usual * .8 && now.own > r.soFar * 1.15) push({ kind: 'warn', what: 'pace', key: 'pace-' + cur, p: Math.floor(now.own / usual * 100), usual });
+  for (const [c, a] of Object.entries(now.cat).map(([c, a]) => [c, a, base.length >= 3 ? median(base.map(m => ms.get(m).cat[c] || 0)) : 0]).filter(o => o[2] && o[1] > o[2] * 1.5 && o[1] - o[2] > small && !regular.some(b => b.c === o[0] && !b.key.includes('|'))).sort((a, b) => b[1] - b[2] - a[1] + a[2]).slice(0, 2)) push({ kind: 'warn', what: 'cat', key: `cat-${cur}-${c}`, c, a, usual: median(base.map(m => ms.get(m).cat[c] || 0)) });
+  for (const g of r.goals) { if (g.state === 'behind') push({ kind: 'warn', what: 'behind', key: `goal-${cur}-${g.id}`, g }); if (g.state === 'late') push({ kind: 'warn', what: 'late', key: `late-${g.due}-${g.id}`, g }); }
+  // bills: missing, entered twice, or a new amount
+  const twice = new Set();
+  for (const b of regular) {
+    if (b.now.length > 1 && b.now.every(x => Math.abs(x.a - b.a) <= b.a * .2) && daysApart(b.now.map(x => x.d).sort()[0], b.now.map(x => x.d).sort()[b.now.length - 1]) <= 10) { const l = [...b.now].sort((p, q) => p.d < q.d ? -1 : 1); l.forEach(x => twice.add(x.id)); push({ kind: 'check', what: 'twice', key: 'twice-' + l.map(x => x.id).join('+').slice(0, 90), name: b.name, l }); }
+    if (PEOPLE.test(b.name) || b.a < small / 3) continue;
+    if (!b.now.length && day >= b.day + 5) push({ kind: 'check', what: 'missing', key: `miss-${cur}-${b.key}`, b, m: cur });
+    const last3 = b.win.slice(-3); for (const m of last3) if (!b.seen.includes(m) && b.seen.some(k => k < m) && (b.now.length || b.seen.some(k => k > m))) push({ kind: 'check', what: 'missing', key: `miss-${m}-${b.key}`, b, m });
+    const line = [...b.one, ...(b.now.length === 1 ? b.now : [])].sort((p, q) => p.d < q.d ? -1 : 1); // the newest change of the last two months
+    for (let i = line.length - 1; i >= 2; i--) { const x = line[i], was = median(line.slice(Math.max(0, i - 3), i).map(y => y.a)); if (daysApart(x.d, d.today) > 62) break; if (Math.abs(x.a - was) >= was * .05 && [1, 2].every(k => Math.abs(line[i - k].a - was) <= was * .02)) { push({ kind: 'check', what: 'change', key: 'chg-' + x.id, name: b.name, was, x }); break; } }
+  }
+  const recent = d.entries.filter(x => (x.t === 'e' || x.t === 'i') && daysApart(x.d, d.today) <= 45 && x.d <= d.today).sort((p, q) => p.d < q.d ? -1 : 1), at = {};
+  for (const x of recent) {
+    const k = [x.t, x.a, x.c, norm(x.n)].join('|'), y = at[k]; at[k] = x;
+    if (y && daysApart(y.d, x.d) <= 1 && x.a >= Math.max(small / 3, 100000) && !twice.has(x.id)) push({ kind: 'check', what: 'twice', key: 'twice-' + y.id + '+' + x.id, name: norm(x.n) ? x.n : x.t === 'i' ? 'Income' : x.c, l: [y, x], same: true });
+  }
+  // a much larger amount than this category ever sees: perhaps an extra zero
+  const sizes = {}; for (const m of base) for (const x of ms.get(m).list) (sizes[x.c] = sizes[x.c] || []).push(x.a);
+  for (const x of recent) if (x.t === 'e' && !x.g && daysApart(x.d, d.today) <= 31 && (sizes[x.c] || []).length >= 5) { const mid = median(sizes[x.c]); if (x.a >= mid * 5 && x.a > Math.max(...sizes[x.c]) && x.a > usual * .05) push({ kind: 'check', what: 'big', key: 'big-' + x.id, x, usual: mid }); }
+  const last = addM(cur, -1); if (day <= 7 && ms.get(last)?.own) push({ kind: 'news', what: 'month', key: 'sum-' + last, m: last });
+  return out;
+}
+
+/* one month in short, beside the months before it */
+function month(r, m) {
+  const o = r.ms.get(m) || { in: 0, out: 0, own: 0, set: 0, cat: {}, list: [] }, base = before(r.ms, m), usual = base.length >= 2 ? median(base.map(k => r.ms.get(k).own)) : 0;
+  const names = new Set([...Object.keys(o.cat), ...base.flatMap(k => Object.keys(r.ms.get(k).cat))]), least = Math.max(usual * .02, 1000);
+  const diff = usual ? [...names].map(c => { const u = median(base.map(k => r.ms.get(k).cat[c] || 0)); return { c, a: o.cat[c] || 0, u, by: (o.cat[c] || 0) - u }; }).filter(x => Math.abs(x.by) >= least) : [];
+  return { m, in: o.in, out: o.out, own: o.own, set: o.set, usual, n: o.list.length, up: diff.filter(x => x.by > 0).sort((a, b) => b.by - a.by).slice(0, 3), down: diff.filter(x => x.by < 0).sort((a, b) => a.by - b.by).slice(0, 3), big: [...o.list].sort((a, b) => b.a - a.a).slice(0, 5) };
+}
+
+/* ---------- while adding ---------- */
+/* What was typed before under this note: the category it mostly had, and the amount if that is usually the same. */
+function recall(entries, note) {
+  const q = norm(note); if (q.length < 3) return null;
+  let hit = entries.filter(x => x.t === 'e' && !x.g && norm(x.n) === q); if (!hit.length) hit = entries.filter(x => x.t === 'e' && !x.g && norm(x.n).startsWith(q)); if (!hit.length) return null;
+  hit.sort((a, b) => a.d < b.d ? 1 : -1); const n = {}; for (const x of hit.slice(0, 12)) n[x.c] = (n[x.c] || 0) + 1;
+  const c = Object.keys(n).sort((a, b) => n[b] - n[a])[0], mine = hit.filter(x => x.c === c), name = mine[0].n.trim(), same = mine.filter(x => norm(x.n) === norm(name)).slice(0, 3);
+  return { c, n: name, a: same.length > 1 && same.every(x => Math.abs(x.a - same[0].a) <= same[0].a * .1) ? same[0].a : 0 };
+}
+/* Up to five things that are added often, or bills that are due about now. */
+function often(entries, r, d) {
+  const l = r.regular.filter(b => !b.now.length && r.day >= b.day - 3).map(b => ({ c: b.c, n: b.n, a: b.a })), g = new Map();
+  for (const x of entries) { if (x.t !== 'e' || x.g || /^m-/.test(x.id)) continue; const age = daysApart(x.d, d.today); if (age < 0 || age > 120) continue; const k = x.c + '|' + norm(x.n) + '|' + (norm(x.n) ? '' : x.a), o = g.get(k); if (!o) g.set(k, { x, n: 1, s: .97 ** age }); else { o.n++; o.s += .97 ** age; if (x.d > o.x.d || x.d === o.x.d && x.u > o.x.u) o.x = x; } }
+  const bill = x => r.regular.some(b => b.c === x.c && (!b.key.includes('|') || norm(b.n) === norm(x.n)));
+  for (const o of [...g.values()].filter(o => o.n >= 3 && !bill(o.x)).sort((a, b) => b.s - a.s)) if (l.length < 5) l.push({ c: o.x.c, n: o.x.n.trim(), a: o.x.a });
+  return l.slice(0, 5);
+}
+return { PEOPLE, think, notice, month, recall, often, finish, addM, gapM, daysApart, norm, median };
+})();
+</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -440,10 +617,10 @@ function parseAmt(text) {
 
 /* ---------- data: the phone's storage is the truth, this is a copy for drawing ---------- */
 // Each entry has a type t: e expense, i money in, m move, s set aside for a goal, r taken back, W account, G savings goal.
-let items = [], spent = [], entries = [], accounts = [], goals = [], bal = {}, goal = {}, set = {}, sync = {}, broken = false, skip = new Set();
+let items = [], spent = [], entries = [], accounts = [], goals = [], bal = {}, goal = {}, set = {}, sync = {}, broken = false, skip = new Set(), mind = null;
 function load() {
   let o; try { o = JSON.parse(Phone.load()); } catch { broken = true; return; }
-  broken = false; items = o.items; skip = new Set(o.skip); sortOut(); set = o.set; sync = o.sync; Phone.showing(cur());
+  broken = false; items = o.items; skip = new Set(o.skip); sortOut(); mind = null; set = o.set; sync = o.sync; Phone.showing(cur());
   if (o.made?.length) setTimeout(tellMade, 0, o.made);
 }
 const total = l => l.reduce((t, x) => t + x.a, 0);
@@ -559,10 +736,10 @@ function draw() {
   status();
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed', b.dataset.v === view);
   const spend = view === 'spend', chart = view === 'chart';
-  document.body.className = 'v-' + view; text($('title'), { spend: 'My expenses', acc: 'Accounts', save: 'Savings', chart: 'Charts' }[view]);
-  $('mon').hidden = !spend && !chart; $('accs').hidden = view !== 'acc'; $('goals').hidden = view !== 'save'; $('charts').hidden = !chart;
+  document.body.className = 'v-' + view; text($('title'), { spend: 'My expenses', acc: 'Accounts', save: 'Savings', chart: 'Charts', ins: 'Insights' }[view]);
+  $('mon').hidden = !spend && !chart; $('accs').hidden = view !== 'acc'; $('goals').hidden = view !== 'save'; $('charts').hidden = !chart; $('ins').hidden = view !== 'ins';
   $('adds').hidden = !spend; $('add').disabled = $('addi').disabled = broken; $('inc').hidden = true;
-  $('addthing').hidden = spend || chart || broken; $('addthing').className = (view === 'acc' ? accounts : goals).length ? '' : 'main'; text($('addthing'), view === 'acc' ? 'Add account' : 'New savings goal');
+  $('addthing').hidden = spend || chart || view === 'ins' || broken; $('addthing').className = (view === 'acc' ? accounts : goals).length ? '' : 'main'; text($('addthing'), view === 'acc' ? 'Add account' : 'New savings goal');
   $('empty').hidden = !spend || broken || entries.length > 0; $('cols').hidden = !spend || !entries.length;
   $('bk').disabled = !items.length;
   text($('here'), items.length ? `${some(items.length)} saved on this phone.` : 'Nothing saved yet.');
@@ -571,9 +748,10 @@ function draw() {
   if (!spend) $('bud').hidden = true;
   const next = spend && !month ? rules().filter(r => !r.off).map(r => [nextOf(r), r]).filter(a => a[0]).sort((a, b) => a[0] < b[0] ? -1 : 1)[0] : null;
   $('up').hidden = !next; if (next) $('up').innerHTML = `${tile('repeat', 165)}<span>${esc(ruleName(next[1]))}<small>Will be added ${esc(soonDay(next[0]))}</small></span><b>${next[1].t === 'i' ? '+' : ''}${esc(money(next[1].a))}</b>`;
+  drawCards(spend && !month && !broken);
   if ($('monp').open) drawRules();
   const foc = document.activeElement?.dataset?.k;
-  view === 'acc' ? drawAccounts() : view === 'save' ? drawGoals() : chart ? drawCharts() : drawSpending();
+  view === 'acc' ? drawAccounts() : view === 'save' ? drawGoals() : view === 'ins' ? drawInsights() : chart ? drawCharts() : drawSpending();
   if (foc) [...document.querySelectorAll('[data-k]')].find(e => e.dataset.k === foc)?.focus({ preventScroll: true });
 }
 function drawAccounts() {
@@ -589,7 +767,7 @@ function drawGoals() {
     const o = goal[g.id], go = g.a - o.put, full = g.a > 0 && go <= 0;
     const s = [o.used ? `${money(o.used)} used` : '', g.a && go > 0 ? `${money(go)} to go` : '', full && o.left > 0 ? 'Ready to use' : '', full && o.left <= 0 ? 'Done' : '', g.k && nameOf(g.k) ? 'Kept in ' + nameOf(g.k) : ''].filter(Boolean).join(' · ');
     return `<div class="card goal${full ? ' full' : ''}"><button type="button" class="acct one" data-k="${esc(g.id)}" data-open="${esc(g.id)}">${tile('piggy-bank', full ? 42 : 165)}<span>${esc(g.n)}</span><b>${esc(money(o.left))}</b></button>
-    ${g.a ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, o.put / g.a * 100))}%"></i></div><p>${esc(`${money(o.put)} of ${money(g.a)} saved`)}</p>` : ''}<p>${esc(s).replace('Ready to use', '<span class="tag">Ready to use</span>')}</p>
+    ${g.a ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, o.put / g.a * 100))}%"></i></div><p>${esc(`${money(o.put)} of ${money(g.a)} saved`)}</p>` : ''}<p>${esc(s).replace('Ready to use', '<span class="tag">Ready to use</span>')}</p>${coach(g)}
     <div class="acts"><button type="button" class="${full ? '' : 'main'}" data-new="s" data-goal="${esc(g.id)}">Add money</button>${o.left > 0 ? `<button type="button" class="${full ? 'main' : ''}" data-new="e" data-goal="${esc(g.id)}">Use savings</button>` : ''}</div></div>`; }).join('')
     || '<div class="empty">' + tile('piggy-bank', 42) + '<h2>Save up for something</h2><p>Make a goal, such as a trip or a new phone, and set money aside for it bit by bit. When enough is collected, tap “Use savings”.</p><p>Setting money aside does not count as spending. It counts once, when you use it.</p></div>';
 }
@@ -658,6 +836,160 @@ $('charts').addEventListener('pointermove', under); $('charts').addEventListener
 $('charts').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && e.target.id === 'plot') { e.preventDefault(); point(at + d); } });
 $('charts').addEventListener('click', e => { const n = +e.target.dataset?.n; if (n) { range = n; at = -1; draw(); $('range').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } });
 
+/* ---------- insights: the words and buttons around Smart's sums ---------- */
+const monthName = (m, long) => local(m).toLocaleDateString(undefined, { month: long ? 'long' : 'short', year: 'numeric' });
+const goodBy = ([k, v]) => /^[A-Za-z0-9][\w-]{0,39}$/.test(k) && typeof v === 'string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(v);
+const goalBy = () => Object.fromEntries(Object.entries(set.by && typeof set.by === 'object' ? set.by : {}).filter(goodBy)), fine = () => (Array.isArray(set.fine) ? set.fine : []).filter(k => typeof k === 'string');
+const round = a => { const s = Math.abs(a) >= 1e7 ? 1e5 : Math.abs(a) >= 1e6 ? 1e4 : 1000; return Math.round(a / s) * s; }, about = a => money(round(a)); // about ₹12,300, not ₹12,317.40
+let wif = { g: '', c: '', a: 0 }, sumOf = '', all = false; // what if; the month of the summary; show every notice
+function brain() {
+  if (mind && mind.d.today === today()) return mind;
+  const by = goalBy(), near = entries.filter(x => 'ei'.includes(x.t) && x.d <= today()).sort(newest).slice(0, 20), used = accounts.length && near.filter(x => bal[x.k]).length >= near.length / 2; // balances only count when they are kept up to date
+  const d = { entries, today: today(), budget: set.budget || 0, cash: used ? accounts.reduce((t, w) => t + bal[w.id].all - bal[w.id].kept, 0) : null,
+    goals: goals.map(g => ({ id: g.id, n: g.n, target: g.a, put: goal[g.id].put, start: g.d, due: by[g.id] || '' })), rules: rules().filter(r => !r.off).map(r => ({ t: r.t, a: r.a, c: r.c, n: r.n, name: ruleName(r), next: nextOf(r) })) };
+  const r = Smart.think(d); r.alerts = Smart.notice(r, d, fine()); return mind = { d, r };
+}
+const left = n => n === 1 ? 'today is the last day' : `${n} days left`;
+/* one notice in words: [title, text, buttons] */
+function tellOf(o) { const l = tellWords(o); l[0] = l[0].charAt(0).toUpperCase() + l[0].slice(1); return l; }
+function tellWords(o) {
+  const r = brain().r, dm = d => dayWord(d).replace(/^(Today|Yesterday)$/, s => s.toLowerCase()), b = (k, t) => `<button type="button" data-do="${k}">${t}</button>`;
+  switch (o.what) {
+    case 'over': return [`${money(o.a)} more than you have for this month`, { in: 'What you spent, plus the bills and savings still to come, is more than this month’s income.', budget: 'What you spent, plus the bills still to come, is more than your budget.', cash: 'The bills and savings still to come are more than your accounts have free.' }[o.by], ''];
+    case 'budget': return [`${o.p}% of your budget is used`, `${money(o.left)} is left, with ${left(r.days)}.`, ''];
+    case 'pace': return [`You have spent ${o.p}% of a usual month`, `It is only the ${nth(r.day)}. A usual month costs you about ${about(o.usual)}.`, ''];
+    case 'cat': return [`${o.c} is higher than usual`, `${money(o.a)} so far this month. Usually it is about ${about(o.usual)} for a whole month.`, b('cat', 'See entries')];
+    case 'behind': return [`${o.g.n} is ${about(o.g.short)} behind`, `Put aside ${money(o.g.each)} a month from now on to still make it by ${monthName(o.g.due)}.`, b('goal', 'Open Savings')];
+    case 'late': return [`The date for ${o.g.n} has passed`, `${money(o.g.togo)} is still missing. Pick a new date to get a new plan.`, b('date', 'Change the date')];
+    case 'twice': return [`${o.name} is there twice`, o.l.map(x => `${money(x.a)} ${/\d/.test(dm(x.d)) ? 'on ' : ''}${dm(x.d)}`).join(' and ') + '. Is that right?', b('open', 'Open the last one')];
+    case 'missing': return [`No ${o.b.name} in ${monthName(o.m, true)}`, `You usually pay about ${about(o.b.a)} around the ${nth(o.b.day)}. ${o.m === r.cur ? 'Not paid yet, or not added?' : 'Did you forget to add it?'}`, b('add', 'Add it')];
+    case 'change': return [`${o.name} went ${o.x.a > o.was ? 'up' : 'down'} to ${money(o.x.a)}`, `It was ${money(o.was)} before ${dm(o.x.d)}.`, b('open', 'Open entry')];
+    case 'big': return [`${money(o.x.a)} for ${o.x.n || o.x.c}`, `That is much more than your usual ${about(o.usual)} in ${o.x.c}. Check that there is no extra zero.`, b('open', 'Open entry')];
+    case 'month': return [`Your ${monthName(o.m, true)} summary is ready`, 'What came in, what went out, and what changed.', b('month', 'See it')];
+  }
+}
+const FACE = { warn: ['triangle-alert', 28], check: ['search', 210], news: ['calendar-days', 165] };
+function drawCards(on) {
+  const r = on && entries.length ? brain().r : null, s = r?.safe; $('safe').hidden = !s; $('heed').hidden = !r?.alerts.length;
+  if (s) { $('safe').className = 'go'; $('safe').innerHTML = `${tile('hand-coins', 165)}<span>Safe to spend<small>${s.left < 0 ? 'Nothing left this month' : esc(`${money(s.left)} for ${s.days === 1 ? 'today, the last day' : s.days + ' days'}`)}</small></span><b${s.left < 0 ? ' class="low"' : ''}>${esc(money(s.each))}${s.days > 1 ? '<small>a day</small>' : ''}</b>`; }
+  if (r?.alerts.length) { const o = r.alerts[0], n = r.alerts.length; $('heed').className = 'go' + (o.kind === 'warn' ? ' warn' : ''); $('heed').innerHTML = `${tile(...FACE[o.kind])}<span>${esc(tellOf(o)[0])}<small>${n > 1 ? `And ${n - 1} more to look at` : 'Open to see more'}</small></span>${icon('chevron-right')}`; }
+}
+const toIns = id => { view = 'ins'; draw(); scrollTo(0, 0); if (id) $(id)?.scrollIntoView(); };
+$('safe').addEventListener('click', () => toIns()); $('heed').addEventListener('click', () => toIns('looks'));
+
+/* under a goal: what it takes, whether that fits, and what would help */
+function coach(g) {
+  const { r } = brain(), o = r.goals.find(o => o.id === g.id); if (!o || o.state === 'full') return '';
+  const p = [], out = (w, b) => `<div class="coach${w ? ' warn' : ''}">${p.map(t => `<p>${esc(t)}</p>`).join('')}${b || ''}</div>`, more = `<button type="button" data-if="${esc(g.id)}">Try “what if”</button>`;
+  if (o.state === 'late') { p.push(`The date, ${monthName(o.due)}, has passed. Open the goal to pick a new one.`); return out(true); }
+  if (o.state === 'free') {
+    if (o.ready) p.push(`You put aside about ${about(o.pace)} a month. At that pace it is ready in ${monthName(o.ready)}.`);
+    else if (r.room > 0) p.push(`If you save what is left in an average month, about ${about(r.room)}, it is ready in ${monthName(Smart.finish(o.togo, r.room, r.cur))}.`);
+    p.push('Add a date to this goal to get a monthly plan.'); return out(false, more);
+  }
+  p.push(o.state === 'done' ? `Done for this month. The plan is ${money(o.each)} a month until ${monthName(o.due)}.` : `Put aside ${money(o.each)} a month to have it by ${monthName(o.due)}${o.wait ? `, starting in ${monthName(o.from)}` : ''}.${o.nowPut > 0 && !o.wait ? ` ${money(o.still)} is still to go this month.` : ''}`);
+  if (o.state === 'behind') p.push(`You are about ${about(o.short)} behind the plan.`); else if (o.put > 0) p.push('You are on track.');
+  if (r.room !== null) {
+    const many = r.goals.filter(x => x.each).length > 1, all = many ? `All your goals together need ${money(r.each)} a month. ` : '';
+    if (r.lack <= 0) p.push(`${all}In an average month about ${about(r.room)} is left, so this fits.`);
+    else {
+      p.push(`${all}In an average month ${r.room > 0 ? `only about ${about(r.room)} is left` : 'nothing is left'}, so you need about ${about(r.lack)} more.`);
+      const free = r.room - (r.each - o.each), when = Smart.finish(o.togo, free, r.cur);
+      if (r.cut) p.push(`Spending ${about(r.lack)} less a month on ${r.cut.c} would do it. It usually costs you about ${about(r.cut.a)}.`); else if (when) p.push(`Without other changes, ${monthName(when)} is a date you can reach.`); else p.push('Lower the amount, choose a later date, or bring your spending down first.');
+    }
+  }
+  return out(o.state === 'behind' || r.lack > 0, more);
+}
+
+/* a category that says more than the one in use, from clear words in the note */
+const SURE = ['zap', 'droplet', 'wifi', 'smartphone', 'fuel', 'train-front', 'plane', 'car', 'bike', 'pill', 'heart-pulse', 'dumbbell', 'shirt', 'shopping-bag', 'shopping-basket', 'coffee', 'utensils', 'ticket', 'tv', 'gem'];
+const HOME = { zap: 'Bills', droplet: 'Bills', wifi: 'Bills', smartphone: 'Bills', fuel: 'Transport', 'train-front': 'Transport', plane: 'Transport', car: 'Transport', bike: 'Transport', pill: 'Health', 'heart-pulse': 'Health', dumbbell: 'Health', shirt: 'Shopping', 'shopping-bag': 'Shopping', 'shopping-basket': 'Groceries', coffee: 'Food', utensils: 'Food', ticket: 'Fun', tv: 'Fun' };
+const WORDS = GUESS.filter(g => SURE.includes(g[0])).map(g => [g[0], new RegExp('\\b(?:' + g[2].source + ')', 'i')]);
+function clearer(note, now) {
+  const s = note.toLowerCase(), l = cats(), plainWords = s.split(/[^\p{L}\p{N}]+/u);
+  const named = l.filter(c => c.length > 2 && c !== 'Other' && plainWords.join(' ').split(' ').some((w, i, a) => a.slice(i, i + c.split(' ').length).join(' ') === c.toLowerCase())).sort((a, b) => b.length - a.length)[0]; if (named) return named;
+  const w = WORDS.find(w => w[1].test(s))?.[0]; if (!w) return '';
+  if (now && (lookOf(now)[0] === w || now === HOME[w] || HOME[lookOf(now)[0]] === HOME[w])) return now;
+  const count = {}; for (const x of spent) count[x.c] = (count[x.c] || 0) + 1;
+  return l.filter(c => !BASE.includes(c) && !/\s/.test(c.trim()) && guess(c)?.[0] === w).sort((a, b) => (count[b] || 0) - (count[a] || 0))[0] || (l.includes(HOME[w]) ? HOME[w] : '');
+}
+/* entries in a broad category whose note names a clearer one */
+let sorted = null;
+function mixed() {
+  if (sorted && sorted.of === items) return sorted.l;
+  const n = {}; for (const x of spent) n[x.c] = (n[x.c] || 0) + 1; const g = {};
+  for (const x of spent) { if (!x.n || x.g || (x.c !== 'Other' && n[x.c] < 15) || Smart.PEOPLE.test(x.c) || fine().includes('mix-' + x.id)) continue; const to = clearer(x.n, x.c); if (to && to !== x.c) (g[x.c + '|' + to] = g[x.c + '|' + to] || { from: x.c, to, list: [] }).list.push(x); }
+  const l = Object.values(g).sort((a, b) => b.list.length - a.list.length); for (const o of l) o.list.sort(newest); sorted = { of: items, l }; return l;
+}
+
+function drawInsights() {
+  const { r } = brain(), s = r.safe, ins = $('ins');
+  text($('lab'), s ? 'Safe to spend' : 'Insights'); text($('total'), s ? money(s.each) + (s.days > 1 ? ' a day' : '') : '–'); text($('sub'), s ? s.left < 0 ? 'Nothing is left for this month' : `${money(s.left)} until ${local(r.cur + '-' + pad(r.day + r.days - 1)).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}, ${left(s.days)}` : 'Add your income or a budget first');
+  const row = (a, v, small) => `<div><dt>${esc(a)}${small ? `<small>${esc(small)}</small>` : ''}</dt><dd>${esc(v)}</dd></div>`, min = a => a ? '−' + money(a) : money(0);
+  const bud = s && s.by === 'budget', cash = s && s.by === 'cash', bills = !s ? '' : s.coming.map(c => `${c.name} ${money(c.a)}`).join(', ') + (s.coming.some(c => c.guess) ? '. Expected from earlier months.' : '');
+  const how = !s ? `<div class="panel"><h2>Safe to spend</h2><p style="margin:0">This shows what you can spend each day until the month ends. Add this month’s income on Home, or set a monthly budget in Settings.</p></div>` : `<div class="panel"><h2>How this is worked out</h2><dl class="sums">${
+    bud ? row('Your budget', money(brain().d.budget)) + row('Spent so far', min(s.spent)) : cash ? row('Free in your accounts', money(brain().d.cash), 'Less than what is left of your income, so this counts') + (s.soon ? row('Income still to come', '+' + money(s.soon), s.soonGuess ? 'Your usual income' : '') : '')
+    : row('Income so far', money(s.in)) + (s.soon ? row('Income still to come', '+' + money(s.soon), s.soonGuess ? 'Your usual income, not added yet' : 'From your monthly entries') : '') + row('Spent so far', min(s.spent))}${row('Bills still to come', min(s.due), bills)}${bud ? '' : (s.set && !cash ? row(s.set > 0 ? 'Put into savings' : 'Taken back from savings', s.set > 0 ? min(s.set) : '+' + money(-s.set)) : '') + (s.still ? row('Still to save for your goals', min(s.still)) : '')}
+    <div class="end"><dt>${s.left < 0 ? 'Missing' : 'Left'}</dt><dd${s.left < 0 ? ' class="low"' : ''}>${esc(money(Math.abs(s.left)))}</dd></div></dl></div>`;
+  const list = all ? r.alerts : r.alerts.slice(0, 4), looks = `<div class="panel" id="looks"><h2>Worth a look</h2>${list.map((o, i) => { const [t, x, b] = tellOf(o); return `<div class="al" data-i="${i}"><div>${tile(...FACE[o.kind])}<span><b>${esc(t)}</b><p>${esc(x)}</p></span></div><div class="acts">${b}<button type="button" data-do="fine">${o.kind === 'check' ? 'It’s fine' : 'Hide'}</button></div></div>`; }).join('') || '<p style="margin:0">Nothing unusual. Warnings, missing bills and possible mistakes show up here.</p>'}${r.alerts.length > list.length ? `<button type="button" class="wide" id="allal">Show ${r.alerts.length - list.length} more</button>` : ''}</div>`;
+  const mix = mixed(), n = mix.reduce((t, o) => t + o.list.length, 0);
+  ins.innerHTML = !entries.length ? `<div class="empty">${tile('lightbulb', 48)}<h2>Insights come from your entries</h2><p>Add your income and expenses for a while. The app then shows what is safe to spend, warns you early, and sums up each month. It is all worked out on this phone.</p></div>`
+    : how + looks + `<div class="panel" id="sum">${summary()}</div><div class="panel" id="whatif"></div>` + (n ? `<div class="panel" id="mix"><h2>Clearer categories</h2><p>The notes of ${some(n)} fit another category better. Moving them makes these insights more exact. Nothing moves until you press Move.</p>${mix.slice(0, 6).map((o, i) => `<details data-i="${i}"><summary>${esc(`${o.list.length} from ${o.from} to ${o.to}`)}</summary>${o.list.map(x => `<label class="pickm"><input type="checkbox" checked value="${esc(x.id)}"><span>${esc(x.n)}<small>${esc(dayName(x.d, true))}</small></span><span>${esc(money(x.a))}</span></label>`).join('')}<div class="acts"><button type="button" data-mv="no">Leave them</button><button type="button" class="main" data-mv="yes">Move</button></div></details>`).join('')}</div>` : '');
+  if (entries.length) drawIf();
+}
+/* the month in short */
+function summary() {
+  const { r } = brain(), ks = [...r.ms.keys()].filter(k => k <= r.cur).sort(), first = ks[0] || r.cur; if (!sumOf || sumOf < first || sumOf > r.cur) sumOf = r.day <= 7 && ks.includes(later(r.cur, -1)) ? later(r.cur, -1) : r.cur;
+  const o = Smart.month(r, sumOf), now = sumOf === r.cur, gain = o.in - o.out, pct = o.usual ? Math.round((o.own / o.usual - 1) * 100) : 0;
+  const ch = (l, t) => l.length ? `<h3>${t}</h3>` + l.map(x => `<div class="share" style="padding:6px 0">${pic(x.c)}<span>${esc(x.c)}<small class="by" style="display:block">${esc(`${money(x.a)}, usually ${x.u ? 'about ' + about(x.u) : 'nothing'}`)}</small></span><b>${x.by > 0 ? '+' : '−'}${esc(about(Math.abs(x.by)))}</b></div>`).join('') : '';
+  const say = !o.n && !o.in ? 'Nothing was entered for this month.' : (o.in ? gain >= 0 ? `You kept ${money(gain)} of the ${money(o.in)} that came in.` : `You spent ${money(-gain)} more than came in.` : `You spent ${money(o.out)}. No income was entered.`) + (o.usual && !now ? Math.abs(pct) < 5 ? ' Spending was about the same as usual.' : ` Spending was ${Math.abs(pct)}% ${pct > 0 ? 'higher' : 'lower'} than usual.` : '') + (now ? ` The month has ${left(r.days).replace('today is the last day', '1 day left')}.` : '');
+  return `<div class="turn"><button type="button" data-turn="-1" aria-label="Summary of the month before"${sumOf <= first ? ' disabled' : ''}>${icon('chevron-left')}</button><h2>${esc(monthName(sumOf, true))}</h2><button type="button" data-turn="1" aria-label="Summary of the next month"${now ? ' disabled' : ''}>${icon('chevron-right')}</button></div>
+    <p class="say">${esc(say)}</p>${o.n || o.in ? `<dl class="sums">${row2('Income', money(o.in))}${row2('Spent', money(o.out), o.usual ? `A usual month is about ${about(o.usual)}` : '')}${o.set ? row2(o.set > 0 ? 'Put into savings' : 'Taken back from savings', money(Math.abs(o.set))) : ''}${row2(gain >= 0 ? 'Left' : 'Spent beyond income', money(Math.abs(gain)))}</dl>` : ''}
+    ${ch(o.up, 'More than usual')}${now ? '' : ch(o.down, 'Less than usual')}${o.big.length ? '<h3>Biggest expenses</h3>' + o.big.map(x => line(x).replace('<small>', `<small>${esc(dayName(x.d))} · `).replace(' · </small>', '</small>')).join('') : ''}`;
+}
+const row2 = (a, v, small) => `<div><dt>${esc(a)}${small ? `<small>${esc(small)}</small>` : ''}</dt><dd>${esc(v)}</dd></div>`;
+/* what if: spend less on one thing, and see when a goal is reached */
+function drawIf() {
+  const { r } = brain(), gs = r.goals.filter(g => g.state !== 'full'), cs = r.loose.slice(0, 8); if (wif.g !== '*' && !gs.some(g => g.id === wif.g)) wif.g = gs[0]?.id || '*'; if (!cs.some(c => c.c === wif.c)) { wif.c = cs[0]?.c || ''; wif.a = 0; }
+  const c = cs.find(c => c.c === wif.c), unit = c ? c.a > 1e7 ? 5e5 : c.a > 2e6 ? 1e5 : c.a > 2e5 ? 1e4 : 1000 : 1000, most = c ? Math.max(unit, Math.floor(c.a / unit) * unit) : 0; if (c && !wif.a) wif.a = Math.max(unit, Math.round(most * .2 / unit) * unit); wif.a = Math.min(wif.a, most);
+  const rad = (n, v, t, on) => `<label><input type="radio" name="${n}" value="${esc(v)}"${on ? ' checked' : ''}><span>${esc(t)}</span></label>`;
+  $('whatif').innerHTML = `<h2>What if I spend less?</h2>` + (!c || r.room === null ? '<p style="margin:0">This needs at least three whole months of income and expenses.</p>' : `<fieldset><legend style="padding-top:0">Spend less on</legend><div class="chips" id="w-c">${cs.map(o => rad('w-c', o.c, o.c, o.c === wif.c)).join('')}</div></fieldset>
+    <label for="w-range"><span id="w-a"></span></label><input type="range" id="w-range" min="${unit}" max="${most}" step="${unit}" value="${wif.a}">
+    ${gs.length ? `<fieldset><legend>To reach</legend><div class="chips" id="w-g">${gs.map(g => rad('w-g', g.id, g.n, g.id === wif.g)).join('')}${rad('w-g', '*', 'Another amount', wif.g === '*')}</div></fieldset>` : ''}
+    <div id="w-own"${wif.g === '*' ? '' : ' hidden'}><label for="w-t">Amount you want to reach (${esc(cur())})</label><input id="w-t" inputmode="decimal" autocomplete="off" value="${esc(wif.t || '')}" placeholder="Such as 1,00,000"></div><div id="w-out" role="status"></div>`);
+  if (c && r.room !== null) tellIf();
+}
+function tellIf() {
+  const { r } = brain(), c = r.loose.find(c => c.c === wif.c), g = r.goals.find(g => g.id === wif.g), p = wif.g === '*' ? parseAmt(wif.t || '') : { a: g.togo }, p2 = [];
+  text($('w-a'), `${money(wif.a)} less each month (usually about ${about(c.a)})`); $('w-range').setAttribute('aria-valuetext', money(wif.a));
+  p2.push(`<b>That is ${money(wif.a * 12)} in a year.</b>`);
+  if (p.a) {
+    const a = Smart.finish(p.a, r.room, r.cur), b = Smart.finish(p.a, r.room + wif.a, r.cur), n = a && b ? Smart.gapM(b, a) : 0, what = g ? g.n : money(p.a);
+    p2.push(!b ? `You would still spend more than comes in, by about ${about(-(r.room + wif.a))} a month, so ${esc(what)} needs a bigger change.` : `You would reach ${esc(what)} in <b>${esc(monthName(b))}</b>` + (!a ? '. Without the change you would not reach it, because nothing is left in an average month.' : n ? `, ${n === 1 ? '1 month' : n + ' months'} sooner than ${esc(monthName(a))}.` : ', the same month as without the change.'));
+    p2.push(`<span class="quiet">This assumes that all you have left each month goes to it. In an average month that is about ${esc(about(Math.max(0, r.room)))} now.</span>`);
+  } else if (wif.g === '*') p2.push('<span class="quiet">Enter an amount to see when you would reach it.</span>');
+  $('w-out').innerHTML = p2.map(t => `<p>${t}</p>`).join('');
+}
+$('ins').addEventListener('input', e => { if (e.target.id === 'w-range') { wif.a = +e.target.value; tellIf(); } if (e.target.id === 'w-t') { wif.t = e.target.value; tellIf(); } });
+$('ins').addEventListener('change', e => { const n = e.target.name; if (n === 'w-c' || n === 'w-g') { if (n === 'w-c') { wif.c = e.target.value; wif.a = 0; } else wif.g = e.target.value; const x = $('w-c').scrollLeft, y = $('w-g')?.scrollLeft; drawIf(); $('w-c').scrollLeft = x; if (y) $('w-g').scrollLeft = y; document.querySelector(`#${n} :checked`)?.focus({ preventScroll: true }); } });
+$('ins').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; if (b.id === 'allal') { all = true; return draw(); }
+  if (b.dataset.turn) { sumOf = later(sumOf, +b.dataset.turn); $('sum').innerHTML = summary(); const same = $('sum').querySelector(`[data-turn="${b.dataset.turn}"]`); return (same.disabled ? $('sum').querySelector('[data-turn]:not(:disabled)') : same)?.focus({ preventScroll: true }); }
+  if (b.dataset.id) return openForm(b.dataset.id);
+  if (b.dataset.mv) { const o = mixed()[b.closest('details').dataset.i], ids = b.dataset.mv === 'no' ? [] : [...b.closest('details').querySelectorAll(':checked')].map(i => i.value), go = o.list.filter(x => ids.includes(x.id)); return b.dataset.mv === 'no' ? setCfg({ fine: [...fine(), ...o.list.map(x => 'mix-' + x.id)].slice(-300) }) : go.length && moveAll(go, o.to); }
+  const k = b.dataset.do, o = k && brain().r.alerts[b.closest('.al').dataset.i]; if (!o) return;
+  if (k === 'fine') { const was = fine(); if (setCfg({ fine: [...was, o.key].slice(-300) })) toast('Hidden.', () => setCfg({ fine: was })); }
+  if (k === 'open') openForm((o.x || o.l[o.l.length - 1]).id);
+  if (k === 'add') openForm(null, { t: 'e', k: o.b.one[o.b.one.length - 1].k, pre: { a: o.b.a, c: o.b.c, n: o.b.n, d: o.m === brain().r.cur ? today() : dueIn({ day: o.b.day }, o.m) } });
+  if (k === 'cat') { view = 'spend'; month = null; pickCat = o.c; draw(); $('lh').scrollIntoView(); }
+  if (k === 'goal') { view = 'save'; draw(); scrollTo(0, 0); } if (k === 'date') { openThing('G', o.g.id); $('tedit').open = true; }
+  if (k === 'month') { sumOf = o.m; $('sum').innerHTML = summary(); $('sum').scrollIntoView(); const f = [...fine(), o.key].slice(-300); setTimeout(() => setCfg({ fine: f }), 0); }
+});
+function moveAll(l, to) {
+  const ok = Phone.save(JSON.stringify(l.map(x => ({ ...x, c: to })))); load(); draw();
+  toast(ok ? `${some(l.length)} moved to ${to}` : 'Not moved. Your phone may be out of space.', ok ? () => { Phone.save(JSON.stringify(l)); load(); draw(); } : null);
+}
+
 /* ---------- add and edit ---------- */
 let acc = '', acc2 = '', day = '', which = 'k', order = [];
 let rule = null, rday = 1, rep = false; // rule: the monthly entry that is open, {} for a new one. rep: save this entry and repeat it
@@ -680,6 +1012,7 @@ function openForm(id, what = {}) {
   acc = k; acc2 = x?.k2 || accounts.find(w => w.id !== k)?.id || ''; day = x?.d || today(); catChips(c);
   text($('curl'), (new Intl.NumberFormat(cur() === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency: cur() }).formatToParts(0).find(p => p.type === 'currency') || { value: cur() }).value);
   $('amt').value = x ? grouped(plain(x.a)) : ''; $('memo').value = x?.n || '';
+  if (what.pre) { $('amt').value = grouped(plain(what.pre.a)); $('memo').value = what.pre.n || ''; day = what.pre.d; dayTouched = day !== today(); catPick(what.pre.c); }
   $('ferr').hidden = true; $('del').style.visibility = x ? '' : 'hidden'; $('form').classList.remove('typing'); shape();
   if ($('thing').open) $('thing').close();
   $('form').showModal(); $('mid').scrollTop = 0; $('cats').querySelector(':checked')?.parentNode.scrollIntoView({ block: 'nearest' }); if (rule) $('mid').scrollTop = 0; fit(); $('amt').focus();
@@ -691,6 +1024,7 @@ function shape() { // shows what this kind of entry needs
   if (kind === 'm') { if (!acc && on) acc = accounts[0].id; if (acc2 === acc) acc2 = accounts.find(w => w.id !== acc)?.id || ''; }
   $('memo').placeholder = kind === 'i' ? 'Add a note, such as Salary' : 'Add a note';
   const old = kind === 'i' && !editing && !rule ? [...new Set(entries.filter(x => x.t === 'i' && x.n).sort(newest).map(x => x.n))].slice(0, 6) : [];
+  help();
   $('usedf').hidden = !old.length; $('usedb').innerHTML = old.map(n => `<button type="button">${esc(n)}</button>`).join('');
   keys();
   text($('ft'), (editing ? 'Edit ' : '') + { e: editing ? 'expense' : forGoal ? 'Use savings' : 'Add expense', i: editing ? 'income' : 'Add income', m: editing ? 'move' : 'Move money', s: editing ? 'saving' : 'Add to savings', r: editing ? 'money taken back' : 'Take money back' }[kind]);
@@ -713,6 +1047,26 @@ function keys() {
   $('kacc').querySelector('b').innerHTML = kind === 'm' ? `<u>${esc(brief(accName(acc)))}</u><u>→ ${esc(brief(accName(acc2)))}</u>` : esc(a === 'Add account' || a === 'No account' ? a : brief(a));
   $('kacc').setAttribute('aria-label', `${role}: ${a}. Change`); $('kacc').disabled = !!forGoal; sides();
 }
+/* quick picks from what was entered before, and one tip under the note */
+let picks = [], tip = null;
+const catPick = c => { if (!order.includes(c)) order.push(c); catChips(c); $('cats').querySelector(':checked')?.parentNode.scrollIntoView({ block: 'nearest' }); };
+function help() {
+  const fresh = !editing && !rule && !forGoal && kind === 'e'; picks = fresh ? Smart.often(entries, brain().r, brain().d) : [];
+  $('often').hidden = !picks.length; $('often').innerHTML = picks.map((o, i) => `<button type="button" data-i="${i}">${esc(o.n || o.c)} ${esc(money(o.a))}</button>`).join(''); hint();
+}
+function hint() {
+  const n = $('memo').value.trim(), c = chosen('cats'), ok = !editing && !rule && !forGoal && kind === 'e' && n.length > 2; tip = null;
+  if (ok) {
+    const old = Smart.recall(spent, n), better = clearer(n, old?.c || c), empty = !$('amt').value; // a clear word such as petrol beats a habit
+    if (better && better !== c) tip = { c: better, a: 0, s: `Better fit: ${better}` };
+    else if (old && cats().includes(old.c) && !(better && better !== old.c) && (old.c !== c || old.a && empty)) tip = { c: old.c, a: empty ? old.a : 0, s: `As before: ${old.c}${empty && old.a ? ', ' + money(old.a) : ''}` };
+  }
+  $('hint').hidden = !tip; text($('hint'), tip?.s || '');
+}
+$('memo').addEventListener('input', hint); $('cats').addEventListener('change', hint);
+$('hint').addEventListener('mousedown', e => e.preventDefault());
+$('hint').addEventListener('click', () => { if (!tip) return; catPick(tip.c); if (tip.a) { $('amt').value = grouped(plain(tip.a)); fit(); } hint(); });
+$('often').addEventListener('click', e => { const o = picks[e.target.closest('[data-i]')?.dataset.i]; if (!o) return; catPick(o.c); $('memo').value = o.n || ''; $('amt').value = grouped(plain(o.a)); fit(); $('ferr').hidden = true; hint(); $('mid').scrollTop = 0; });
 const longDay = d => local(d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 function dayWord(d) { return d === today() ? 'Today' : d === ago(1) ? 'Yesterday' : local(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' }); }
 /* what will happen by itself, in words, before anything is saved */
@@ -900,6 +1254,7 @@ function openThing(t, id) {
   const fixed = !W && x && o.left !== 0 && bal[x.k];
   $('tkf').hidden = W || !accounts.length || !!fixed; chips('tk', accList(), x && bal[x.k] ? x.k : lastAcc());
   text($('thelp'), W ? (x ? 'If this does not match your bank, type the right balance and save.' : '') : fixed ? `Kept in ${nameOf(x.k)}. You can change the account when nothing is saved in this goal.` : '');
+  $('tdf').hidden = W; if (!W) { const b = x && goalBy()[id] || '', now = today().slice(0, 7), l = Array.from({ length: 60 }, (_, i) => later(now, i)); if (b && !l.includes(b)) l.unshift(b); $('td').innerHTML = '<option value="">No date</option>' + l.map(m => `<option value="${m}"${m === b ? ' selected' : ''}>${esc(monthName(m, true))}</option>`).join(''); }
   $('terr').hidden = true; $('tdel').hidden = !x;
   const l = x ? entries.filter(e => W ? e.k === id || e.k2 === id : e.g === id).sort(newest).slice(0, 30) : [];
   $('thh').hidden = $('tlist').hidden = !l.length; $('tlist').innerHTML = l.map(e => line(e).replace('<small>', `<small>${esc(dayName(e.d, true))} · `)).join('');
@@ -913,9 +1268,11 @@ $('thing').firstElementChild.addEventListener('submit', e => {
   const neg = W && /^[-−]/.test(s), v = s.replace(/^[-−]\s*/, ''); let a = 0;
   if (v && !/^0*[.,]?0*$/.test(v)) { const p = parseAmt(v); if (p.err) return oops(p.err, $('ta')); a = neg ? -p.a : p.a; } else if (s && !W && neg) return oops('Enter an amount above zero.', $('ta'));
   if (W && x) a = s === start0 ? x.a : x.a + a - bal[id].all; // the start moves, so that the balance is what was typed
+  if (!W && $('td').value && !a) return oops('To plan for a date, the app needs to know how much you need.', $('ta'));
   const k = W ? '' : $('tkf').hidden ? x?.k || '' : chosen('tk');
   const fresh = id || newId();
   if (!put({ id: fresh, t, a, n, c: W ? 'Account' : 'Savings goal', d: x?.d || today(), k, k2: '', g: '' })) return oops('Not saved. Your phone may be out of space.');
+  if (!W && (goalBy()[fresh] || '') !== $('td').value) { const by = { ...goalBy(), [fresh]: $('td').value }; if (!$('td').value) delete by[fresh]; if (!setCfg({ by })) return oops('The goal is saved, but not its date. Your phone may be out of space.'); }
   $('thing').close(); if (W && !id && $('form').open) { if (kind === 'm' && which === 'k2') acc2 = fresh; else acc = fresh; shape(); }
 });
 $('tdel').addEventListener('click', () => {
@@ -929,7 +1286,7 @@ $('tdel').addEventListener('click', () => {
 $('tacts').addEventListener('click', e => { const t = e.target.dataset.new; if (t) openForm(null, thing.t === 'W' ? { t, k: thing.id } : { t, g: thing.id }); });
 for (const b of ['accs', 'goals']) $(b).addEventListener('click', e => {
   const o = e.target.closest('button')?.dataset; if (!o) return;
-  if (o.open) openThing(b === 'accs' ? 'W' : 'G', o.open); else if (o.new) openForm(null, { t: o.new, k: o.acc, g: o.goal });
+  if (o.open) openThing(b === 'accs' ? 'W' : 'G', o.open); else if (o.if) { wif = { ...wif, g: o.if }; toIns('whatif'); } else if (o.new) openForm(null, { t: o.new, k: o.acc, g: o.goal });
 });
 let tall = 0, wide = 0; // while the phone's keyboard is open, the buttons and tabs give their room to the search results
 const room = () => { if (innerWidth !== wide) { wide = innerWidth; tall = 0; } tall = Math.max(tall, innerHeight); document.documentElement.classList.toggle('kb', document.activeElement === $('q') && innerHeight < tall * .8); };
@@ -999,14 +1356,14 @@ const heard = {
     let n; try { n = JSON.parse(Phone.addFromFile(JSON.stringify(r.items), false)); } catch { return say('This file could not be used. Nothing was changed.'); }
     if (!(n.add + n.upd + n.del)) return say('Everything in this file is already on this phone.');
     ask(`Backup file with ${some(r.count)}`, counts(n), 'Add them', () => {
-      const ok = Phone.addFromFile(JSON.stringify(r.items), true); if (ok && !set.u) setCfg(r.set); else if (ok && !set.monthly && r.set.monthly.length) setCfg({ monthly: r.set.monthly }); load(); draw(); say(ok ? 'Done. Everything in the file is on this phone.' : 'Not added. Your phone may be out of space.');
+      const ok = Phone.addFromFile(JSON.stringify(r.items), true); if (ok && !set.u) setCfg(r.set); else if (ok) { const o = {}, by = { ...r.set.by, ...goalBy() }; if (!set.monthly && r.set.monthly.length) o.monthly = r.set.monthly; if (Object.keys(by).length > Object.keys(goalBy()).length) o.by = by; if (Object.keys(o).length) setCfg(o); } load(); draw(); say(ok ? 'Done. Everything in the file is on this phone.' : 'Not added. Your phone may be out of space.');
     });
   },
 };
 window.onPhone = m => heard[m.what]?.(m.data);
 $('bk').addEventListener('click', () => {
   const l = items.map(({ w, x, ...v }) => v).sort((a, b) => a.d < b.d ? -1 : 1);
-  Phone.saveFile(`expenses-backup-${today()}.json`, JSON.stringify({ format: FORMAT, version: 2, savedAt: new Date().toISOString(), amountsIn: 'thousandths', count: l.length, total: l.reduce((t, x) => t + x.a, 0), settings: { cur: cur(), budget: set.budget || 0, cats: own(), hide: hid(), look: set.look || {}, monthly: rules() }, gone: [...skip], items: l }, null, 1));
+  Phone.saveFile(`expenses-backup-${today()}.json`, JSON.stringify({ format: FORMAT, version: 2, savedAt: new Date().toISOString(), amountsIn: 'thousandths', count: l.length, total: l.reduce((t, x) => t + x.a, 0), settings: { cur: cur(), budget: set.budget || 0, cats: own(), hide: hid(), look: set.look || {}, monthly: rules(), by: goalBy(), fine: fine() }, gone: [...skip], items: l }, null, 1));
 });
 $('pick').addEventListener('click', () => Phone.openFile());
 function readBackup(t) {
@@ -1017,7 +1374,7 @@ function readBackup(t) {
   if (!o.items.length) return { err: 'There is nothing in this backup.' };
   const s = o.settings || {};
   const gone = (Array.isArray(o.gone) ? o.gone : []).filter(ruleOf).map(id => ({ id, a: 1, c: 'Other', n: '', d: '2000-01-01', u: 1, x: 1 })); // monthly entries that were deleted do not come back
-  return { count: o.items.length, items: [...o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), ...gone], set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40), hide: (Array.isArray(s.hide) ? s.hide : []).filter(c => BASE.includes(c) && c !== 'Other'), look: s.look && typeof s.look === 'object' && !Array.isArray(s.look) ? s.look : {}, monthly: (Array.isArray(s.monthly) ? s.monthly : []).filter(goodRule).slice(0, 100) } };
+  return { count: o.items.length, items: [...o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), ...gone], set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40), hide: (Array.isArray(s.hide) ? s.hide : []).filter(c => BASE.includes(c) && c !== 'Other'), look: s.look && typeof s.look === 'object' && !Array.isArray(s.look) ? s.look : {}, monthly: (Array.isArray(s.monthly) ? s.monthly : []).filter(goodRule).slice(0, 100), by: Object.fromEntries(Object.entries(s.by && typeof s.by === 'object' ? s.by : {}).filter(goodBy).slice(0, 200)), fine: (Array.isArray(s.fine) ? s.fine : []).filter(k => typeof k === 'string' && k.length <= 120).slice(-300) } };
 }
 
 /* ---------- settings and page controls ---------- */

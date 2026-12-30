@@ -5,13 +5,13 @@
 **A small, fast expense tracker for Android that works offline and backs up to your own Google Sheet.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.11](https://img.shields.io/badge/version-1.11-0b4f43)
+![Version 1.12](https://img.shields.io/badge/version-1.12-0b4f43)
 ![APK size: about 250 KB](https://img.shields.io/badge/APK-about%20250%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 
 <img src="docs/screenshots/home.png" width="240" alt="Home screen: spent, income and money left this month, with spending by category">
 <img src="docs/screenshots/add-expense.png" width="240" alt="Add expense screen with category pictures, and a number pad with keys for the date and the account">
-<img src="docs/screenshots/charts.png" width="240" alt="Charts screen comparing income and expenses over six months">
+<img src="docs/screenshots/insights.png" width="240" alt="Insights screen: what is safe to spend each day, how it is worked out, and things worth a look">
 
 </div>
 
@@ -23,6 +23,7 @@
 
 - **Quick to use.** Type an amount, pick a category, save. The last category and account are already chosen, and you can undo.
 - **Everything in the number pad.** One key opens a calendar and one picks the account. Both show the current choice.
+- **Insights, without AI.** See what is safe to spend each day, get early warnings, and spot missing, repeated or changed bills. Each month has a summary, and a “what if” slider shows what spending less would do. It is all worked out on the phone.
 - **Monthly entries.** Set up salary, rent or EMI once, and the app adds the entry on its day every month. A month that was missed is added later with the right date, and never twice.
 - **Your own categories.** Add, rename, join or remove them where you pick them, each with a picture and a colour.
 - **Works offline.** Every entry is saved on the phone first. No internet is needed to use the app.
@@ -31,7 +32,8 @@
 - **Easy to change phones.** Paste the same code on the new phone and your entries come back.
 - **Extra copy.** Save a backup file by hand and open it again at any time.
 - **Several accounts.** Keep a balance for each bank account and for cash, and move money between them.
-- **Savings goals.** Set money aside for something, then spend it when you have enough.
+- **Savings goals.** Set money aside for something, then spend it when you have enough. Give a goal a date, and the app says how much to put aside each month and whether that fits.
+- **Suggestions while you add.** One tap repeats what you add often, and the note suggests the right category.
 - **Income and charts.** Compare income with expenses over 1, 6 or 12 months, and see where the money went.
 - **Monthly budget, search, and a dark theme.**
 
@@ -45,9 +47,13 @@ You type account balances in yourself. The app does not connect to any bank.
 
 <sub>These are the app's real screens, captured in a browser with the [try-out page](#try-it-in-a-browser). The entries are made up, and the backup shown went to its practice sheet.</sub>
 
-| Monthly entries | Settings | Choose the date | New category |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/monthly.png" width="200" alt="Monthly entries with salary, rent and EMI, and the total in and out each month"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings screen with the Google Sheet, monthly entries, budget, currency and backup file"> | <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
+| What if I spend less? | Charts | Monthly entries |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/what-if.png" width="200" alt="Slider for spending less on a category, and when a goal would be reached"> | <img src="docs/screenshots/charts.png" width="200" alt="Charts screen with income, expenses and spending by day"> | <img src="docs/screenshots/monthly.png" width="200" alt="Monthly entries with salary, rent and EMI, and the total in and out each month"> |
+
+| Settings | Choose the date | New category |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/settings.png" width="200" alt="Settings screen with the Google Sheet, monthly entries, budget, currency and backup file"> | <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
 
 ## Project status
 
@@ -157,7 +163,7 @@ flowchart LR
 - **One backup sheet per email.** The app looks for its earlier sheet first, and makes one only when Google confirms that there is none.
 - **Backup goes one way.** Editing the sheet does not change the app.
 
-The design notes have the details: [plan and sync protocol](docs/plan.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), and [the screens](docs/redesign.md).
+The design notes have the details: [plan and sync protocol](docs/plan.md), [backup by Google email](docs/google-sign-in.md), [accounts, savings, income and charts](docs/accounts-and-savings.md), [the sums behind Insights](docs/insights.md), and [the screens](docs/redesign.md).
 
 ## Privacy and security
 
@@ -198,8 +204,10 @@ This needs Node.js. The browser tests also need Playwright.
 npm install --no-save playwright && npx playwright install chromium
 
 node --test test/sheet.test.js            # sheet script
+node --test test/smart.js                 # the sums behind Insights
 node test/ui.js                           # app screens
 node test/monthly.js                      # monthly entries, with a moving clock
+node test/insights.js                     # Insights, goal dates and suggestions
 ./try/build.sh && node test/try.js        # try-out page
 ```
 

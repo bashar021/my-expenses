@@ -18,10 +18,12 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, path.basename
   await f.locator('[data-v=acc]').click(); assert.equal(await T('#total'), '₹86,740'); // 24000+18500+3000+45000-1850-1240-90-460-120
   await f.locator('[data-v=save]').click(); assert.match(await T('#goals'), /Ready to use/); assert.match(await T('#goals'), /₹8,000 to go/); await snap('2-savings');
   await p.click('#back'); await f.locator('#mon').waitFor();
+  // Insights has something to say about the samples
+  await f.locator('[data-v=ins]').click(); assert.match(await T('#total'), /a day/); assert.match(await T('#looks'), /Home internet/); assert.match(await T('#mix'), /from Other to Transport/); await snap('2-insights'); await f.locator('[data-v=save]').click(); assert.match(await T('#goals'), /Put aside ₹[\d,]+ a month/); await f.locator('[data-v=spend]').click();
   // connect, back up, go offline, add, come back
-  await p.click('#link'); await st(/Everything on the phone/); assert.equal(await p.locator('#rows tr').count(), 34); assert.match(await T('#back'), /Synced today/);
+  await p.click('#link'); await st(/Everything on the phone/); assert.equal(await p.locator('#rows tr').count(), 43); assert.match(await T('#back'), /Synced today/);
   await p.click('#net'); await add('77', 'Offline tea'); await st(/1 change waiting for internet/); assert.match(await T('#back'), /1 change waiting for internet/);
-  assert.equal(await p.locator('#rows tr').count(), 34); await snap('3-offline');
+  assert.equal(await p.locator('#rows tr').count(), 43); await snap('3-offline');
   await p.click('#net'); await st(/Everything on the phone/); assert.match(await p.locator('#rows tr').first().innerText(), /Offline tea/); await snap('4-synced');
   // use savings: counted once, the goal goes to Done
   await f.locator('[data-v=save]').click(); await f.locator('#goals .card:has-text("headphones") [data-new=e]').click(); await f.locator('#amt').fill('6000'); await f.locator('#form [type=submit]').click(); assert.match(await T('#goals .card:has-text("headphones")'), /Done/);
@@ -40,7 +42,7 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, path.basename
   await p.click('#samples'); await f.locator('#open-more').click(); await f.locator('#go-sheet').click(); assert.equal(await f.locator('#steps li').count(), 8); await f.locator('#send').click(); await p.locator('#mail').waitFor(); const sent = await p.locator('#msg').innerText(); assert.match(sent, /raw\.githubusercontent\.com.*Code\.gs/); assert.match(sent, /1\. Open sheets\.new[^]*8\. Go back to the sheet/); assert.ok(!sent.includes('<b>')); await snap('6-sent');
   const paste = async () => { await f.locator('#code').fill(await p.locator('#code').innerText()); await f.locator('#connect').click(); };
   await paste(); await f.locator('text=Synced. Everything is in the sheet.').waitFor(); assert.equal(await T('#tag'), 'On'); assert.match(await T('#binfo'), /Last sync: today/); await snap('6-on'); await shut(); const mine = await T('#total');
-  await p.click('#phone'); await total(/^₹0$/); await st(/still holds the entries/); await snap('7-new-phone'); await f.locator('#welcome').click(); await paste(); await f.locator('text=Welcome back').waitFor(); await snap('8-back'); await shut(); await total(mine); assert.equal(await p.locator('#rows tr').count(), 34);
+  await p.click('#phone'); await total(/^₹0$/); await st(/still holds the entries/); await snap('7-new-phone'); await f.locator('#welcome').click(); await paste(); await f.locator('text=Welcome back').waitFor(); await snap('8-back'); await shut(); await total(mine); assert.equal(await p.locator('#rows tr').count(), 43);
   // a browser that used version 7 or 8 with a file in Drive: entries stay, the sheet is off, and it is said once
   await p.evaluate(() => { const k = 'my-expenses-try-1', d = JSON.parse(localStorage.getItem(k)); for (const x of ['link', 'mail', 'last', 'err']) delete d[x]; d.on = { file: { link: 'My expenses backup.json', last: 5, err: '' }, sheet: { link: '', last: 0, err: '' } }; localStorage.setItem(k, JSON.stringify(d)); }); await p.reload(); await f.locator('text=Google Drive backup has ended').waitFor(); await total(mine); await st(/connected/); await f.locator('#ended-ok').click(); await f.locator('#ended').waitFor({ state: 'hidden' }); await p.reload(); await total(mine); assert.ok(!await f.locator('#ended').isVisible());
   await p.click('#samples'); await st(/Not connected/); await p.locator('#tab').waitFor({ state: 'hidden' });

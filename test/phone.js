@@ -150,9 +150,12 @@ async function upgrade(oldApk, newApk) {
   assert.match(seen[0], /HDFC .45,000 .40,000 free · .5,000 set aside/); assert.match(seen[0], /Cash .2,000/); assert.match(seen[1], /.9,000 of .20,000 saved .4,000 used · .11,000 to go/);
   assert.equal(await save([row({ id: 'i2', t: 'i', a: 3000000, n: 'Gift', c: 'Income' })]), true); await sleep(1500); // income without an account changes no balance
   assert.equal(await tab('acc', 'accs'), seen[0]); const c = await tab('chart', 'charts'); assert.match(c, /Income .4,000 Expenses .4,267\.50/); assert.match(c, /Fun 94%/); console.log('  charts:', c.slice(0, 120));
+  // Insights, with a date for the goal: worked out on the phone, and kept in the sheet with the settings
+  await press('#tabs [data-v=save]'); await press('#goals [data-open=g1]'); const due = new Date().getFullYear() + 1 + '-12'; await js(`${el('td')}.value='${due}'`); await press('#thing [type=submit]'); assert.deepEqual((await phone()).set.by, { g1: due });
+  seen[1] = await tab('save', 'goals'); assert.match(seen[1], /Put aside .[\d,.]+ a month to have it by Dec/); const ins = await tab('ins', 'ins'); assert.match(ins, /How this is worked out Income so far .4,000/); assert.match(ins, /What if I spend less/); assert.match(await read('total'), /a day|₹0/); console.log('  insights:', ins.slice(0, 160));
   net(true); await until('all in the sheet', async () => (await state()).rows.length === 12); await settled(); console.log('  sheet, columns after Data:', JSON.stringify((await state()).rows.slice(-3).map(r => r.slice(7))));
   const all = (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
-  sh('pm clear app.myexpenses'); await open(); await connect(); await until('restored', async () => (await phone()).items.length === 11); await settled(); { const s = (await phone()).set; assert.deepEqual([s.cats, s.look, s.budget], [look.cats, look.look, 5000000]); console.log('  a new phone gets the categories and their pictures from the sheet'); }
+  sh('pm clear app.myexpenses'); await open(); await connect(); await until('restored', async () => (await phone()).items.length === 11); await settled(); { const s = (await phone()).set; assert.deepEqual([s.cats, s.look, s.budget], [look.cats, look.look, 5000000]); assert.deepEqual(s.by, { g1: due }); console.log('  a new phone gets the categories and their pictures from the sheet'); }
   assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), all); await js('goBack()'); await sleep(500); assert.deepEqual([await tab('acc', 'accs'), await tab('save', 'goals')], seen);
   await monthly();
 }
