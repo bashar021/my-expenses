@@ -72,7 +72,7 @@ const parts = {
   },
   async google() {
     const G = async () => JSON.parse(await srv('/gstate')), ctl = q => srv('/gctl?' + q), one = async () => { const s = await G(); assert.equal(s.files.length, 1); assert.ok(!s.refused || /^No grid/.test(s.refused), s.refused); return s.files[0]; };
-    const cells = async () => (await one()).tabs.find(t => t.id === 1001).rows.slice(1), msg = re => until('message ' + re, async () => { const t = await js(`${el('msg')}.textContent`); return re.test(t) && t; }, 240000);
+    const cells = async () => (await one()).tabs.find(t => t.id === 1001).rows.slice(1), msg = re => until('message ' + re, async () => { const t = await js(`${el('msg')}.textContent`); return re.test(t) && t; }, 240000 * (process.env.SLOW || 1));
     const click = i => js(`${el(i)}.click()`), now = async re => { await click('now'); return msg(re); }, items = async () => (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
     await srv('/reset'); await ctl('mode=ok&who=me@example.com&wipe=1'); net(true); sh('pm clear app.myexpenses'); await open();
     await add('250.50', 'Lunch'); await add('1200', '=1+1'); await add('5', '007'); await click('open-more');
@@ -88,11 +88,11 @@ const parts = {
     await js(`Phone.settings(JSON.stringify({ cur: 'INR', budget: 5000000, cats: ['Rent'] }))`); await now(/Everything is in the sheet/);
     await ctl('mode=signin&expire=1'); sh('am force-stop app.myexpenses'); await open(); await click('open-more'); await now(/sign in again/); assert.ok(await js(`!${el('again')}.hidden && !${el('note')}.hidden`)); await ctl('mode=ok'); await click('again'); await msg(/Everything is in the sheet/); await settled();
     const old = await items(); assert.equal(old.length, 5);
-    await ctl('trash=1'); await now(/bin of your Google Drive/); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await msg(/bin of your Google Drive/); await one(); await ctl('trash=0'); assert.equal((await phone()).sync.on, false);
+    await ctl('trash=1'); await now(/bin of your Google Drive/); sh('pm clear app.myexpenses'); await open(); await click('open-more'); await click('google'); await msg(/bin of your Google Drive/); await one(); await ctl('trash=0'); assert.equal((await phone()).sync.on, false);
     await click('google'); console.log('  new phone: ' + await msg(/Welcome back/)); assert.deepEqual(await items(), old); await one(); assert.equal((await phone()).set.budget, 5000000); assert.equal((await phone()).sync.wait, 0);
     await js(`Phone.save(JSON.stringify(Array.from({ length: 2300 }, (_, i) => ({ id: 'many' + i, a: 1000 + i, c: 'Food', n: 'n' + i, d: '2026-01-1' + i % 9, t: 'e' }))))`); let t = Date.now(); await now(/Everything is in the sheet/); await settled(); assert.equal(new Set((await cells()).map(c => c[6])).size, (await cells()).length); assert.equal((await cells()).filter(c => c[6].startsWith('many')).length, 2300); console.log('  2,300 entries sent in', Math.round((Date.now() - t) / 1000), 's');
     await ctl('who=other@example.com'); await click('leave'); await click('yes'); await click('google'); await msg(/made a sheet named/); await settled(); assert.equal((await G()).files.length, 2); // another email never touches the first one's sheet
-    await ctl('who=me@example.com'); sh('pm clear app.myexpenses'); await open(); await click('welcome'); await msg(/Welcome back/); assert.equal((await items()).length, 2305); await js('goBack()');
+    await ctl('who=me@example.com'); sh('pm clear app.myexpenses'); await open(); await click('open-more'); await click('google'); await msg(/Welcome back/); assert.equal((await items()).length, 2305); await js('goBack()');
   },
 };
 /* Version 7 whose only backup was a file in Google Drive, or version 8 with that file and a sheet. The file's details are written straight into the phone's database. */
