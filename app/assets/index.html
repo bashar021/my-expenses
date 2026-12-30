@@ -105,9 +105,11 @@ dialog input:not([type=radio]),dialog textarea,select{width:100%;min-height:50px
 #form #amt{border:0;background:none;padding:0;font:600 44px/1.2 var(--num);min-height:56px;max-width:78vw;text-align:start;outline:0;caret-color:var(--link)}
 #mid{flex:1;overflow:auto;margin:0 -16px;padding:0 16px 10px;border-top:1px solid var(--line)}
 /* note, and the keys: the date and the account sit in the number pad and show what is chosen */
-#noter{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:10px;color:var(--soft);border-top:1px solid var(--line);margin:0 -16px;padding:4px 16px 0}#noter svg{width:18px;height:18px}#form #memo{border:0;background:none;padding:0;min-height:44px;color:var(--ink);border-radius:4px}
-.pk{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:center;text-align:start;line-height:1.2}.pk svg{width:18px;height:18px;color:var(--link)}.pk b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.pk u{display:block;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pad button.pk{background:var(--tint);font:600 14px/1.2 system-ui,sans-serif;padding:4px 8px;place-items:center stretch}#pad button.pk.other{background:var(--sunbg);color:var(--sunink)}.pk.other svg{color:inherit}
+#rep{min-height:38px;padding:4px 12px;font-size:14px;border-radius:19px;gap:6px;color:var(--ink);margin:3px 0}#rep svg{width:16px;height:16px}#rep[aria-pressed=true]{background:var(--main);color:#fff}#rinfo{background:var(--tint);border-radius:14px;padding:12px 14px;margin:12px 0 0}#rinfo p{margin:0;font-size:15px}#rinfo button{background:var(--card);margin-top:10px;min-height:44px}
+#up{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border-radius:18px;padding:10px 14px;margin-top:14px;font-weight:500}#up small{display:block;color:var(--soft);font-size:14px;font-weight:400}#up b{font-weight:600;font-variant-numeric:tabular-nums}
+#noter{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;color:var(--soft);border-top:1px solid var(--line);margin:0 -16px;padding:4px 16px 0}#noter svg{width:18px;height:18px}#form #memo{border:0;background:none;padding:0;min-height:44px;color:var(--ink);border-radius:4px}
+.pk svg{width:17px;height:17px;color:var(--link)}.pk b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}.pk span{max-width:100%;min-width:0}.pk u{display:block;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pad button.pk{background:var(--tint);font:600 12.5px/1.12 system-ui,sans-serif;padding:3px 4px;align-content:center;justify-items:center;gap:2px;text-align:center}#pad button.pk.other{background:var(--sunbg);color:var(--sunink)}.pk.other svg{color:inherit}
 /* income and moves: where the money goes, with the balance after */
 .side{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:400}.side small{display:block;color:var(--soft);font-size:14px}.side b{overflow-wrap:anywhere}.side>span:last-child{text-align:end;font-variant-numeric:tabular-nums}
 #swap{display:grid;place-items:center;margin:-8px auto -20px;width:48px;padding:0;border-radius:24px;position:relative;z-index:1;border:3px solid var(--page)}#swap svg{transform:rotate(90deg)}
@@ -118,24 +120,30 @@ dialog input:not([type=radio]),dialog textarea,select{width:100%;min-height:50px
 #cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin-top:4px}#cal span{font-size:13px;color:var(--soft);padding:6px 0}#cal button{min-height:44px;padding:0;background:none;font-weight:500;font-variant-numeric:tabular-nums;border:2px solid transparent}#cal .now{border-color:var(--link);font-weight:700}#cal .far{color:var(--soft)}#cal [aria-pressed=true]{background:var(--main);color:#fff}
 #cal.months{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#cal.months button{min-height:52px;background:var(--card)}#cal.months [aria-pressed=true]{background:var(--main)}
 #calh{display:grid;grid-template-columns:48px 1fr 48px;margin-top:10px}#calh button{background:none;padding:0}#calh button:not(#calt){display:grid;place-items:center}
-.pickrow{display:grid;grid-template-columns:42px minmax(0,1fr) 24px;gap:12px;align-items:center;width:100%;min-height:62px;background:none;border-radius:0;padding:8px 0;text-align:start;font-weight:500}.pickrow+.pickrow{border-top:1px solid var(--line)}.pickrow span{overflow-wrap:anywhere}.pickrow em{display:block;font-style:normal;font-size:14px;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}.pickrow svg:last-child{color:var(--link)}
+.pickrow{display:grid;grid-template-columns:42px minmax(0,1fr) 24px;gap:12px;align-items:center;width:100%;min-height:62px;background:none;border-radius:0;padding:8px 0;text-align:start;font-weight:500}.pickrow.curr{grid-template-columns:minmax(0,1fr) 24px;min-height:52px}.pickrow+.pickrow{border-top:1px solid var(--line)}.pickrow span{overflow-wrap:anywhere}.pickrow em{display:block;font-style:normal;font-size:14px;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}.pickrow svg:last-child{color:var(--link)}
 #cate{height:min(100vh,760px)}#cate form{height:100%;display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom))}#cbody{flex:1;overflow:auto;margin:0 -16px;padding:0 16px 12px}
 #cname{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}#cname .tile{width:64px;height:64px;border-radius:20px}#cname .tile svg{width:32px;height:32px}#cname label{margin-top:0}
 #hues{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}#hues label,#arts label{position:relative;margin:0;cursor:pointer}#hues input,#arts input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}#hues span{display:block;height:44px;border-radius:12px;background:hsl(var(--h),55%,52%);border:4px solid var(--page)}#hues :checked+span{box-shadow:0 0 0 3px var(--ink)}
 #arts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#arts span{display:grid;place-items:center;height:48px;border-radius:14px;background:var(--card)}#arts :checked+span{background:hsl(var(--h),var(--ts),var(--tl));color:hsl(var(--h),70%,var(--tk));box-shadow:0 0 0 2px var(--link)}
 #cask{background:var(--sunbg);color:var(--sunink);border-radius:14px;padding:12px 14px;margin-top:12px}#cask p{margin:0}#cask .acts{margin-top:10px}#cask button{background:var(--card);color:var(--ink)}
 #ginfo{background:var(--sunbg);color:var(--sunink);border-radius:12px;padding:10px 14px;margin:14px 0 0}
-#pad{display:grid;grid-template-columns:1fr 1fr 1fr 1.95fr;gap:6px;padding-top:8px}#pad button{min-height:50px;padding:0;background:var(--card);font:500 22px var(--num);display:grid;place-items:center;touch-action:manipulation}#pad .main{background:var(--main);font:700 18px system-ui,sans-serif}#pad [data-d="<"]{background:var(--tint)}
+#pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:8px}#pad button{height:52px;min-height:0;padding:0;background:var(--card);font:500 22px var(--num);display:grid;place-items:center;touch-action:manipulation}#pad .main{background:var(--main);font:700 18px system-ui,sans-serif}#pad [data-d="<"]{background:var(--tint)}
 .typing #pad{grid-template-columns:1fr}.typing #pad [data-d],.typing #pad .pk{display:none}.typing #pad .main{grid-row:auto}
-@media(max-height:660px){#pad button{min-height:44px}#money{padding:2px 0}#form #amt{font-size:36px;min-height:46px}.pics .tile{width:34px;height:34px}}
+@media(max-height:660px){#pad button{height:46px}#pad button.pk{font-size:12px}.pk svg{width:14px;height:14px}#money{padding:2px 0}#form #amt{font-size:36px;min-height:46px}.pics .tile{width:34px;height:34px}}
 .err{color:var(--bad);font-weight:600;margin:4px 0 8px;text-align:center}
 #tnow{text-align:center;margin:0 0 4px}#tnow b{display:block;font:600 38px/1.2 var(--num);overflow-wrap:anywhere}#tnow span{color:var(--soft)}
-.tag{font:600 13px/1 system-ui,sans-serif;padding:5px 9px;border-radius:99px;background:var(--tint);color:var(--ink);margin-inline-start:auto}.tag.good{background:var(--main);color:#fff}.tag.bad{background:var(--badbg);color:var(--bad)}.msg p{margin:4px 0 0}section h4{margin:18px 0 4px;font-size:16px}section ol,section ul{color:var(--soft);font-size:15px;margin:10px 0}section li b{color:var(--ink)}section ul{padding-inline-start:20px}
+.tag{font:600 13px/1 system-ui,sans-serif;padding:5px 9px;border-radius:99px;background:var(--tint);color:var(--ink);margin-inline-start:auto}.tag.good{background:var(--main);color:#fff}.tag.bad{background:var(--badbg);color:var(--bad)}.goal .tag{background:var(--sunbg);color:var(--sunink)}.msg p{margin:4px 0 0}section h4{margin:18px 0 4px;font-size:16px}section ol,section ul{color:var(--soft);font-size:15px;margin:10px 0}section li b{color:var(--ink)}section ul{padding-inline-start:20px}
 details{margin-top:14px}summary{min-height:48px;padding:12px 0;color:var(--link);font-weight:600;cursor:pointer}
 #thelp{color:var(--soft);font-size:15px}
 section{background:var(--card);border-radius:18px;margin-top:14px;padding:16px}section h3{margin:0;font-size:17px;color:var(--ink);justify-content:start}section p{margin:4px 0 10px;color:var(--soft);font-size:15px}section input,section textarea,section select{background:var(--page)!important}
+/* settings */
+#go-sheet,.set button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;font-weight:500;background:none;border-radius:0;padding:10px 0;min-height:64px}.set [hidden]+button{border-top:0!important}.set button+button{border-top:1px solid var(--line)}.set button>svg{color:var(--soft)}.set{margin-top:0}#on .set{margin-top:14px}
+#go-sheet small,.set small{display:block;font-size:14px;font-weight:400;color:var(--soft);overflow-wrap:anywhere}#go-sheet{background:var(--card);border-radius:18px;padding:14px;margin-top:8px}#go-sheet b{font:600 17px/1.3 var(--num)}#more [data-page]>h3{margin:22px 4px 8px}
+.foot{font-size:14px;color:var(--soft);margin:16px 4px 0}.foot b{color:var(--ink)}.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--main);color:#fff;font:600 15px var(--num)}#off section h3{display:flex;align-items:center;font-size:18px}#off section h3 .num{margin-inline-end:10px}
+#steps{list-style:none;padding:0;margin:16px 0 0;counter-reset:s}#steps li{position:relative;padding:0 0 4px 36px;margin-bottom:12px;counter-increment:s}#steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:12px;background:var(--tint);color:var(--ink);font:600 13px/24px var(--num);text-align:center}
+.help details{margin:0;border-top:1px solid var(--line)}.help h3{margin-bottom:8px!important}#on #binfo{color:var(--ink);font-size:16px;font-weight:600}#mback{padding:0 10px}
 section .row{grid-template-columns:minmax(0,1fr) auto}
-#more{height:100vh;max-height:100vh;border-radius:0}#msg{background:var(--tint);border-radius:12px;padding:12px 16px;margin:8px 0 0}
+@media(max-width:350px){#mont{font-size:17px;margin-left:-8px}}#more,#monp{height:100vh;max-height:100vh;border-radius:0}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}.pairs div{background:var(--card);border-radius:16px;padding:12px 14px}.pairs span{display:block;color:var(--soft);font-size:14px}.pairs b{font:600 20px/1.3 var(--num);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#msg{background:var(--tint);border-radius:12px;padding:12px 16px;margin:8px 0 0}
 #plan button{background:var(--tint)}#plan .main{background:var(--main)}
 #mycats{display:flex;flex-wrap:wrap;margin:10px -8px 0 0}#mycats button{margin:0 8px 8px 0}
 ol{margin:8px 0;padding-inline-start:22px}li{margin:0 0 8px}textarea{overflow-wrap:anywhere}.wide{width:100%}
@@ -227,6 +235,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 <symbol id="i-paw-print" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></symbol>
 <symbol id="i-flower-2" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"/></symbol>
 <symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/></symbol>
+<symbol id="i-file-down" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+<symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -246,6 +263,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <div id="note" role="alert" hidden><div class="msg row"><span></span><button id="fix" type="button">Fix</button></div></div>
   <div id="ended" hidden><div class="msg"><b>Google Drive backup has ended</b><p>This version syncs with a Google Sheet only. All your entries are still on this phone. Your file “My expenses backup” stays in Google Drive, but it is no longer updated.</p><div class="acts"><button id="ended-go" type="button">Connect a sheet</button><button id="ended-ok" type="button">OK</button></div></div></div>
   <div id="remind" hidden><div class="msg row"><span>Only on this phone so far. Sync with a Google Sheet.</span><button id="remind-go" type="button">Set up</button></div></div>
+  <button id="up" type="button" hidden></button>
   <div id="accs" hidden></div>
   <div id="goals" hidden></div>
   <div id="charts" hidden></div>
@@ -262,17 +280,80 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button" id="undo">Undo</button><button type="button" id="tclose" aria-label="Dismiss"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
 
+<dialog id="more" aria-labelledby="mt"><div>
+  <div class="top"><span><button type="button" data-close aria-label="Close settings"><svg aria-hidden="true"><use href="#i-x"/></svg></button><button type="button" id="mback" aria-label="Back to settings" hidden><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button></span><h2 id="mt">Settings</h2><span></span></div>
+  <p id="msg" role="status" style="font-weight:600" hidden></p>
+  <div id="plan" class="empty" style="margin-top:12px" hidden><b></b><p></p><div class="acts"><button class="main" type="button" id="yes"></button><button type="button" id="no">Not now</button></div></div>
+  <div data-page="main">
+    <button type="button" id="go-sheet" data-go="sheet"><i class="tile" style="--h:150"><svg aria-hidden="true"><use href="#i-sheet"/></svg></i><span><b>Google Sheet</b><small id="gs"></small></span><span class="tag" id="tag"></span></button>
+    <h3>Your money</h3>
+    <div class="box set">
+      <button type="button" id="go-monthly"><i class="tile" style="--h:165"><svg aria-hidden="true"><use href="#i-repeat"/></svg></i><span>Monthly entries<small id="mons"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button type="button" data-go="budget"><i class="tile" style="--h:28"><svg aria-hidden="true"><use href="#i-target"/></svg></i><span>Monthly budget<small id="buds"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button type="button" data-go="currency"><i class="tile" style="--h:95"><svg aria-hidden="true"><use href="#i-banknote"/></svg></i><span>Currency<small id="curs"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+    </div>
+    <h3>Backup file</h3>
+    <div class="box set">
+      <button type="button" id="bk"><i class="tile" style="--h:210"><svg aria-hidden="true"><use href="#i-file-down"/></svg></i><span>Save backup file<small>An extra copy that you can keep anywhere</small></span></button>
+      <button type="button" id="pick"><i class="tile" style="--h:210"><svg aria-hidden="true"><use href="#i-folder-open"/></svg></i><span>Open backup file<small>Adds what is missing on this phone</small></span></button>
+    </div>
+    <p class="foot"><b id="here"></b> Entries are saved here first, also without internet. Removing the app deletes them from the phone, so connect a Google Sheet or save a backup file.</p>
+  </div>
+  <div data-page="budget" hidden>
+    <section><p>Home shows how much of it is left. It turns orange when you come close, and red when you go over.</p><label for="budget">Budget for each month</label><input id="budget" inputmode="decimal" autocomplete="off" placeholder="No budget"><button type="button" class="main wide" id="bsave" style="margin-top:12px">Save budget</button><button type="button" class="wide" id="bnone" style="margin-top:10px">Remove budget</button></section>
+  </div>
+  <div data-page="currency" hidden><p class="foot" style="margin:0 0 12px">This changes the symbol only. Amounts are not converted.</p><div class="box" id="cur"></div></div>
+  <div data-page="sheet" hidden>
+    <div id="off"><p class="foot" style="margin-top:0">Set this up once. After that, the app sends every change to your own Google Sheet by itself.</p>
+    <section><h3><i class="num">1</i>On a computer</h3>
+    <p>Send the steps and the script to your computer, for example by email or WhatsApp.</p>
+    <button class="main wide" type="button" id="send">Send to my computer</button>
+    <ol id="steps">
+      <li>Open <b>sheets.new</b> and sign in with your personal Google account. A work account may block this. Give the sheet a name, such as My expenses.</li>
+      <li>In the menu, choose <b>Extensions</b>, then <b>Apps Script</b>. A new tab opens. Delete everything written there.</li>
+      <li>Open the script link from the message you sent. Select all the text, copy it, and paste it into Apps Script. Press <b>Save</b> (the disk picture).</li>
+      <li>Press <b>Deploy</b>, then <b>New deployment</b>. Press the gear next to “Select type” and choose <b>Web app</b>.</li>
+      <li>Set “Execute as” to <b>Me</b> and “Who has access” to <b>Anyone</b>. Press <b>Deploy</b>.</li>
+      <li>Google asks for access. Press <b>Authorize access</b>, choose your account, and press <b>Allow</b>. If Google says it hasn’t verified this app, that is because the script is your own copy. Press <b>Advanced</b>, then <b>Go to</b> your project, and then <b>Allow</b>.</li>
+      <li>Copy the <b>Web app</b> link. It ends with /exec. Open it in a new tab. The page says “Your sheet is ready”.</li>
+      <li>Go back to the sheet and open the tab <b>Connect</b> at the bottom. Paste the link in the yellow box. A code appears below it.</li></ol></section>
+    <section><h3><i class="num">2</i>On this phone</h3>
+    <p>Open the same sheet in the Google Sheets app, open the tab <b>Connect</b>, and copy the code. It starts with https and has a # in it.</p>
+    <label for="code">Connection code from your sheet</label><textarea id="code" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste the code here"></textarea>
+    <button class="main wide" type="button" id="connect" style="margin-top:10px">Connect</button>
+    <p style="margin:10px 0 0">Keep the code private. “Anyone” lets the app reach the script, and the script refuses everyone who does not have your code.</p></section>
+    <section class="help"><h3>Help</h3><details><summary>If it does not connect</summary><ul>
+      <li>Copy the whole code, from https to the last letter.</li>
+      <li>Check that the link in the yellow box ends with /exec, not /dev.</li>
+      <li>In Apps Script, choose Deploy, then Manage deployments. “Who has access” must say Anyone. If you change it, copy the link and the code again.</li></ul></details>
+    <details><summary>New phone, or the app was removed</summary><p>Open the same sheet, copy the same code from the tab Connect, and paste it above. The app then offers to bring your entries back. Do not make a new sheet.</p></details>
+    <details><summary>Connect with a Google email instead</summary><p>The app then makes the sheet itself. This only works after a one-time setup on Google’s website for app makers, so the steps above are easier.</p>
+    <button class="wide" type="button" id="google">Connect Google email</button></details></section></div>
+    <div id="on" hidden><section><p id="binfo" role="status"></p><p id="who"></p>
+      <button class="main wide" type="button" id="again" style="margin-bottom:10px" hidden>Sign in again</button>
+      <button class="main wide" type="button" id="now">Sync now</button></section>
+      <section><h3>Syncing is automatic</h3><p>It runs soon after every change, when internet returns, and once a day, also when the app is closed. The phone may wait a while to save battery.</p><p style="margin-bottom:0">Changes go from the app to the sheet. What you type into the sheet does not come back.</p></section>
+      <div class="box set"><button type="button" id="see"><i class="tile" style="--h:150"><svg aria-hidden="true"><use href="#i-sheet"/></svg></i><span>Open sheet</span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button><button type="button" id="restore"><i class="tile" style="--h:210"><svg aria-hidden="true"><use href="#i-refresh-cw"/></svg></i><span>Restore from sheet<small>Brings back entries that this phone does not have</small></span></button><button type="button" id="leave"><i class="tile" style="--h:355"><svg aria-hidden="true"><use href="#i-x"/></svg></i><span>Disconnect<small>The sheet and the phone keep what they have</small></span></button></div></div>
+  </div>
+</div></dialog>
+
+<dialog id="monp" aria-labelledby="mont"><div>
+  <div class="top"><button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="mont">Monthly entries</h2><button type="button" class="ico" id="monnew" style="color:var(--link)"><svg aria-hidden="true"><use href="#i-plus"/></svg>New</button></div>
+  <div id="monl"></div>
+</div></dialog>
+
 <dialog id="form" aria-labelledby="ft"><form novalidate>
   <div class="top" id="ftop"><button type="button" data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="ft"></h2><fieldset id="kindf"><legend>What happened</legend><div id="kinds" class="seg"></div></fieldset><button class="ico" type="button" id="del" style="color:var(--bad)"><svg aria-hidden="true"><use href="#i-trash-2"/></svg>Delete</button></div>
   <div id="money"><label for="amt"><span class="sr">Amount in </span><span id="curl"></span></label><input id="amt" inputmode="none" autocomplete="off" placeholder="0"></div>
   <p class="err" id="ferr" role="alert" hidden></p>
   <div id="mid">
     <p id="ginfo"></p>
+    <div id="rinfo" hidden><p role="status"></p><button type="button" id="rgo"></button></div>
     <fieldset id="catf"><legend class="sr">Category</legend><div class="cath"><h3 aria-hidden="true">Category</h3><div><button type="button" class="ico" id="catnew"><svg aria-hidden="true"><use href="#i-plus"/></svg>New</button><button type="button" id="catall">Edit</button></div></div><div id="cats" class="pics"></div></fieldset>
     <div id="sides"></div>
     <div id="usedf"><h3>Used before</h3><div id="usedb"></div></div>
   </div>
-  <div id="noter"><svg aria-hidden="true"><use href="#i-pencil"/></svg><input id="memo" maxlength="200" autocomplete="off" aria-label="Note" placeholder="Add a note"></div>
+  <div id="noter"><svg aria-hidden="true"><use href="#i-pencil"/></svg><input id="memo" maxlength="200" autocomplete="off" aria-label="Note" placeholder="Add a note"><button type="button" id="rep" class="ico" aria-pressed="false"><svg aria-hidden="true"><use href="#i-repeat"/></svg>Monthly</button></div>
   <div id="pad"><button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="<" aria-label="Delete last digit"><svg aria-hidden="true"><use href="#i-delete"/></svg></button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button><button type="button" class="pk" id="kday"><svg aria-hidden="true"><use href="#i-calendar-days"/></svg><span><b></b></span></button><button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button><button type="button" class="pk" id="kacc"><svg aria-hidden="true"><use href="#i-wallet"/></svg><span><b></b></span></button><button type="button" data-d="." aria-label="Decimal point">.</button><button type="button" data-d="0">0</button><button type="button" data-d="00">00</button><button class="main" type="submit">Save</button></div>
 </form></dialog>
 
@@ -280,7 +361,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   <div class="top"><button type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="dayt">Date</h2><span></span></div>
   <div id="quick"><button type="button" data-ago="0">Today</button><button type="button" data-ago="1">Yesterday</button></div>
   <div id="calh"><button type="button" id="calp"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button type="button" id="calt" aria-live="polite"></button><button type="button" id="caln"><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
-  <div id="cal"></div>
+  <div id="cal"></div><p id="calx" hidden>In a month with fewer days, it is added on the last day.</p>
 </div></dialog>
 
 <dialog id="accp" class="sub" aria-labelledby="accl"><div>
@@ -319,50 +400,6 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   </details>
   <h2 id="thh">Latest</h2><div id="tlist" class="box"></div>
 </form></dialog>
-
-<dialog id="more" aria-labelledby="mt"><div>
-  <div class="top"><button type="button" data-close aria-label="Close settings"><svg aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="mt">Settings</h2><span></span></div>
-  <p id="msg" role="status" style="font-weight:600" hidden></p>
-  <div id="plan" class="empty" style="margin-top:12px" hidden><b></b><p></p><div class="acts"><button class="main" type="button" id="yes"></button><button type="button" id="no">Not now</button></div></div>
-  <h2>Where your entries are kept</h2>
-  <section id="local"><h3>This phone <span class="tag good">Always on</span></h3><p id="here"></p><p>Every entry is saved here first, also without internet. Removing the app deletes it from the phone, so connect a Google Sheet too.</p></section>
-  <section id="sheet"><h3>Google Sheet <span class="tag" id="tag"></span></h3>
-    <div id="off"><p>Set this up once. After that, the app sends every change to your sheet by itself.</p>
-    <h4>1. On a computer</h4>
-    <p>Send the steps and the script to your computer, for example by email or WhatsApp.</p>
-    <button class="main wide" type="button" id="send">Send to my computer</button>
-    <ol id="steps">
-      <li>Open <b>sheets.new</b> and sign in with your personal Google account. A work account may block this. Give the sheet a name, such as My expenses.</li>
-      <li>In the menu, choose <b>Extensions</b>, then <b>Apps Script</b>. A new tab opens. Delete everything written there.</li>
-      <li>Open the script link from the message you sent. Select all the text, copy it, and paste it into Apps Script. Press <b>Save</b> (the disk picture).</li>
-      <li>Press <b>Deploy</b>, then <b>New deployment</b>. Press the gear next to “Select type” and choose <b>Web app</b>.</li>
-      <li>Set “Execute as” to <b>Me</b> and “Who has access” to <b>Anyone</b>. Press <b>Deploy</b>.</li>
-      <li>Google asks for access. Press <b>Authorize access</b>, choose your account, and press <b>Allow</b>. If Google says it hasn’t verified this app, that is because the script is your own copy. Press <b>Advanced</b>, then <b>Go to</b> your project, and then <b>Allow</b>.</li>
-      <li>Copy the <b>Web app</b> link. It ends with /exec. Open it in a new tab. The page says “Your sheet is ready”.</li>
-      <li>Go back to the sheet and open the tab <b>Connect</b> at the bottom. Paste the link in the yellow box. A code appears below it.</li></ol>
-    <h4>2. On this phone</h4>
-    <ol start="9"><li>Open the same sheet in the Google Sheets app, open the tab <b>Connect</b>, and copy the code. It starts with https and has a # in it.</li><li>Paste the code here and press <b>Connect</b>.</li></ol>
-    <label for="code">Connection code from your sheet</label><textarea id="code" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
-    <button class="main wide" type="button" id="connect" style="margin-top:10px">Connect</button>
-    <p style="margin-top:10px">“Anyone” lets the app reach the script. The script refuses everyone who does not have your code, so keep the code private.</p>
-    <details><summary>If it does not connect</summary><ul>
-      <li>Copy the whole code, from https to the last letter.</li>
-      <li>Check that the link in the yellow box ends with /exec, not /dev.</li>
-      <li>In Apps Script, choose Deploy, then Manage deployments. “Who has access” must say Anyone. If you change it, copy the link and the code again.</li></ul></details>
-    <details><summary>New phone, or the app was removed</summary><p>Open the same sheet, copy the same code from the tab Connect, and paste it above. The app then offers to bring your entries back. Do not make a new sheet.</p></details>
-    <details><summary>Connect with a Google email instead</summary><p>The app then makes the sheet itself. This only works after a one-time setup on Google’s website for app makers, so the steps above are easier.</p>
-    <button class="wide" type="button" id="google">Connect Google email</button></details></div>
-    <div id="on" hidden><p id="who"></p><p id="binfo" role="status"></p>
-      <button class="main wide" type="button" id="again" style="margin-bottom:10px" hidden>Sign in again</button>
-      <div class="acts" style="margin-top:0"><button class="main" type="button" id="now">Sync now</button><button type="button" id="restore">Restore from sheet</button></div>
-      <p style="margin-top:10px"><b>Syncing is automatic:</b> soon after every change, when internet returns, and once a day, also when the app is closed. The phone may wait a while to save battery.</p><p>Changes go from the app to the sheet. What you type into the sheet does not come back.</p>
-      <div class="acts" style="margin-top:0"><button type="button" id="see">Open sheet</button><button type="button" id="leave">Disconnect</button></div></div></section>
-  <section><h3>Extra copy</h3><p>A copy you save by hand and can keep anywhere. You can also open a file from the web version, or “My expenses backup” from Google Drive, here.</p>
-    <div class="acts" style="margin-top:0"><button type="button" id="bk">Save backup file</button><button type="button" id="pick">Open backup file</button></div></section>
-  <section><h3>Settings</h3>
-    <label for="cur">Currency</label><select id="cur"></select><p>Changing this changes the symbol only. Amounts are not converted.</p>
-    <label for="budget">Monthly budget (optional)</label><div class="row"><input id="budget" inputmode="decimal" autocomplete="off" placeholder="No budget"><button type="button" id="bsave">Save</button></div></section>
-</div></dialog>
 
 <script>
 {
@@ -403,10 +440,11 @@ function parseAmt(text) {
 
 /* ---------- data: the phone's storage is the truth, this is a copy for drawing ---------- */
 // Each entry has a type t: e expense, i money in, m move, s set aside for a goal, r taken back, W account, G savings goal.
-let items = [], spent = [], entries = [], accounts = [], goals = [], bal = {}, goal = {}, set = {}, sync = {}, broken = false;
+let items = [], spent = [], entries = [], accounts = [], goals = [], bal = {}, goal = {}, set = {}, sync = {}, broken = false, skip = new Set();
 function load() {
   let o; try { o = JSON.parse(Phone.load()); } catch { broken = true; return; }
-  broken = false; items = o.items; sortOut(); set = o.set; sync = o.sync; Phone.showing(cur());
+  broken = false; items = o.items; skip = new Set(o.skip); sortOut(); set = o.set; sync = o.sync; Phone.showing(cur());
+  if (o.made?.length) setTimeout(tellMade, 0, o.made);
 }
 const total = l => l.reduce((t, x) => t + x.a, 0);
 /* Balance: starting amount + in - spent, and moves. Setting money aside leaves the balance alone, it only makes less of it free. */
@@ -431,6 +469,20 @@ const cats = () => [...BASE.filter(c => !hid().includes(c)), ...own()];
 const byId = id => items.find(x => x.id === id);
 function put(x) { const ok = Phone.save(JSON.stringify([x])); load(); draw(); return ok; }
 function setCfg(o) { const ok = Phone.settings(JSON.stringify({ ...set, cur: cur(), ...o })); load(); draw(); if (!ok) say('Not saved. Your phone may be out of space.'); return ok; }
+
+/* ---------- monthly entries: the phone adds them on their day (Store.fill), this side only plans and shows them ---------- */
+const isDay = d => /^(19|20)\d\d-\d\d-\d\d$/.test(d || ''), goodRule = r => r && typeof r === 'object' && /^[A-Za-z0-9][\w-]{0,30}$/.test(r.id) && ['e', 'i', 'm'].includes(r.t) && Number.isSafeInteger(r.a) && r.a > 0 && r.day >= 1 && r.day <= 31 && isDay(r.from);
+const rules = () => (Array.isArray(set.monthly) ? set.monthly : []).filter(goodRule);
+const madeId = (r, m) => `m-${r.id}-${m.replace('-', '')}`, ruleOf = id => /^m-(.+)-\d{6}$/.exec(id || '')?.[1];
+const later = (m, n) => { const d = local(m); d.setMonth(d.getMonth() + n); return ymd(d).slice(0, 7); };
+const dueIn = (r, m) => { const d = local(m); return m + '-' + pad(Math.min(r.day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); };
+function nextOf(r) { // the next day it will be added
+  const start = r.from > today() ? r.from : today();
+  for (let i = 0, m = start.slice(0, 7); i < 3; i++, m = later(m, 1)) { const d = dueIn(r, m), id = madeId(r, m); if (d >= start && !byId(id) && !skip.has(id)) return d; }
+}
+const ruleName = r => r.n || (r.t === 'e' ? r.c : r.t === 'i' ? 'Income' : 'Move'), nth = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+const soonDay = d => d === today() ? 'today' : d === ago(-1) ? 'tomorrow' : 'on ' + dayWord(d);
+function tellMade(ids) { const l = ids.map(byId).filter(Boolean); if (l.length) toast(l.length === 1 ? `${describe(l[0])[0]}, ${money(l[0].a)} was added by itself` : `${l.length} monthly entries were added by themselves`); }
 
 /* ---------- drawing ---------- */
 let month = null, pickCat = '', shown = 100, view = 'spend';
@@ -487,14 +539,15 @@ function status() {
   $('remind').hidden = !!sync.on || !!sync.drive || items.length < 3 || view !== 'spend';
   text($('back').lastElementChild, backLine()); $('back').hidden = !sync.on;
   $('off').hidden = !!sync.on; $('on').hidden = !sync.on;
-  text($('tag'), !sync.on ? 'Off' : stopped() ? 'Stopped' : 'On'); $('tag').className = 'tag' + (!sync.on ? '' : stopped() ? ' bad' : ' good');
+  text($('gs'), !sync.on ? 'Not connected. Your entries are only on this phone.' : stopped() ? 'Syncing has stopped. Open to fix it.' : backLine() || 'Connected');
+  text($('tag'), !sync.on ? 'Set up' : stopped() ? 'Stopped' : 'On'); $('tag').className = 'tag' + (!sync.on ? '' : stopped() ? ' bad' : ' good');
   text($('binfo'), [sync.busy ? 'Syncing…' : sync.last ? 'Last sync: ' + when(sync.last) + '.' : 'Not synced yet.', sync.wait ? waits(sync.wait) + ' waiting.' : sync.last && !sync.err && !sync.busy ? 'Everything is in the sheet.' : '', !sync.busy && why(sync.err) || ''].filter(Boolean).join(' '));
   text($('who'), sync.email ? 'In the Google Drive of ' + sync.email : 'Connected to your sheet with its code.'); $('see').hidden = !sync.email;
-  const again = !!sync.email && ['signin', 'notick', 'gone'].includes(sync.err); $('again').hidden = !again; $('now').className = again ? '' : 'main'; $('now').disabled = !!sync.busy;
+  const again = !!sync.email && ['signin', 'notick', 'gone'].includes(sync.err); $('again').hidden = !again; $('now').className = again ? 'wide' : 'main wide'; $('now').disabled = !!sync.busy;
 }
 const LABEL = { i: x => 'Income', m: x => 'Move', s: x => 'Set aside for ' + (nameOf(x.g) || 'savings'), r: x => 'Taken back from ' + (nameOf(x.g) || 'savings') };
 function describe(x) { // [title, small text, amount]
-  const acc = nameOf(x.k), later = sync.on && x.w && 'Not in the sheet yet', j = (...l) => l.filter(Boolean).join(' · ');
+  const acc = nameOf(x.k), later = [ruleOf(x.id) && 'Monthly', sync.on && x.w && 'Not in the sheet yet'].filter(Boolean).join(' · '), j = (...l) => l.filter(Boolean).join(' · ');
   if (x.t === 'e') return [x.n || x.c, j(x.n && x.c, acc, x.g && 'From savings' + (nameOf(x.g) ? ': ' + nameOf(x.g) : ''), later), money(x.a)];
   if (x.t === 'm') return [x.n || 'Move', j((acc || 'Removed account') + ' to ' + (nameOf(x.k2) || 'removed account'), later), money(x.a)];
   return [x.n || LABEL[x.t](x), j(x.n && LABEL[x.t](x), acc, later), (x.t === 'i' ? '+' : '') + money(x.a)];
@@ -513,7 +566,12 @@ function draw() {
   $('empty').hidden = !spend || broken || entries.length > 0; $('cols').hidden = !spend || !entries.length;
   $('bk').disabled = !items.length;
   text($('here'), items.length ? `${some(items.length)} saved on this phone.` : 'Nothing saved yet.');
+  const live = rules().filter(r => !r.off).length, off = rules().length - live; text($('mons'), !live && !off ? 'Salary, rent, EMI. Added by themselves.' : [live && `${live} each month`, off && `${off} paused`].filter(Boolean).join(' · '));
+  text($('buds'), set.budget ? money(set.budget) : 'Not set'); text($('curs'), curName(cur()));
   if (!spend) $('bud').hidden = true;
+  const next = spend && !month ? rules().filter(r => !r.off).map(r => [nextOf(r), r]).filter(a => a[0]).sort((a, b) => a[0] < b[0] ? -1 : 1)[0] : null;
+  $('up').hidden = !next; if (next) $('up').innerHTML = `${tile('repeat', 165)}<span>${esc(ruleName(next[1]))}<small>Will be added ${esc(soonDay(next[0]))}</small></span><b>${next[1].t === 'i' ? '+' : ''}${esc(money(next[1].a))}</b>`;
+  if ($('monp').open) drawRules();
   const foc = document.activeElement?.dataset?.k;
   view === 'acc' ? drawAccounts() : view === 'save' ? drawGoals() : chart ? drawCharts() : drawSpending();
   if (foc) [...document.querySelectorAll('[data-k]')].find(e => e.dataset.k === foc)?.focus({ preventScroll: true });
@@ -602,6 +660,7 @@ $('charts').addEventListener('click', e => { const n = +e.target.dataset?.n; if 
 
 /* ---------- add and edit ---------- */
 let acc = '', acc2 = '', day = '', which = 'k', order = [];
+let rule = null, rday = 1, rep = false; // rule: the monthly entry that is open, {} for a new one. rep: save this entry and repeat it
 let editing = null, dayTouched = false, kind = 'e', forGoal = '';
 const lastCat = () => { const l = spent.reduce((a, x) => !a || x.u > a.u ? x : a, null); return l && cats().includes(l.c) ? l.c : cats()[0]; };
 const lastAcc = () => entries.reduce((a, x) => bal[x.k] && (!a || x.u > a.u) ? x : a, null)?.k || accounts[0]?.id || '';
@@ -611,11 +670,11 @@ const usual = () => { const n = {}; for (const x of spent) n[x.c] = (n[x.c] || 0
 const chosen = box => document.querySelector(`#${box} :checked`)?.value || '';
 const catChips = c => chips('cats', order.map(n => [n, n]), c, pic);
 const accList = () => accounts.map(w => [w.id, w.n]);
-/* id: the entry to change. Otherwise what: {t, k, g} for a new one. */
+/* id: the entry to change. Otherwise what: {t, k, g} for a new one, or {rule} for a monthly entry. */
 function openForm(id, what = {}) {
-  const x = id ? byId(id) : null; if (id && !x) return;
-  editing = id || null; dayTouched = false; kind = x?.t || what.t || 'e'; forGoal = x?.g || what.g || '';
-  const c = x?.c && kind === 'e' ? x.c : lastCat(), k = x ? x.k || '' : what.k || lastAcc();
+  const x = id ? byId(id) : what.rule?.id ? what.rule : null; if (id && !x) return;
+  rule = what.rule || null; rday = rule?.day || +today().slice(8); rep = false; editing = id || null; dayTouched = false; kind = x?.t || what.t || 'e'; forGoal = x?.g || what.g || '';
+  const c = x?.c && kind === 'e' ? x.c : lastCat(), k = x ? x.k || '' : forGoal ? goals.find(g => g.id === forGoal)?.k || '' : what.k || lastAcc();
   order = usual(); if (!order.includes(c)) order.push(c);
   chips('kinds', [['e', 'Expense'], ['i', 'Income'], ...(accounts.length > 1 ? [['m', 'Move']] : [])], kind);
   acc = k; acc2 = x?.k2 || accounts.find(w => w.id !== k)?.id || ''; day = x?.d || today(); catChips(c);
@@ -623,18 +682,19 @@ function openForm(id, what = {}) {
   $('amt').value = x ? grouped(plain(x.a)) : ''; $('memo').value = x?.n || '';
   $('ferr').hidden = true; $('del').style.visibility = x ? '' : 'hidden'; $('form').classList.remove('typing'); shape();
   if ($('thing').open) $('thing').close();
-  $('form').showModal(); $('mid').scrollTop = 0; $('cats').querySelector(':checked')?.parentNode.scrollIntoView({ block: 'nearest' }); fit(); $('amt').focus();
+  $('form').showModal(); $('mid').scrollTop = 0; $('cats').querySelector(':checked')?.parentNode.scrollIntoView({ block: 'nearest' }); if (rule) $('mid').scrollTop = 0; fit(); $('amt').focus();
 }
 function shape() { // shows what this kind of entry needs
   const g = goals.find(g => g.id === forGoal), e = kind === 'e', on = !!accounts.length;
-  $('kindf').hidden = !!editing || !!forGoal || !'eim'.includes(kind); $('ftop').classList.toggle('new', !$('kindf').hidden); $('ft').hidden = false;
+  $('kindf').hidden = !!editing || !!rule?.id || !!forGoal || !'eim'.includes(kind); $('ftop').classList.toggle('new', !$('kindf').hidden); $('ft').hidden = false;
   $('catf').hidden = !e;
   if (kind === 'm') { if (!acc && on) acc = accounts[0].id; if (acc2 === acc) acc2 = accounts.find(w => w.id !== acc)?.id || ''; }
   $('memo').placeholder = kind === 'i' ? 'Add a note, such as Salary' : 'Add a note';
-  const old = kind === 'i' && !editing ? [...new Set(entries.filter(x => x.t === 'i' && x.n).sort(newest).map(x => x.n))].slice(0, 6) : [];
+  const old = kind === 'i' && !editing && !rule ? [...new Set(entries.filter(x => x.t === 'i' && x.n).sort(newest).map(x => x.n))].slice(0, 6) : [];
   $('usedf').hidden = !old.length; $('usedb').innerHTML = old.map(n => `<button type="button">${esc(n)}</button>`).join('');
   keys();
   text($('ft'), (editing ? 'Edit ' : '') + { e: editing ? 'expense' : forGoal ? 'Use savings' : 'Add expense', i: editing ? 'income' : 'Add income', m: editing ? 'move' : 'Move money', s: editing ? 'saving' : 'Add to savings', r: editing ? 'money taken back' : 'Take money back' }[kind]);
+  if (rule?.id) text($('ft'), 'Monthly entry');
   $('ginfo').hidden = !forGoal;
   if (forGoal) {
     const at = g && nameOf(g.k), b = at && bal[g.k];
@@ -643,15 +703,49 @@ function shape() { // shows what this kind of entry needs
 }
 /* the two keys always show what will be saved; a day other than today stands out */
 const accName = k => nameOf(k) || (k ? 'Removed account' : 'No account');
+const brief = n => n.replace(/\s+(account|acc|a\/c)\.?$/i, '') || n; // the key is small, the full name is in the list
 function keys() {
   const now = day === today(), short = dayWord(day), role = { e: 'Paid from', i: 'Into', m: 'From and to' }[kind] || 'Account';
-  text($('kday').querySelector('b'), short); $('kday').classList.toggle('other', !now); $('kday').setAttribute('aria-label', `Date: ${now ? 'today' : longDay(day)}. Change`);
+  if (rule) { text($('kday').querySelector('b'), 'Day ' + rday); $('kday').classList.remove('other'); $('kday').setAttribute('aria-label', `Added on the ${nth(rday)} of every month. Change`); } else {
+  text($('kday').querySelector('b'), short); $('kday').classList.toggle('other', !now); $('kday').setAttribute('aria-label', `Date: ${now ? 'today' : longDay(day)}. Change`); }
+  plan();
   const a = !accounts.length && !acc ? 'Add account' : kind === 'm' ? `${accName(acc)} → ${accName(acc2)}` : accName(acc);
-  $('kacc').querySelector('b').innerHTML = kind === 'm' ? `<u>${esc(accName(acc))}</u><u>→ ${esc(accName(acc2))}</u>` : esc(a);
+  $('kacc').querySelector('b').innerHTML = kind === 'm' ? `<u>${esc(brief(accName(acc)))}</u><u>→ ${esc(brief(accName(acc2)))}</u>` : esc(a === 'Add account' || a === 'No account' ? a : brief(a));
   $('kacc').setAttribute('aria-label', `${role}: ${a}. Change`); $('kacc').disabled = !!forGoal; sides();
 }
 const longDay = d => local(d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 function dayWord(d) { return d === today() ? 'Today' : d === ago(1) ? 'Yesterday' : local(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' }); }
+/* what will happen by itself, in words, before anything is saved */
+const firstAfter = d => d.slice(0, 7) >= today().slice(0, 7) ? later(d.slice(0, 7), 1) + '-01' : today(); // the entry that is saved now stands for its own month
+const fromNow = () => !rule.id || rday !== rule.day ? today() : rule.from;
+function plan() {
+  const mine = editing && rules().find(r => r.id === ruleOf(editing)), can = !rule && !forGoal && 'eim'.includes(kind) && !ruleOf(editing);
+  $('rep').hidden = !can; $('rep').setAttribute('aria-pressed', can && rep); $('rinfo').hidden = !rule && !mine && !(can && rep); $('rgo').hidden = !mine && !rule?.id;
+  if ($('rinfo').hidden) return;
+  const d = rule ? nextOf({ ...rule, id: rule.id || 'new', day: rday, from: fromNow() }) : rep ? nextOf({ id: 'new', day: +day.slice(8), from: firstAfter(day) }) : '', short = (rule ? rday : +day.slice(8)) > 28 && !mine ? ' In a shorter month it is added on the last day.' : '';
+  text($('rinfo').firstElementChild, mine ? 'Added by your monthly entry. A change here is for this one only.' : rule?.off ? 'Paused. Nothing is added until you start it again.' : rule ? `The app adds this by itself every month. ${rule.id ? 'Next' : 'First'}: ${soonDay(d).replace(/^on /, '')}.${rule.id ? ' Entries that are already there do not change.' : ''}${short}` : `Saved now, and then added by itself every month. Next: ${soonDay(d).replace(/^on /, '')}.${short}`);
+  text($('rgo'), mine ? 'Open monthly entry' : rule?.off ? 'Start again' : 'Pause');
+}
+$('rep').addEventListener('click', () => { rep = !rep; plan(); if (rep) $('mid').scrollTop = 0; });
+$('rgo').addEventListener('click', () => {
+  if (!rule) { const r = rules().find(r => r.id === ruleOf(editing)); $('form').close(); return r && openForm(null, { rule: r }); }
+  const now = { ...rule, off: rule.off ? 0 : 1, ...(rule.off ? { from: today() } : {}) }; // the months it was paused stay empty
+  if (keepRules(rules().map(r => r.id === now.id ? now : r))) { rule = now; plan(); }
+});
+const keepRules = l => setCfg({ monthly: l });
+function saveRule(a) {
+  const r = { id: rule.id || newId(), t: kind, a, c: kind === 'e' ? chosen('cats') || 'Other' : { i: 'Income', m: 'Move' }[kind], n: $('memo').value.trim(), k: acc, k2: kind === 'm' ? acc2 : '', day: rday, from: fromNow(), off: rule.off ? 1 : 0 };
+  const l = rules(); if (!keepRules(rule.id ? l.map(o => o.id === r.id ? r : o) : [...l, r])) return fail('Not saved. Your phone may be out of space.');
+  $('form').close(); const d = nextOf(r); toast(`${ruleName(r)} saved.` + (r.off || !d ? '' : ` Next: ${soonDay(d).replace(/^on /, '')}.`));
+}
+function drawRules() {
+  const l = rules().map(r => [r.off ? '' : nextOf(r) || '', r]).sort((a, b) => !a[0] - !b[0] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)), sum = t => l.filter(a => a[0] && a[1].t === t).reduce((n, a) => n + a[1].a, 0);
+  $('monl').innerHTML = !l.length ? `<div class="empty" style="margin-top:8px">${tile('repeat', 165)}<h2>Things that come every month</h2><p>Salary, rent, EMI, school fees. Set it up once, and the app adds the entry on its day, every month.</p><p>If the phone was off or the app was closed, the entry is added with the right date when you open the app.</p><button type="button" class="main wide" id="monfirst" style="margin-top:16px">Add a monthly entry</button></div>`
+    : `<div class="pairs"><div><span>Comes in each month</span><b>${esc(money(sum('i')))}</b></div><div><span>Goes out each month</span><b>${esc(money(sum('e')))}</b></div></div><div class="box">` + l.map(([d, r]) => `<button type="button" class="item" data-id="${esc(r.id)}">${r.t === 'e' ? pic(r.c) : tile(...KIND[r.t])}<span>${esc(ruleName(r))}<small>${esc(r.off ? 'Paused' : `On the ${nth(r.day)} · next ${soonDay(d).replace(/^on /, '')}`)}</small></span><b class="${r.off ? 'quiet' : r.t === 'i' ? 'plus' : ''}">${r.t === 'i' ? '+' : ''}${esc(money(r.a))}</b></button>`).join('') + '</div>';
+}
+const openRules = () => { drawRules(); $('monp').showModal(); $('monp').scrollTop = 0; };
+$('up').addEventListener('click', openRules); $('monnew').addEventListener('click', () => openForm(null, { rule: {} }));
+$('monl').addEventListener('click', e => { if (e.target.id === 'monfirst') return openForm(null, { rule: {} }); const r = rules().find(r => r.id === e.target.closest('[data-id]')?.dataset.id); if (r) openForm(null, { rule: r }); });
 function sides() {
   const p = parseAmt($('amt').value), a = p.a || 0, show = !forGoal && accounts.length && (kind === 'i' || kind === 'm'), box = $('sides'); box.hidden = !show; if (!show) return;
   const card = (at, k, label, by) => `<button type="button" class="side" data-at="${at}">${tile(isCash(k) ? 'wallet' : 'landmark', 165)}<span><small>${label}</small><b>${esc(accName(k))}</b></span><span>${bal[k] ? (editing || !a ? `<small>Balance</small>${esc(money(bal[k].all))}` : `<small>After this</small><b>${esc(money(bal[k].all + by))}</b>`) : ''}</span></button>`;
@@ -679,8 +773,9 @@ $('usedb').addEventListener('click', e => { if (e.target.closest('button')) $('m
 /* ---------- calendar ---------- */
 let shows = '', byMonth = false;
 const firstDay = () => { try { const l = new Intl.Locale(navigator.language); return (l.getWeekInfo?.() || l.weekInfo).firstDay % 7; } catch { return 0; } };
-function openDay() { shows = day.slice(0, 7); byMonth = false; drawCal(); $('dayp').showModal(); $('cal').querySelector('[aria-pressed=true]')?.focus(); }
+function openDay() { const m = !!rule; for (const i of ['quick', 'calh']) $(i).hidden = m; $('calx').hidden = !m; text($('dayt'), m ? 'Day of the month' : 'Date'); shows = day.slice(0, 7); byMonth = false; drawCal(); $('dayp').showModal(); $('cal').querySelector('[aria-pressed=true]')?.focus(); }
 function drawCal() {
+  if (rule) { $('cal').classList.remove('months'); $('cal').innerHTML = Array.from({ length: 31 }, (_, i) => `<button type="button" data-n="${i + 1}" aria-pressed="${i + 1 === rday}" aria-label="The ${nth(i + 1)}">${i + 1}</button>`).join(''); return; }
   const f = local(shows), y = f.getFullYear(), m = f.getMonth(), c = $('cal'); c.classList.toggle('months', byMonth);
   for (const b of $('quick').children) b.setAttribute('aria-pressed', ago(+b.dataset.ago) === day);
   $('calt').innerHTML = `${esc(byMonth ? y : f.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))} ${byMonth ? '' : '▾'}`; $('calt').setAttribute('aria-label', byMonth ? `${y}` : f.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '. Choose another month');
@@ -694,7 +789,7 @@ const turn = n => { const f = local(shows); f.setMonth(f.getMonth() + (byMonth ?
 $('calp').addEventListener('click', () => turn(-1)); $('caln').addEventListener('click', () => turn(1)); $('calt').addEventListener('click', () => { byMonth = !byMonth; drawCal(); });
 const setDay = d => { day = d; dayTouched = d !== today(); $('dayp').close(); keys(); };
 $('quick').addEventListener('click', e => { const n = e.target.dataset.ago; if (n) setDay(ago(+n)); });
-$('cal').addEventListener('click', e => { const { v, m } = e.target.dataset; if (v) setDay(v); else if (m) { shows = m; byMonth = false; drawCal(); } });
+$('cal').addEventListener('click', e => { const { v, m, n } = e.target.dataset; if (n) { rday = +n; $('dayp').close(); keys(); } else if (v) setDay(v); else if (m) { shows = m; byMonth = false; drawCal(); } });
 /* ---------- categories: made and changed where they are picked ---------- */
 let was = '', artBy = false, hueBy = false, yes = null;
 const countOf = c => spent.filter(x => x.c === c).length, manyOf = n => n === 1 ? '1 expense' : n + ' expenses';
@@ -718,6 +813,7 @@ $('cyes').addEventListener('click', () => yes?.()); $('cno').addEventListener('c
 /* Entries keep the name of their category, so a new name is written to each of them. */
 function refile(from, to) { const l = spent.filter(x => x.c === from).map(x => ({ ...x, c: to })); if (!l.length) return true; const ok = Phone.save(JSON.stringify(l)); if (pickCat === from) pickCat = ''; return ok; }
 function drop(c, o = {}) { const lk = { ...set.look }; delete lk[c]; return { cats: own().filter(x => x !== c), hide: BASE.includes(c) ? [...new Set([...hid(), c])] : hid(), look: lk, ...o }; }
+const inRules = (a, b) => Array.isArray(set.monthly) ? { monthly: set.monthly.map(r => r?.t === 'e' && r.c === a ? { ...r, c: b } : r) } : {}; // monthly entries follow a new name too
 function doneCat(c, first) {
   $('cate').close(); const now = chosen('cats'); drawAll();
   order = [...new Set((first ? [c, ...order] : order.map(x => x === was ? c : x)).filter(x => cats().includes(x)))]; for (const x of usual()) if (!order.includes(x)) order.push(x);
@@ -728,10 +824,10 @@ $('cate').firstElementChild.addEventListener('submit', e => {
   if (!c) return bad('Give the category a name.');
   const l = artNow(), same = cats().find(x => x !== was && x.toLowerCase() === c.toLowerCase());
   if (same && !was) return bad(`You already have ${same}.`);
-  if (same) return askCat(`You already have ${same}. Move the ${manyOf(countOf(was))} from ${was} into ${same}? ${was} is then gone.`, 'Join them', () => { const n = was; if (refile(n, same) && setCfg(drop(n))) { was = n; doneCat(same); drawAll(); } });
+  if (same) return askCat(`You already have ${same}. Move the ${manyOf(countOf(was))} from ${was} into ${same}? ${was} is then gone.`, 'Join them', () => { const n = was; if (refile(n, same) && setCfg(drop(n, inRules(n, same)))) { was = n; doneCat(same); drawAll(); } });
   if (!was) { if (setCfg({ cats: BASE.includes(c) ? own() : [...own(), c], hide: hid().filter(x => x !== c), look: { ...set.look, [c]: l } })) doneCat(c, true); return; }
   if (c === was) { if (setCfg({ look: { ...set.look, [c]: l } })) doneCat(c); return; }
-  const o = drop(was); if (refile(was, c) && setCfg({ ...o, cats: BASE.includes(c) ? o.cats : own().includes(was) ? own().map(x => x === was ? c : x) : [...o.cats, c], hide: o.hide.filter(x => x !== c), look: { ...o.look, [c]: l } })) doneCat(c);
+  const o = drop(was); if (refile(was, c) && setCfg({ ...o, cats: BASE.includes(c) ? o.cats : own().includes(was) ? own().map(x => x === was ? c : x) : [...o.cats, c], hide: o.hide.filter(x => x !== c), look: { ...o.look, [c]: l }, ...inRules(was, c) })) doneCat(c);
 });
 $('cdel').addEventListener('click', () => { const n = countOf(was); askCat(n ? `Remove ${was}? Its ${manyOf(n)} stay as they are, and you can no longer pick it for new ones.` : `Remove ${was}? No expense uses it.`, 'Remove', () => { if (setCfg(drop(was, { look: set.look || {} }))) doneCat(''); }); });
 $('catnew').addEventListener('click', () => openCat()); $('catnew2').addEventListener('click', () => openCat());
@@ -762,16 +858,23 @@ $('form').firstElementChild.addEventListener('submit', e => {
   const x = { id: editing || newId(), t: kind, a: p.a, c: kind === 'e' ? chosen('cats') || 'Other' : { i: 'Income', m: 'Move' }[kind] || 'Savings', n: $('memo').value.trim(), d,
     k: forGoal ? (old ? old.k || '' : g?.k || '') : acc, k2: kind === 'm' ? acc2 : '', g: forGoal };
   if (kind === 'm' && x.k === x.k2) return fail('Choose two different accounts.');
+  if (rule) return saveRule(p.a);
   if (g) {
     const after = leftAfter(g.id, old, x), most = kind === 's' ? 0 : after + p.a;
     if (after < 0 && !(old && after >= goal[g.id].left)) return fail(kind === 's' ? 'Some of this money was already used, so the amount cannot be that low.' : `Only ${money(Math.max(0, most))} is saved for ${g.n}. Record the rest as a separate expense.`, $('amt'));
   }
   const fresh = !editing; if (!put(x)) return fail('Not saved. Your phone may be out of space.');
-  $('form').close(); const now = goal[forGoal]; if (fresh) toast(`${describe(x)[0]}, ${money(x.a)} saved${d === today() ? '' : ' on ' + dayWord(d)}`, () => put({ ...x, x: 1 }));
+  const again = rep && { id: newId(), t: kind, a: p.a, c: x.c, n: x.n, k: x.k, k2: x.k2, day: +d.slice(8), from: firstAfter(d), off: 0 }, kept = again && keepRules([...rules(), again]);
+  $('form').close(); const now = goal[forGoal]; if (again) toast(kept ? `${describe(x)[0]}, ${money(x.a)} saved. Next one: ${soonDay(nextOf(again)).replace(/^on /, '')}` : 'The entry is saved, but it does not repeat. Your phone may be out of space.', () => { keepRules(rules().filter(r => r.id !== again.id)); put(old || { ...x, x: 1 }); });
+  else if (fresh) toast(`${describe(x)[0]}, ${money(x.a)} saved${d === today() ? '' : ' on ' + dayWord(d)}`, () => put({ ...x, x: 1 }));
   if (view === 'spend') { month = d.slice(0, 7) === today().slice(0, 7) ? null : d.slice(0, 7); pickCat = ''; $('q').value = ''; draw(); }
   if (kind === 's' && g?.a && now.put >= g.a && now.put - p.a + (old?.a || 0) < g.a) toast(`${g.n} is fully saved. It is ready to use.`);
 });
 $('del').addEventListener('click', () => {
+  if (rule) {
+    const all = rules(), r = rule; if (!keepRules(all.filter(o => o.id !== r.id))) return fail('Not removed. Your phone may be out of space.');
+    $('form').close(); return toast(`${ruleName(r)} no longer repeats. Earlier entries stay.`, () => keepRules([...rules(), { ...r, from: r.from > today() ? r.from : today() }]));
+  }
   const x = byId(editing); if (!x) return $('form').close();
   if (x.t === 's' && goal[x.g] && leftAfter(x.g, x, null) < 0) return fail('Some of this money was already used, so it cannot be deleted.');
   if (!put({ ...x, x: 1 })) return fail('Not deleted. Your phone may be out of space.');
@@ -818,6 +921,7 @@ $('thing').firstElementChild.addEventListener('submit', e => {
 $('tdel').addEventListener('click', () => {
   const x = byId(thing.id); if (!x) return $('thing').close();
   if (x.t === 'W' && goals.some(g => g.k === x.id && goal[g.id].left !== 0)) return oops('This account holds savings. Use them or take them back first.');
+  const uses = x.t === 'W' && rules().find(r => r.k === x.id || r.k2 === x.id); if (uses) return oops(`Your monthly entry “${ruleName(uses)}” uses this account. Change or remove that first, in Settings under Monthly entries.`);
   const left = x.t === 'G' ? goal[x.id].left : 0;
   if (!put({ ...x, x: 1 })) return oops('Not removed. Your phone may be out of space.');
   $('thing').close(); toast(`Removed ${x.n}.` + (left > 0 ? ` ${money(left)} is free to spend again.` : ' Its history stays.'), () => put({ ...x, x: 0 }));
@@ -852,11 +956,11 @@ $('no').addEventListener('click', () => { $('plan').hidden = true; });
 const counts = n => [n.add && `${some(n.add)} will be added`, n.upd && `${some(n.upd)} will be updated`, n.del && `${some(n.del)} you had deleted will be removed`].filter(Boolean).join(', ') + '. Nothing else on this phone changes.';
 const SCRIPT = 'https://raw.githubusercontent.com/bashar021/my-expenses/main/sheet/Code.gs'; // the same file as sheet/Code.gs
 $('send').addEventListener('click', () => Phone.share('Connect the My expenses app to a Google Sheet', `Do these steps on a computer.\n\nThe script: ${SCRIPT}\n\n` + [...$('steps').children].map((l, i) => `${i + 1}. ${l.textContent}`).join('\n\n').replace('from the message you sent', 'above') + '\n\nThen open the sheet on your phone, copy the code from the tab Connect, and paste it in the app. Keep the code private.'));
-$('ended-ok').addEventListener('click', () => { Phone.driveSeen(); load(); draw(); }); $('ended-go').addEventListener('click', () => openMore());
+$('ended-ok').addEventListener('click', () => { Phone.driveSeen(); load(); draw(); }); $('ended-go').addEventListener('click', () => openMore('sheet'));
 $('connect').addEventListener('click', () => { say('Checking your sheet…'); $('connect').disabled = true; Phone.connect($('code').value); });
 const signIn = email => { say('Waiting for Google…'); $('google').disabled = $('again').disabled = true; Phone.signIn(email); };
 $('google').addEventListener('click', () => signIn('')); $('again').addEventListener('click', () => signIn(sync.email));
-$('welcome').addEventListener('click', () => { openMore(); say('Paste the code from the tab Connect in your sheet. If you have a backup file, use “Open backup file” below.'); }); $('see').addEventListener('click', () => Phone.openSheet());
+$('welcome').addEventListener('click', () => { openMore('sheet'); say('Paste the code from the tab Connect in your sheet. If you have a backup file, go back and press “Open backup file”.'); }); $('see').addEventListener('click', () => Phone.openSheet());
 $('now').addEventListener('click', () => { say('Syncing…'); Phone.backUpNow(); });
 $('restore').addEventListener('click', () => { say('Reading your sheet…'); Phone.restore(false); });
 $('leave').addEventListener('click', () => ask('Disconnect the sheet?', 'New changes will no longer go to the sheet. The sheet and this phone both keep what they have, and you can connect again with the same code.', 'Disconnect', () => { Phone.disconnect(); load(); draw(); say('Disconnected.'); }));
@@ -894,15 +998,15 @@ const heard = {
     const r = readBackup(t); if (r.err) return say(r.err + ' Nothing was changed.');
     let n; try { n = JSON.parse(Phone.addFromFile(JSON.stringify(r.items), false)); } catch { return say('This file could not be used. Nothing was changed.'); }
     if (!(n.add + n.upd + n.del)) return say('Everything in this file is already on this phone.');
-    ask(`Backup file with ${some(r.items.length)}`, counts(n), 'Add them', () => {
-      const ok = Phone.addFromFile(JSON.stringify(r.items), true); if (ok && !set.u && r.set) setCfg(r.set); load(); draw(); say(ok ? 'Done. Everything in the file is on this phone.' : 'Not added. Your phone may be out of space.');
+    ask(`Backup file with ${some(r.count)}`, counts(n), 'Add them', () => {
+      const ok = Phone.addFromFile(JSON.stringify(r.items), true); if (ok && !set.u) setCfg(r.set); else if (ok && !set.monthly && r.set.monthly.length) setCfg({ monthly: r.set.monthly }); load(); draw(); say(ok ? 'Done. Everything in the file is on this phone.' : 'Not added. Your phone may be out of space.');
     });
   },
 };
 window.onPhone = m => heard[m.what]?.(m.data);
 $('bk').addEventListener('click', () => {
   const l = items.map(({ w, x, ...v }) => v).sort((a, b) => a.d < b.d ? -1 : 1);
-  Phone.saveFile(`expenses-backup-${today()}.json`, JSON.stringify({ format: FORMAT, version: 2, savedAt: new Date().toISOString(), amountsIn: 'thousandths', count: l.length, total: l.reduce((t, x) => t + x.a, 0), settings: { cur: cur(), budget: set.budget || 0, cats: own(), hide: hid(), look: set.look || {} }, items: l }, null, 1));
+  Phone.saveFile(`expenses-backup-${today()}.json`, JSON.stringify({ format: FORMAT, version: 2, savedAt: new Date().toISOString(), amountsIn: 'thousandths', count: l.length, total: l.reduce((t, x) => t + x.a, 0), settings: { cur: cur(), budget: set.budget || 0, cats: own(), hide: hid(), look: set.look || {}, monthly: rules() }, gone: [...skip], items: l }, null, 1));
 });
 $('pick').addEventListener('click', () => Phone.openFile());
 function readBackup(t) {
@@ -912,23 +1016,33 @@ function readBackup(t) {
   if (o.items.length !== o.count || o.items.reduce((t, x) => t + (x?.a || 0), 0) !== o.total) return { err: 'This backup is incomplete, so it wasn’t used.' };
   if (!o.items.length) return { err: 'There is nothing in this backup.' };
   const s = o.settings || {};
-  return { items: o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40), hide: (Array.isArray(s.hide) ? s.hide : []).filter(c => BASE.includes(c) && c !== 'Other'), look: s.look && typeof s.look === 'object' && !Array.isArray(s.look) ? s.look : {} } };
+  const gone = (Array.isArray(o.gone) ? o.gone : []).filter(ruleOf).map(id => ({ id, a: 1, c: 'Other', n: '', d: '2000-01-01', u: 1, x: 1 })); // monthly entries that were deleted do not come back
+  return { count: o.items.length, items: [...o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), ...gone], set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40), hide: (Array.isArray(s.hide) ? s.hide : []).filter(c => BASE.includes(c) && c !== 'Other'), look: s.look && typeof s.look === 'object' && !Array.isArray(s.look) ? s.look : {}, monthly: (Array.isArray(s.monthly) ? s.monthly : []).filter(goodRule).slice(0, 100) } };
 }
 
 /* ---------- settings and page controls ---------- */
-function openMore() {
-  say(''); $('plan').hidden = true;
-  const names = Intl.DisplayNames && new Intl.DisplayNames(undefined, { type: 'currency' });
-  $('cur').innerHTML = CURS.map(c => `<option value="${c}"${c === cur() ? ' selected' : ''}>${c} · ${esc(names ? names.of(c) : c)}</option>`).join('');
-  $('budget').value = set.budget ? plain(set.budget) : ''; draw(); $('more').showModal(); $('more').scrollTop = 0;
+const curName = c => { let n; try { n = new Intl.DisplayNames(undefined, { type: 'currency' }).of(c); } catch { /* an old phone */ } return n && n !== c ? `${n} (${c})` : c; };
+const PAGES = { main: 'Settings', sheet: 'Google Sheet', budget: 'Monthly budget', currency: 'Currency' };
+let page = 'main';
+function openPage(p) {
+  page = p; for (const e of $('more').querySelectorAll('[data-page]')) e.hidden = e.dataset.page !== p;
+  text($('mt'), PAGES[p]); $('mback').hidden = p === 'main'; $('more').querySelector('[data-close]').hidden = p !== 'main'; $('more').scrollTop = 0;
+  if (p === 'budget') { $('budget').value = set.budget ? plain(set.budget) : ''; $('bnone').hidden = !set.budget; }
+  if (p === 'currency') { drawCur(); $('cur').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' }); }
 }
-$('cur').addEventListener('change', e => { if (setCfg({ cur: e.target.value })) toast('Currency changed.'); });
+const drawCur = () => { $('cur').innerHTML = CURS.map(c => `<button type="button" class="pickrow curr" data-c="${c}" aria-pressed="${c === cur()}"><span>${esc(curName(c))}</span>${c === cur() ? icon('check') : '<i></i>'}</button>`).join(''); };
+function openMore(p) { say(''); $('plan').hidden = true; draw(); openPage(p || 'main'); if (!$('more').open) $('more').showModal(); $('more').scrollTop = 0; }
+const goPage = p => { say(''); $('plan').hidden = true; openPage(p); };
+$('more').addEventListener('click', e => { const p = e.target.closest('[data-go]')?.dataset.go; if (p) goPage(p); });
+$('mback').addEventListener('click', () => goPage('main')); $('go-monthly').addEventListener('click', openRules);
+$('cur').addEventListener('click', e => { const c = e.target.closest('[data-c]')?.dataset.c; if (c && setCfg({ cur: c })) { goPage('main'); say(`Currency: ${curName(c)}.`); } });
+$('bnone').addEventListener('click', () => { if (setCfg({ budget: 0 })) { goPage('main'); say('Budget removed.'); } });
 $('bsave').addEventListener('click', () => {
-  if (!$('budget').value.trim()) { if (setCfg({ budget: 0 })) say('Budget removed.'); return; }
-  const p = parseAmt($('budget').value); if (p.err) return say(p.err); if (setCfg({ budget: p.a })) say('Budget set to ' + money(p.a) + ' a month.');
+  if (!$('budget').value.trim()) return $('bnone').click();
+  const p = parseAmt($('budget').value); if (p.err) return say(p.err); if (setCfg({ budget: p.a })) { goPage('main'); say('Budget set to ' + money(p.a) + ' a month.'); }
 });
-for (const i of ['open-more', 'remind-go', 'fix']) $(i).addEventListener('click', openMore);
-$('add').addEventListener('click', () => openForm()); $('addthing').addEventListener('click', () => openThing(view === 'acc' ? 'W' : 'G')); $('back').addEventListener('click', openMore);
+$('open-more').addEventListener('click', () => openMore()); for (const i of ['remind-go', 'fix', 'back']) $(i).addEventListener('click', () => openMore('sheet'));
+$('add').addEventListener('click', () => openForm()); $('addthing').addEventListener('click', () => openThing(view === 'acc' ? 'W' : 'G'));
 $('tlist').addEventListener('click', e => { const id = e.target.closest('[data-id]')?.dataset.id; if (id) openForm(id); });
 $('list').addEventListener('click', e => { const id = e.target.closest('[data-id]')?.dataset.id; if (id) openForm(id); });
 $('bars').addEventListener('click', e => { const c = e.target.closest('[data-c]')?.dataset.c; if (c) { pickCat = pickCat === c ? '' : c; $('q').value = ''; draw(); } });
@@ -940,7 +1054,7 @@ $('prev').addEventListener('click', () => step(-1)); $('next').addEventListener(
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
 addEventListener('online', status); addEventListener('offline', status);
 window.goBack = () => {
-  const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) { d.close(); return true; }
+  const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d?.id === 'more' && page !== 'main') { goPage('main'); return true; } if (d) { d.close(); return true; }
   if (view === 'spend') return false;
   view = 'spend'; draw(); return true;
 };

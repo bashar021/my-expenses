@@ -106,6 +106,28 @@ async function upgradedrive(oldApk, newApk, both) {
   await js(`${el('ended-ok')}.click()`); y = (await phone()).sync; assert.equal(y.drive, false); if (!both) { await connect(); await until('everything goes to the new sheet', async () => (await state()).rows.length === 2); } await settled(); await js('goBack()');
   await add('12', 'after update'); await until('automatic', async () => (await state()).rows.length === 3); await settled(); console.log(both ? '  the sheet stayed connected and goes on by itself' : '  entries kept, Drive said to have ended, everything went to a new sheet');
 }
+/* Monthly entries made by the phone itself: right days, sent to the sheet, never twice, also not after deleting one, a restart, or on a new phone. */
+async function monthly() {
+  const pad = n => String(n).padStart(2, '0'), [Y, M, D] = sh('date +%Y-%m-%d').split('-').map(Number), today = `${Y}-${pad(M)}-${pad(D)}`, want = [];
+  for (let i = -5; i <= 0; i++) { const f = new Date(Date.UTC(Y, M - 1 + i, 1)), y = f.getUTCFullYear(), m = f.getUTCMonth() + 1, d = `${y}-${pad(m)}-${pad(Math.min(31, new Date(Date.UTC(y, m, 0)).getUTCDate()))}`; if (d <= today) want.push([`m-salary1-${y}${pad(m)}`, d, 62000000, 'i', 'w1']); }
+  const from = want[0][1].slice(0, 8) + '01', mine = async () => (await phone()).items.filter(x => x.id.startsWith('m-')).map(x => [x.id, x.d, x.a, x.t, x.k]).sort(), before = (await state()).rows.length, set = (await phone()).set;
+  set.monthly = [{ id: 'salary1', t: 'i', a: 62000000, c: 'Income', n: 'Salary', k: 'w1', k2: '', day: 31, from, off: 0 }, { id: 'paused1', t: 'e', a: 5000, c: 'Bills', n: 'Off', k: 'w1', k2: '', day: 1, from, off: 1 }];
+  await js(`Phone.settings(${JSON.stringify(JSON.stringify(set))})`); assert.deepEqual(await mine(), want); await settled(); assert.equal((await state()).rows.length, before + want.length);
+  const [gone] = want.splice(1, 1), x = (await phone()).items.find(i => i.id === gone[0]); await js(`Phone.save(${JSON.stringify(JSON.stringify([{ ...x, x: 1 }]))})`); await settled();
+  sh('am force-stop app.myexpenses'); await open(); assert.deepEqual(await mine(), want); assert.deepEqual((await phone()).skip, [gone[0]]);
+  sh('pm clear app.myexpenses'); await open(); await connect(); await until('restored', async () => (await mine()).length === want.length); await settled(); await sleep(1500); assert.deepEqual(await mine(), want); assert.equal((await phone()).set.monthly.length, 2); assert.equal((await state()).rows.length, before + want.length + 1);
+  console.log(`  monthly: ${want.length + 1} salaries, on the last day of each month: ${want.map(w => w[1]).join(', ')}; none twice, the deleted one stays deleted, also on a new phone`);
+}
+/* The app is closed and a monthly entry becomes due: the daily background job adds it and sends it, without opening the app. Needs adb root. */
+async function due() {
+  await settled(); const today = sh('date +%Y-%m-%d'), s = (await phone()).set, n = (await state()).rows.length, id = 'rent' + Date.now() % 1e6;
+  s.monthly = [...s.monthly || [], { id, t: 'e', a: 14500000, c: 'Bills', n: 'Rent', k: 'w1', k2: '', day: +today.slice(8), from: today, off: 0 }];
+  sh('input keyevent HOME'); await sleep(8000); sh('kill -9 ' + sh('pidof app.myexpenses')); await sleep(2000);
+  require('fs').writeFileSync('/tmp/rule.sql', `UPDATE meta SET v='${JSON.stringify(s).replace(/'/g, "''")}' WHERE k='set';\n`); execSync('adb push /tmp/rule.sql /data/local/tmp/rule.sql'); sh('sqlite3 /data/data/app.myexpenses/databases/expenses.db < /data/local/tmp/rule.sql');
+  const daily = sh('dumpsys jobscheduler app.myexpenses').split(/\n(?=  JOB )/).find(j => /PERIODIC/.test(j)).match(/JOB #u0a\d+\/(\d+)/)[1]; sh('cmd jobscheduler run -f app.myexpenses ' + daily);
+  await until('rent in the sheet', async () => (await state()).rows.length === n + 1); assert.ok(!/ResumedActivity.*myexpenses/.test(sh('dumpsys activity activities'))); console.log('  rent was added and sent while the app was closed');
+  await open(); await settled(); assert.deepEqual((await phone()).items.filter(x => x.id.startsWith('m-' + id)).map(x => [x.d, x.a, x.n]), [[today, 14500000, 'Rent']]);
+}
 async function upgrade(oldApk, newApk) {
   await mode('ok'); net(true); try { sh('pm uninstall app.myexpenses'); } catch { /* not there */ }
   execSync('adb install --no-incremental ' + oldApk); await srv('/reset'); await open();
@@ -132,11 +154,13 @@ async function upgrade(oldApk, newApk) {
   const all = (await phone()).items.map(({ w, ...x }) => x).sort((a, b) => a.id < b.id ? -1 : 1);
   sh('pm clear app.myexpenses'); await open(); await connect(); await until('restored', async () => (await phone()).items.length === 11); await settled(); { const s = (await phone()).set; assert.deepEqual([s.cats, s.look, s.budget], [look.cats, look.look, 5000000]); console.log('  a new phone gets the categories and their pictures from the sheet'); }
   assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), all); await js('goBack()'); await sleep(500); assert.deepEqual([await tab('acc', 'accs'), await tab('save', 'goals')], seen);
+  await monthly();
 }
 (async () => {
   sh('settings put global captive_portal_mode 0'); // the practice phone has no real internet for Android to check
   if (process.argv[2] === 'upgradedrive') { await upgradedrive(process.argv[3], process.argv[4], process.argv[5] === 'both'); console.log('ok upgradedrive'); process.exit(0); }
   if (process.argv[2] === 'upgrade') { await upgrade(process.argv[3], process.argv[4]); console.log('ok upgrade'); process.exit(0); }
+  if (process.argv[2] === 'due') { await open(); await due(); console.log('ok due'); process.exit(0); } // after upgrade
   const todo = process.argv.slice(2); if (todo[0] && todo[0] !== 'basics') await open();
   for (const k of todo.length ? todo : Object.keys(parts)) { const t = Date.now(); await parts[k](); console.log('ok', k, Math.round((Date.now() - t) / 1000) + 's'); }
   process.exit(0);

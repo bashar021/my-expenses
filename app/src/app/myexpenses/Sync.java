@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +77,7 @@ final class Sync {
         Store.tell();
         Problem p = null;
         try {
+            s.fill(LocalDate.now()); // monthly entries reach the sheet on their day, also when the app is not opened
             if (check) s.requeue(b.call(new JSONObject().put("op", "index")).getJSONObject("ids"));
             boolean sent = check;
             while (link.equals(s.meta("link"))) {

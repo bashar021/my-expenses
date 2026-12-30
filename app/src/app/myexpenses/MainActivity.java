@@ -140,7 +140,7 @@ public final class MainActivity extends Activity {
         private final Store store = Store.get(MainActivity.this);
 
         @JavascriptInterface public String load() {
-            try { return store.load().toString(); } catch (JSONException | RuntimeException e) { return ""; }
+            try { JSONObject o = store.load(); if (o.getJSONArray("made").length() > 0) BackupJob.soon(MainActivity.this); return o.toString(); } catch (JSONException | RuntimeException e) { return ""; }
         }
 
         @JavascriptInterface public String status() {

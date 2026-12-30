@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.os.Build;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,8 @@ final class Store extends SQLiteOpenHelper {
     private static final String[] COLUMNS_2 =
         {"t TEXT NOT NULL DEFAULT 'e'", "k TEXT NOT NULL DEFAULT ''", "k2 TEXT NOT NULL DEFAULT ''", "g TEXT NOT NULL DEFAULT ''"};
     private static final long MOST = 1_000_000_000_000L;
+    /** How far back missed monthly entries are added. */
+    private static final int MOST_MONTHS = 24;
     private static final String ID = "[A-Za-z0-9][\\w-]{0,39}";
     private static Store shared;
     /** Called after any change, on whatever thread made it. */
@@ -184,9 +188,62 @@ final class Store extends SQLiteOpenHelper {
         return out;
     }
 
-    /** What the screen shows: everything that is not deleted, settings, and how the backup is doing. */
+    // ---------- monthly entries ----------
+    /**
+     * Adds every monthly entry that is due and not there yet, also for months when the app was not opened. Each one has a fixed id
+     * (m-RULE-YEARMONTH), so a month is never added twice: not after a restore, not on a second phone, and not after the person deleted
+     * it. Its `u` is the day it was due, so any change made by hand, here or in the sheet, is newer and wins.
+     */
+    synchronized void fill(LocalDate today) throws JSONException {
+        JSONArray rules = settings().optJSONArray("monthly");
+        if (rules == null || rules.length() == 0) return;
+        List<String> made = new ArrayList<>();
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (int i = 0; i < rules.length(); i++) {
+                JSONObject r = rules.optJSONObject(i);
+                if (r == null || r.optInt("off") == 1 || !r.optString("t").matches("[eim]")) continue;
+                int day = r.optInt("day");
+                LocalDate from;
+                try { from = LocalDate.parse(r.optString("from")); } catch (RuntimeException e) { continue; }
+                if (day < 1 || day > 31) continue;
+                if (from.isBefore(today.minusMonths(MOST_MONTHS))) from = today.minusMonths(MOST_MONTHS);
+                for (YearMonth m = YearMonth.from(from); !m.isAfter(YearMonth.from(today)); m = m.plusMonths(1)) {
+                    LocalDate due = m.atDay(Math.min(day, m.lengthOfMonth())); // the 31st is the last day of a shorter month
+                    if (due.isBefore(from) || due.isAfter(today)) continue;
+                    String id = "m-" + r.optString("id") + "-" + (m.getYear() * 100 + m.getMonthValue());
+                    if (version(db, id) != null) continue;
+                    JSONObject o = clean(new JSONObject().put("id", id).put("a", r.optLong("a")).put("c", r.optString("c", "Other")).put("n", r.optString("n"))
+                        .put("d", due.toString()).put("t", r.optString("t")).put("k", account(db, r.optString("k"))).put("k2", account(db, r.optString("k2")))
+                        .put("u", due.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()));
+                    if (o == null) continue; // for example a move whose account was removed
+                    write(db, o, 1, 0);
+                    made.add(id);
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        if (!made.isEmpty()) meta("made", (meta("made") + " " + String.join(" ", made)).trim());
+    }
+
+    /** An account that was removed is left out. */
+    private static String account(SQLiteDatabase db, String id) {
+        try (Cursor q = db.rawQuery("SELECT 1 FROM item WHERE id=? AND t='W' AND x=0", new String[] {id})) { return q.moveToFirst() ? id : ""; }
+    }
+
+    /** What the screen shows: everything that is not deleted, settings, and how the backup is doing. `made`: monthly entries added since
+     *  the last time; `skip`: monthly entries that the person deleted. */
     synchronized JSONObject load() throws JSONException {
-        return new JSONObject().put("items", rows("x=0", false)).put("set", settings()).put("sync", status());
+        try { fill(LocalDate.now()); } catch (RuntimeException full) { /* the phone's storage is full: show what there is */ }
+        String made = meta("made");
+        if (!made.isEmpty()) meta("made", "");
+        JSONArray skip = new JSONArray();
+        try (Cursor q = getReadableDatabase().rawQuery("SELECT id FROM item WHERE x=1 AND id LIKE 'm-%'", null)) { while (q.moveToNext()) skip.put(q.getString(0)); }
+        return new JSONObject().put("items", rows("x=0", false)).put("set", settings()).put("sync", status())
+            .put("made", made.isEmpty() ? new JSONArray() : new JSONArray(made.split(" "))).put("skip", skip);
     }
 
     synchronized JSONObject status() throws JSONException {

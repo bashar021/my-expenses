@@ -1,0 +1,47 @@
+// Monthly entries on the screen, with a clock that is moved: short months, months that were missed, pausing, deleting, and a new phone.
+const { chromium } = require('playwright'), assert = require('node:assert/strict'), bridge = require('./bridge');
+const shots = process.argv[2];
+(async () => {
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
+  const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e))); p.setDefaultTimeout(8000);
+  await p.clock.install({ time: new Date('2027-01-15T10:00:00+05:30') }); await p.addInitScript(bridge); await p.goto('file://' + require('path').resolve(__dirname, '../app/assets/index.html'));
+  const T = s => p.locator(s).innerText(), snap = async n => { await p.clock.runFor(400); if (shots) await p.screenshot({ path: `${shots}/m-${n}.png` }); };
+  const key = async s => { for (const d of s) await p.click(`#pad [data-d="${d}"]`); }, save = () => p.click('#form [type=submit]');
+  const go = async d => { await p.clock.setSystemTime(new Date(d + 'T10:00:00+05:30')); await p.evaluate(() => onPhone({ what: 'changed' })); await p.clock.runFor(50); };
+  const list = n => p.evaluate(n => Object.values(db.items).filter(x => !x.x && x.n === n && x.t !== 'W').map(x => [x.d, x.a / 1000]).sort(), n), set = () => p.evaluate(() => db.set.monthly);
+  const now = async () => { while (!await p.isDisabled('#next')) await p.click('#next'); };
+  const calm = () => p.clock.runFor(9000); // the message at the bottom goes away
+  const open = async () => { await p.click('#open-more'); await p.click('#go-monthly'); }, shut = async () => { await p.click('#monp [data-close]'); if (await p.isVisible('#more')) await p.click('#more [data-close]'); };
+  for (const [n, a] of [['HDFC salary account', 5e7], ['Cash', 1e6]]) await p.evaluate(([n, a]) => Phone.save(JSON.stringify([{ id: 'w' + n.length, t: 'W', a, n, c: 'Account', d: '2027-01-01', k: '', k2: '', g: '' }])), [n, a]); await go('2027-01-15');
+  // set up a salary on the 31st, from Settings
+  await open(); await snap('empty'); await p.click('#monfirst'); assert.match(await T('#rinfo'), /First: today/); await p.click('#kinds label:has-text("Income")'); await key('62000'); await p.click('#kday'); assert.equal(await p.locator('#cal button').count(), 31); await snap('day'); await p.click('#cal [data-n="31"]');
+  assert.equal(await T('#kday'), 'Day 31'); assert.match(await T('#rinfo'), /First: 31 Jan\..*shorter month.*last day/s); await p.fill('#memo', 'Salary'); await p.focus('#amt'); await snap('new'); await save(); assert.match(await T('#toast'), /Salary saved\. Next: 31 Jan/); assert.deepEqual(await list('Salary'), []);
+  // rent starts today: it is there at once
+  await p.click('#monnew'); await key('14500'); await p.fill('#memo', 'Rent'); await p.focus('#amt'); await save(); assert.deepEqual(await list('Rent'), [['2027-01-15', 14500]]); assert.match(await T('#monl'), /Comes in each month\s+₹62,000\s+Goes out each month\s+₹14,500/); assert.match(await T('#monl .item:has-text("Rent")'), /On the 15th · next 15 Feb/); await snap('list'); await shut();
+  assert.match(await T('#up'), /Salary\s+Will be added on 31 Jan\s+\+₹62,000/); await snap('home');
+  // the app stays closed for weeks: February has no 31st, nothing is missed and nothing comes twice
+  await go('2027-03-01'); assert.deepEqual(await list('Salary'), [['2027-01-31', 62000], ['2027-02-28', 62000]]); assert.deepEqual(await list('Rent'), [['2027-01-15', 14500], ['2027-02-15', 14500]]); assert.match(await T('#toast'), /3 monthly entries were added/); await go('2027-03-01'); assert.equal((await list('Salary')).length, 2);
+  // an entry that was made by itself: changing it changes only that one, deleting it is for good
+  await calm(); await p.click('#prev'); assert.match(await T('#list .item:has-text("Rent")'), /Monthly/); await p.click('#list .item:has-text("Rent")'); assert.match(await T('#rinfo'), /for this one only/); await snap('one'); assert.ok(!await p.isVisible('#rep')); await p.fill('#amt', '15000'); await save(); assert.deepEqual(await list('Rent'), [['2027-01-15', 14500], ['2027-02-15', 15000]]);
+  await calm(); await p.click('#list .item:has-text("Salary")'); await p.click('#del'); await go('2027-03-02'); assert.deepEqual(await list('Salary'), [['2027-01-31', 62000]]);
+  // a new amount counts from the next one. The day too, and a day that has passed waits for next month
+  await calm(); await p.click('#list .item:has-text("Rent")'); await p.click('#rgo'); assert.equal(await T('#ft'), 'Monthly entry'); assert.match(await T('#rinfo'), /Next: 15 Mar\..*do not change/); await p.fill('#amt', '16000'); await p.click('#kday'); await p.click('#cal [data-n="1"]'); assert.match(await T('#rinfo'), /Next: 1 Apr/); await snap('edit'); await save();
+  await go('2027-04-02'); assert.deepEqual(await list('Rent'), [['2027-01-15', 14500], ['2027-02-15', 15000], ['2027-04-01', 16000]]); assert.deepEqual((await list('Salary')).map(a => a[0]), ['2027-01-31', '2027-03-31']);
+  // paused months stay empty
+  await now(); await p.click('#up'); await p.click('#monl .item:has-text("Rent")'); await p.click('#rgo'); assert.match(await T('#rinfo'), /Paused/); await p.click('#form [data-close]'); assert.match(await T('#monl .item:has-text("Rent")'), /Paused/); await shut();
+  await go('2027-07-10'); assert.equal((await list('Rent')).length, 3); await now(); await p.click('#up'); await p.click('#monl .item:has-text("Rent")'); await p.click('#rgo'); assert.match(await T('#rinfo'), /Next: 1 Aug/); await save(); await shut(); await go('2027-08-01'); assert.equal((await list('Rent')).length, 4); assert.equal((await list('Rent')).at(-1)[0], '2027-08-01');
+  // repeat an entry while adding it, for a move too; undo takes both back
+  await p.click('#add'); await p.click('#kinds label:has-text("Move")'); await key('2000'); await p.click('#rep'); assert.match(await T('#rinfo'), /Saved now.*Next: 1 Sept?/s); await snap('repeat'); await p.fill('#memo', 'Pocket money'); await p.focus('#amt'); await save(); assert.equal((await set()).length, 3); assert.deepEqual(await list('Pocket money'), [['2027-08-01', 2000]]); await go('2027-08-01'); assert.equal((await list('Pocket money')).length, 1); await p.click('#undo'); assert.equal((await set()).length, 2); assert.equal((await list('Pocket money')).length, 0);
+  // an entry that is already there can start to repeat, without a second one this month
+  await p.click('#add'); await key('99'); await p.fill('#memo', 'Phone'); await save(); await calm(); await p.click('#list .item:has-text("Phone")'); await p.click('#rep'); await save(); await go('2027-08-02'); assert.equal((await list('Phone')).length, 1); await go('2027-09-01'); assert.deepEqual((await list('Phone')).map(a => a[0]), ['2027-08-01', '2027-09-01']);
+  // a category's new name is used, and an account in use is not removed by mistake
+  await p.click('#add'); await p.click('#catall'); await p.click('#catl [data-c="Food"]'); await p.fill('#cn', 'Home'); await p.click('#csave'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); assert.ok((await set()).filter(r => r.t === 'e').every(r => r.c === 'Home'));
+  await p.click('#tabs [data-v=acc]'); await p.click('#accs [data-open]:has-text("HDFC")'); await p.click('#tsum'); await p.click('#tdel'); assert.match(await T('#terr'), /Your monthly entry “(Salary|Rent|Phone)” uses this account/); await p.keyboard.press('Escape'); await p.click('#tabs [data-v=spend]');
+  // a new phone from the backup file: the same entries, nothing twice, the deleted one stays deleted
+  const live = () => p.evaluate(() => Object.values(db.items).filter(x => !x.x).map(x => [x.id, x.a, x.d]).sort()), was = await live(); await p.click('#open-more'); await p.click('#bk'); await p.clock.runFor(50); await p.evaluate(() => { db.open = db.file; db.items = {}; db.set = {}; onPhone({ what: 'changed' }); }); await p.click('#pick'); await p.clock.runFor(50); await p.click('#yes'); await p.clock.runFor(50); await go('2027-09-01'); assert.deepEqual(await live(), was); assert.equal((await set()).length, 3); assert.ok(!(await list('Salary')).some(a => a[0] === '2027-02-28')); await snap('settings'); await p.click('#more [data-close]');
+  // stopping keeps what is there
+  await now(); await p.click('#up'); await p.click('#monl .item:has-text("Salary")'); await p.click('#del'); assert.match(await T('#toast'), /Salary no longer repeats/); const n = (await list('Salary')).length; await go('2027-12-05'); assert.equal((await list('Salary')).length, n); assert.equal((await list('Phone')).length, 5);
+  for (const [w, h] of [[320, 568], [360, 740]]) { await p.setViewportSize({ width: w, height: h }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+  await p.click('#monp [data-close]'); await p.click('#add'); const keys = await p.evaluate(() => [...document.querySelectorAll('#pad button')].map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)].join('x'))); assert.equal(new Set(keys).size, 1, 'every key has the same size: ' + keys); assert.equal(keys.length, 16); await snap('pad');
+  assert.deepEqual(errs, []); console.log('monthly test passed, keys', keys[0]); await b.close();
+})().catch(e => { console.error(String(e.stack).slice(0, 1500)); process.exit(1); });

@@ -23,6 +23,8 @@ function samples() {
   add('e07', 'e', 90, 'Auto', 3, { c: 'Transport', k: 'w3cash' });
   add('e08', 'e', 460, 'Dinner', 1, { c: 'Food', k: 'w1bank' });
   add('e09', 'e', 120, 'Tea and snacks', 0, { c: 'Food', k: 'w3cash' });
+  const rule = (id, t, a, n, c, day) => ({ id, t, a: a * 1000, c, n, k: 'w1bank', k2: '', day, from: daysAgo(-1), off: 0 });
+  o.set = { cur: 'INR', monthly: [rule('salary1', 'i', 45000, 'Salary', 'Income', 1), rule('rent1', 'e', 9500, 'Rent', 'Bills', 5), rule('emi1', 'e', 3200, 'Scooter EMI', 'Transport', 10)] };
   [[42000, 9800, 2100, 3400], [42000, 8200, 1900, 6100], [45000, 11400, 2300, 2600], [45000, 9100, 2700, 12500], [45000, 10300, 2200, 4800]].forEach(([got, food, bills, shop], i) => { // earlier months, for the charts
     const d = new Date(), day = n => { const e = new Date(d.getFullYear(), d.getMonth() - 5 + i, n); return { d: e.getFullYear() + '-' + pad(e.getMonth() + 1) + '-' + pad(e.getDate()) }; };
     add('p' + i + 'i', 'i', got, 'Salary', 0, { c: 'Income', ...day(1) }); add('p' + i + 'f', 'e', food, 'Food for the month', 0, { c: 'Food', ...day(27) });
@@ -61,6 +63,23 @@ function merge(rows, fromSheet, apply) {
   if (apply) { store(); soon(); }
   return n;
 }
+
+/* the same as Store.fill: monthly entries that are due and not there yet */
+function fill(items, set, put, now = new Date()) {
+  const two = n => String(n).padStart(2, '0'), day = d => d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), today = day(now), made = [];
+  const old = new Date(now.getFullYear(), now.getMonth() - 24, now.getDate()), oldest = day(old), acc = k => items[k] && items[k].t === 'W' && !items[k].x ? k : '';
+  for (const r of set.monthly || []) {
+    if (!r || r.off === 1 || !/^[eim]$/.test(r.t) || !(r.day >= 1 && r.day <= 31)) continue;
+    const from = r.from > oldest ? r.from : oldest; let [y, m] = from.split('-').map(Number);
+    for (; y * 100 + m <= now.getFullYear() * 100 + now.getMonth() + 1; m === 12 ? (y++, m = 1) : m++) {
+      const d = y + '-' + two(m) + '-' + two(Math.min(r.day, new Date(y, m, 0).getDate())), id = `m-${r.id}-${y * 100 + m}`;
+      if (d < from || d > today || items[id]) continue;
+      if (put({ id, t: r.t, a: r.a, c: r.c, n: r.n, d, k: acc(r.k), k2: acc(r.k2), g: '', x: 0, u: Date.parse(d) })) made.push(id);
+    }
+  }
+  return made;
+}
+const fillNow = () => { const l = fill(db.items, db.set, o => { const c = clean(o); if (c) db.items[c.id] = { ...c, ver: 1, acked: 0 }; return !!c; }); if (l.length) { store(); setTimeout(soon, 0); } return l; };
 
 /* ---------- the practice sheet ---------- */
 const nameOf = id => db.items[id]?.n || '';
@@ -109,7 +128,7 @@ function pick() { // stands in for Google's own list of the emails on the phone
 const CODE = 'https://practice-sheet#try';
 
 window.Phone = {
-  load: () => JSON.stringify({ items: all().filter(x => !x.x).map(({ ver, acked, x, ...o }) => ver === acked ? o : { ...o, w: 1 }), set: db.set, sync: status() }),
+  load: () => JSON.stringify({ made: fillNow(), skip: all().filter(x => x.x && x.id.startsWith('m-')).map(x => x.id), items: all().filter(x => !x.x).map(({ ver, acked, x, ...o }) => ver === acked ? o : { ...o, w: 1 }), set: db.set, sync: status() }),
   save(s) {
     const rows = JSON.parse(s).map(clean); if (rows.some(r => !r)) return false;
     for (const o of rows) { const old = db.items[o.id]; db.items[o.id] = { ...o, u: Math.max(Date.now(), old ? old.u + 1 : 0), ver: old ? old.ver + 1 : 1, acked: old ? old.acked : 0 }; }

@@ -1,25 +1,7 @@
 // Drives the app's screen in Chromium at phone size with a stand-in for the phone side.
 const { chromium } = require('playwright'), assert = require('node:assert/strict');
 const shots = process.argv[2];
-const bridge = () => {
-  const db = window.db = { items: {}, set: {}, sync: { on: false, wait: 0, last: 0, err: '', busy: false }, sheet: null, full: false, calls: [] };
-  const later = (what, data) => setTimeout(() => onPhone({ what, data }), 10);
-  const merge = (rows, apply) => { const n = { add: 0, upd: 0, del: 0 }; for (const r of rows) { const o = db.items[r.id]; if (o && o.u >= r.u) continue; const here = o && !o.x; r.x ? here && n.del++ : here ? n.upd++ : n.add++; if (apply) db.items[r.id] = r; } return n; };
-  window.Phone = {
-    load: () => JSON.stringify({ items: Object.values(db.items).filter(x => !x.x), set: db.set, sync: db.sync }),
-    save: s => { if (db.full) return false; for (const r of JSON.parse(s)) { db.items[r.id] = { ...r, x: r.x || 0, u: Date.now(), w: 1 }; if (db.sync.on) db.sync.wait++; } return true; },
-    settings: s => { if (db.full) return false; db.set = { ...JSON.parse(s), u: Date.now() }; return true; },
-    addFromFile: (s, a) => JSON.stringify(merge(JSON.parse(s), a)),
-    signIn: e => { const r = e ? db.next || { email: e, made: false } : db.next; if (typeof r !== 'string') { db.sync.on = true; db.sync.err = ''; db.sync.email = r.email; } later('signedIn', r); },
-    openSheet: () => db.calls.push('open'),
-    connect: c => { if (!c.includes('#')) return later('connected', 'code'); db.sync.on = true; later('connected', ''); },
-    showing() {}, share: (t, x) => db.calls.push(x), driveSeen: () => { db.sync.drive = false; },
-    disconnect: () => { db.sync.on = false; db.sync.email = ''; },
-    backUpNow: () => { db.sync.wait = 0; db.sync.last = Date.now(); later('backedUp', db.sync.err); },
-    restore: a => later(a ? 'restored' : 'found', merge(db.sheet || [], a)),
-    saveFile: (n, t) => { db.file = t; later('fileSaved', true); }, openFile: () => later('fileOpened', db.open),
-  };
-};
+const bridge = require('./bridge');
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
   const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
@@ -27,6 +9,7 @@ const bridge = () => {
   const snap = async n => shots && p.screenshot({ path: `${shots}/${n}.png` });
   const T = s => p.locator(s).innerText();
   const add = async (a, n, cat) => { await p.click('#add'); await p.fill('#amt', a); if (cat) await p.click(`#cats label:has-text("${cat}")`); await p.fill('#memo', n); await p.click('#form [type=submit]'); };
+  p.setDefaultTimeout(12000); const shut = async () => { if (await p.isVisible('#mback')) await p.click('#mback'); await p.click('#more [data-close]'); };
   await snap('1-empty');
   await p.click('#add'); assert.ok(await p.isVisible('#kindf')); assert.equal(await T('#kacc'), 'Add account'); assert.equal(await T('#kday'), 'Today'); await p.click('#form [type=submit]'); assert.match(await T('#ferr'), /number/); await snap('2-add'); await p.keyboard.press('Escape');
   await add('250.50', 'Lunch with team', 'Food'); await add('1,200', '<b>=1+1</b>', 'Bills'); await add('80', 'Auto', 'Transport');
@@ -48,24 +31,24 @@ const bridge = () => {
   await google('cancel', /No email was chosen/); await google('setup', /does not know this app/); await google('refused 8', /did not let this app in.*Google’s number: 8/); await google('closed', /closed before the sign-in was finished/); await google('setup 10', /number: 10/); assert.ok(await p.isEnabled('#google')); assert.ok(await p.isVisible('#code')); await snap('4-google');
   await google({ email: 'me@example.com', made: true }, /made a sheet named.*Everything is in the sheet/); assert.match(await T('#who'), /me@example\.com/); await p.click('#see'); assert.deepEqual(await p.evaluate(() => db.calls), ['open']); await snap('4-google-on');
   await p.evaluate(() => { db.sync.err = 'gone'; onPhone({ what: 'changed' }); }); assert.match(await T('#binfo'), /no longer in your Google Drive/); await p.evaluate(() => { db.next = null; }); await p.click('#again'); await p.waitForSelector('#again', { state: 'hidden' });
-  await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#connect')); await p.click('#more [data-close]');
+  await p.click('#leave'); await p.click('#yes'); assert.ok(await p.isVisible('#connect')); await shut();
   // someone who had the file in Google Drive is told once
   await p.evaluate(() => { db.sync.drive = true; onPhone({ what: 'changed' }); }); assert.match(await T('#ended'), /Drive backup has ended.*still on this phone/s); assert.ok(!await p.isVisible('#remind')); await snap('4-ended'); await p.click('#ended-ok'); assert.ok(!await p.isVisible('#ended') && await p.isVisible('#remind'));
   // the same email on a new phone: entries come back by themselves
   await p.evaluate(() => { window.mine = db.items; db.items = {}; db.sheet = [{ id: 'far1', a: 7000, c: 'Food', n: 'old phone', d: new Date().toLocaleDateString('en-CA'), u: 5, x: 0 }]; db.next = { email: 'me@example.com', made: false }; onPhone({ what: 'changed' }); });
   await p.click('#welcome'); await p.evaluate(() => document.getElementById('google').click()); await p.waitForSelector('text=Welcome back. 1 entry is on this phone.'); await snap('4-welcome'); assert.equal(await p.textContent('#total'), '₹7');
-  await p.evaluate(() => { db.items = mine; db.sheet = []; db.next = null; Phone.disconnect(); onPhone({ what: 'changed' }); }); await p.click('#more [data-close]');
+  await p.evaluate(() => { db.items = mine; db.sheet = []; db.next = null; Phone.disconnect(); onPhone({ what: 'changed' }); }); await shut();
   // connect: wrong code, then right one with something to restore
-  await p.click('#open-more'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
+  await p.click('#open-more'); await snap('4-settings'); await p.click('#go-sheet'); await snap('4-setup'); await p.fill('#code', 'nope'); await p.click('#connect'); await p.waitForSelector('text=not a complete connection code');
   await p.evaluate(() => { db.sheet = [{ id: 'old1', a: 5000, c: 'Food', n: 'from sheet', d: '2026-11-02', u: 5, x: 0 }]; });
   await p.fill('#code', 'https://x#k'); await p.click('#connect'); await p.waitForSelector('text=1 entry will be added'); await p.waitForTimeout(100); await snap('5-restore');
-  await p.click('#yes'); await p.waitForSelector('text=Restored from your sheet'); assert.ok(await p.evaluate(() => !!db.items.old1));
+  await p.click('#yes'); await p.waitForSelector('text=Restored from your sheet'); assert.ok(await p.evaluate(() => !!db.items.old1)); assert.equal(await p.evaluate(() => goBack()), true); assert.ok(await p.isVisible('#bk'));
   // the same file format as the web version goes out and in
   await p.click('#bk'); await p.waitForSelector('text=Backup file saved'); const f = JSON.parse(await p.evaluate(() => db.file)); assert.equal(f.count, 4); assert.equal(f.items[0].w, undefined);
   await p.evaluate(() => { db.open = db.file; db.items = {}; }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); assert.equal(await p.evaluate(() => Object.keys(db.items).length), 4);
   await p.evaluate(() => { const f = JSON.parse(db.file); f.version = 1; for (const x of f.items) for (const k of ['t', 'k', 'k2', 'g']) delete x[k]; db.open = JSON.stringify(f); db.items = {}; }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); assert.equal(await p.evaluate(() => Object.keys(db.items).length), 4); // a file from the web version or version 1
   await p.evaluate(() => { db.open = db.file.slice(0, 300); }); await p.click('#pick'); await p.waitForSelector('text=can’t be read');
-  await snap('6-backup'); await p.click('#more [data-close]');
+  await snap('6-backup'); await shut();
   assert.match(await T('#back'), /Synced today/); await add('10', 'offline one'); await c.setOffline(true); await p.waitForTimeout(100); assert.match(await T('#back'), /1 change waiting for internet/); await snap('7-offline');
   await p.evaluate(() => { db.sync.err = 'key'; onPhone({ what: 'changed' }); }); assert.match(await T('#note'), /Syncing has stopped/);
   await p.click('#prev'); assert.match(await T('#mname'), /November/); assert.equal(await T('#total'), '₹5');
@@ -101,7 +84,7 @@ const bridge = () => {
   await p.click('#goals [data-open]'); await p.click('#tsum'); await p.click('#tdel'); assert.match(await T('#toast'), /₹4,000 is free/); await tab('acc'); assert.match(await acc('HDFC'), /₹43,500/); assert.ok(!(await acc('HDFC')).includes('set aside')); await p.click('#undo'); assert.match(await acc('HDFC'), /₹4,000 set aside/);
   assert.equal(await p.evaluate(() => goBack()), true); assert.equal(await p.evaluate(() => goBack()), false);
   await p.click('#open-more'); await p.click('#bk'); await p.waitForTimeout(50); const keep = await p.evaluate(() => Phone.load());
-  await p.evaluate(() => { db.open = db.file; db.items = {}; }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); await p.click('#more [data-close]'); await tab('acc'); assert.match(await acc('HDFC'), /₹43,500 ₹39,500 free · ₹4,000 set aside/); assert.equal(await p.evaluate(() => JSON.parse(Phone.load()).items.length), JSON.parse(keep).items.length);
+  await p.evaluate(() => { db.open = db.file; db.items = {}; }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); await shut(); await tab('acc'); assert.match(await acc('HDFC'), /₹43,500 ₹39,500 free · ₹4,000 set aside/); assert.equal(await p.evaluate(() => JSON.parse(Phone.load()).items.length), JSON.parse(keep).items.length);
   await p.setViewportSize({ width: 320, height: 740 }); for (const v of ['acc', 'save', 'spend']) { await tab(v); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sideways scroll in ' + v); } await p.setViewportSize({ width: 360, height: 740 });
   // income from the main screen, with and without accounts
   const acc0 = async () => p.evaluate(() => { let b = 0; for (const x of Object.values(db.items)) if (!x.x) { if (x.n === 'Cash' && x.t === 'W' || x.t === 'i' && db.items[x.k]?.n === 'Cash' || db.items[x.k2]?.n === 'Cash') b += x.a; else if (db.items[x.k]?.n === 'Cash' && 'em'.includes(x.t)) b -= x.a; } return b / 1000; }), inc0 = await acc0();
@@ -118,7 +101,7 @@ const bridge = () => {
   await p.click('#catl [data-c="<b>Light</b>"]'); await p.fill('#cn', 'Bills'); await p.click('#csave'); assert.match(await T('#cask'), /already have Bills/); await p.click('#cyes'); assert.equal(await cnt('Bills'), 1); assert.ok(!(await cset()).cats.includes('<b>Light</b>'));
   await p.click('#catl [data-c="Shopping"]'); await p.click('#cdel'); await p.click('#cyes'); assert.equal(await cnt('Shopping'), 1); assert.ok((await cset()).hide.includes('Shopping')); await p.keyboard.press('Escape'); assert.ok(await p.isVisible('#form')); assert.ok(!(await T('#cats')).includes('Shopping'));
   await p.click('#catnew'); await p.fill('#cn', 'Rent'); await p.click('#arts label:has([value=sofa])'); await p.click('#hues label:has([value="325"])'); await p.click('#csave'); assert.deepEqual((await cset()).look.Rent, ['sofa', 325]); await p.keyboard.press('Escape');
-  const looks = await cset(); await p.click('#open-more'); await p.click('#bk'); await p.waitForTimeout(50); await p.evaluate(() => { db.open = db.file; db.set = {}; db.items = {}; onPhone({ what: 'changed' }); }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); await p.click('#more [data-close]'); for (const k of ['cats', 'look', 'hide']) assert.deepEqual((await cset())[k], looks[k], k);
+  const looks = await cset(); await p.click('#open-more'); await p.click('#bk'); await p.waitForTimeout(50); await p.evaluate(() => { db.open = db.file; db.set = {}; db.items = {}; onPhone({ what: 'changed' }); }); await p.click('#pick'); await p.click('#yes'); await p.waitForSelector('text=Done.'); await shut(); for (const k of ['cats', 'look', 'hide']) assert.deepEqual((await cset())[k], looks[k], k);
   await p.click('#list .item:has-text("Shopping")'); assert.equal(await p.locator('#cats :checked').getAttribute('value'), 'Shopping', 'an old entry keeps its removed category'); await p.keyboard.press('Escape');
   await p.click('#list .item:has-text("₹10")'); await p.click('#del'); assert.equal((await T('#total')), all0);
   // the calendar: another month, and the entry goes there; the next entry starts at today again

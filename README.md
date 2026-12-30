@@ -5,7 +5,7 @@
 **A small, fast expense tracker for Android that works offline and backs up to your own Google Sheet.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.10](https://img.shields.io/badge/version-1.10-0b4f43)
+![Version 1.11](https://img.shields.io/badge/version-1.11-0b4f43)
 ![APK size: about 250 KB](https://img.shields.io/badge/APK-about%20250%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 
@@ -23,6 +23,7 @@
 
 - **Quick to use.** Type an amount, pick a category, save. The last category and account are already chosen, and you can undo.
 - **Everything in the number pad.** One key opens a calendar and one picks the account. Both show the current choice.
+- **Monthly entries.** Set up salary, rent or EMI once, and the app adds the entry on its day every month. A month that was missed is added later with the right date, and never twice.
 - **Your own categories.** Add, rename, join or remove them where you pick them, each with a picture and a colour.
 - **Works offline.** Every entry is saved on the phone first. No internet is needed to use the app.
 - **Syncs with your Google Sheet by itself.** Soon after every change, when internet returns, and once a day, also when the app is closed. The app shows the last sync, what is waiting and any problem.
@@ -40,13 +41,13 @@ You type account balances in yourself. The app does not connect to any bank.
 
 | Accounts | Savings goals | Connect a sheet | Syncing | Dark theme |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/accounts.png" width="160" alt="Accounts screen with two banks and cash"> | <img src="docs/screenshots/savings.png" width="160" alt="Savings screen with two goals and their progress"> | <img src="docs/screenshots/sign-in.png" width="160" alt="Settings screen with the steps to connect a Google Sheet"> | <img src="docs/screenshots/backup.png" width="160" alt="Settings screen with the sheet connected and the last sync time"> | <img src="docs/screenshots/home-dark.png" width="160" alt="Home screen in the dark theme"> |
+| <img src="docs/screenshots/accounts.png" width="160" alt="Accounts screen with two banks and cash"> | <img src="docs/screenshots/savings.png" width="160" alt="Savings screen with two goals and their progress"> | <img src="docs/screenshots/sign-in.png" width="160" alt="Google Sheet page with the steps to connect"> | <img src="docs/screenshots/backup.png" width="160" alt="Google Sheet page when connected, with the last sync time"> | <img src="docs/screenshots/home-dark.png" width="160" alt="Home screen in the dark theme"> |
 
 <sub>These are the app's real screens, captured in a browser with the [try-out page](#try-it-in-a-browser). The entries are made up, and the backup shown went to its practice sheet.</sub>
 
-| Choose the date | New category |
-|:---:|:---:|
-| <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
+| Monthly entries | Settings | Choose the date | New category |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/monthly.png" width="200" alt="Monthly entries with salary, rent and EMI, and the total in and out each month"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings screen with the Google Sheet, monthly entries, budget, currency and backup file"> | <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
 
 ## Project status
 
@@ -198,6 +199,7 @@ npm install --no-save playwright && npx playwright install chromium
 
 node --test test/sheet.test.js            # sheet script
 node test/ui.js                           # app screens
+node test/monthly.js                      # monthly entries, with a moving clock
 ./try/build.sh && node test/try.js        # try-out page
 ```
 
