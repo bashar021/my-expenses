@@ -138,6 +138,7 @@ details{margin-top:14px}summary{min-height:48px;padding:12px 0;color:var(--link)
 section{background:var(--card);border-radius:18px;margin-top:14px;padding:16px}section h3{margin:0;font-size:17px;color:var(--ink);justify-content:start}section p{margin:4px 0 10px;color:var(--soft);font-size:15px}section input,section textarea,section select{background:var(--page)!important}
 /* settings */
 #go-sheet,.set button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;font-weight:500;background:none;border-radius:0;padding:10px 0;min-height:64px}.set [hidden]+button{border-top:0!important}.set button+button{border-top:1px solid var(--line)}.set button>svg{color:var(--soft)}.set{margin-top:0}#on .set{margin-top:14px}
+.sw{width:48px;height:28px;border-radius:14px;background:var(--soft);position:relative}.sw::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--card);top:4px;left:4px;transition:left .15s}[aria-checked=true] .sw{background:var(--main)}[aria-checked=true] .sw::after{left:24px;background:#fff}@media(prefers-reduced-motion:reduce){.sw::after{transition:none}}#remq{margin-top:14px}#remno{margin:4px 0 14px}#remnext p{margin:0;padding:12px 0}#remnext p+p{border-top:1px solid var(--line)}#remnext small{display:block;color:var(--soft);font-size:14px}
 #go-sheet small,.set small{display:block;font-size:14px;font-weight:400;color:var(--soft);overflow-wrap:anywhere}#go-sheet{background:var(--card);border-radius:18px;padding:14px;margin-top:8px}#go-sheet b{font:600 17px/1.3 var(--num)}#more [data-page]>h3{margin:22px 4px 8px}
 .foot{font-size:14px;color:var(--soft);margin:16px 4px 0}.foot b{color:var(--ink)}.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--main);color:#fff;font:600 15px var(--num)}#off section h3{display:flex;align-items:center;font-size:18px}#off section h3 .num{margin-inline-end:10px}
 #steps{list-style:none;padding:0;margin:16px 0 0;counter-reset:s}#steps li{position:relative;padding:0 0 4px 36px;margin-bottom:12px;counter-increment:s}#steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:12px;background:var(--tint);color:var(--ink);font:600 13px/24px var(--num);text-align:center}
@@ -263,6 +264,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
 <symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
 <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
 <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
 </defs></svg>
 <header><div class="in">
   <div class="row"><h1 id="title">My expenses</h1><button id="open-more" class="ico" type="button"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></div>
@@ -309,6 +311,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
       <button type="button" id="go-monthly"><i class="tile" style="--h:165"><svg aria-hidden="true"><use href="#i-repeat"/></svg></i><span>Monthly entries<small id="mons"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button type="button" data-go="budget"><i class="tile" style="--h:28"><svg aria-hidden="true"><use href="#i-target"/></svg></i><span>Monthly budget<small id="buds"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       <button type="button" data-go="currency"><i class="tile" style="--h:95"><svg aria-hidden="true"><use href="#i-banknote"/></svg></i><span>Currency<small id="curs"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button type="button" data-go="remind"><i class="tile" style="--h:355"><svg aria-hidden="true"><use href="#i-bell"/></svg></i><span>Reminders<small id="rems"></small></span><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
     <h3>Backup file</h3>
     <div class="box set">
@@ -319,6 +322,17 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:end;pa
   </div>
   <div data-page="budget" hidden>
     <section><p>Home shows how much of it is left. It turns orange when you come close, and red when you go over.</p><label for="budget">Budget for each month</label><input id="budget" inputmode="decimal" autocomplete="off" placeholder="No budget"><button type="button" class="main wide" id="bsave" style="margin-top:12px">Save budget</button><button type="button" class="wide" id="bnone" style="margin-top:10px">Remove budget</button></section>
+  </div>
+  <div data-page="remind" hidden>
+    <div id="remoff" class="empty" style="margin-top:8px"><i class="tile" style="--h:355"><svg aria-hidden="true"><use href="#i-bell"/></svg></i><h2>A small nudge at the right time</h2><p>The day before a bill, when you spend too fast, and when nothing was added for a few days. It works without internet and when the app is closed.</p><button type="button" class="main wide" id="remgo" style="margin-top:16px">Turn on reminders</button></div>
+    <div id="remon" hidden>
+      <div id="remno" class="msg" role="alert" hidden><b>Your phone is blocking these</b><p>Allow notifications for My expenses in your phone’s settings.</p><div class="acts"><button type="button" id="remset">Open phone settings</button></div></div>
+      <div class="box set"><button type="button" role="switch" data-rem="bill"><i class="tile" style="--h:28"><svg aria-hidden="true"><use href="#i-calendar-days"/></svg></i><span>Bill coming up<small>At 9 in the morning, the day before</small></span><i class="sw" aria-hidden="true"></i></button><button type="button" role="switch" data-rem="over"><i class="tile" style="--h:355"><svg aria-hidden="true"><use href="#i-triangle-alert"/></svg></i><span>Spending too fast<small>At 9 the next morning, once for each warning</small></span><i class="sw" aria-hidden="true"></i></button><button type="button" role="switch" data-rem="quiet"><i class="tile" style="--h:210"><svg aria-hidden="true"><use href="#i-pencil"/></svg></i><span>Nothing added<small>At 8 in the evening</small></span><i class="sw" aria-hidden="true"></i></button></div>
+      <fieldset id="remq"><legend>Remind me after</legend><div class="seg"><button type="button" data-q="1">1 day</button><button type="button" data-q="3">3 days</button><button type="button" data-q="7">7 days</button></div></fieldset>
+      <h3>Coming up</h3><div id="remnext" class="box"></div>
+      <button type="button" class="wide" id="remtest" style="margin-top:14px">Send a test reminder</button>
+      <section class="help"><details><summary>If reminders do not come</summary><ul><li>Press “Send a test reminder”. If nothing shows, allow notifications for My expenses in your phone’s settings.</li><li>If the test works but others are missing, your phone may be stopping the app to save battery. In the phone’s settings, open Apps, then My expenses, then Battery, and choose Unrestricted. The names differ a little between phones.</li><li>A reminder can come up to an hour late, or later while the phone saves battery.</li></ul></details></section>
+    </div>
   </div>
   <div data-page="currency" hidden><p class="foot" style="margin:0 0 12px">This changes the symbol only. Amounts are not converted.</p><div class="box" id="cur"></div></div>
   <div data-page="sheet" hidden>
@@ -575,7 +589,21 @@ function often(entries, r, d) {
   for (const o of [...g.values()].filter(o => o.n >= 3 && !bill(o.x)).sort((a, b) => b.s - a.s)) if (l.length < 5) l.push({ c: o.x.c, n: o.x.n.trim(), a: o.x.a });
   return l.slice(0, 5);
 }
-return { PEOPLE, think, notice, month, recall, often, finish, addM, gapM, daysApart, norm, median };
+/* ---------- reminders ---------- */
+const moveDay = (d, n) => { const [y, m, k] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, k + n)).toISOString().slice(0, 10); };
+/* What to tell in the next 60 days, as [{at, keys, items}]. o: {on: {bill, over, quiet: days}, now 'YYYY-MM-DDTHH:MM', last: day of the last entry made by hand, told: keys already shown}.
+   The phone only shows this list; it is made again after every change. */
+function remind(r, d, o) {
+  const at = new Map(), end = moveDay(d.today, 60), add = (day, hour, key, item) => { const t = day + 'T' + hour; if (t <= o.now || day > end || o.told.includes(key)) return; const g = at.get(t) || { at: t, keys: [], items: [] }; g.keys.push(key); g.items.push(item); at.set(t, g); };
+  if (o.on.bill) {
+    for (const x of d.rules) if (x.t === 'e') for (const due of x.dues || []) add(moveDay(due, -1), '09:00', `bill-${x.id}-${due}`, { what: 'bill', name: x.name, a: x.a, k: x.k, due });
+    for (const b of r.regular) if (!PEOPLE.test(b.name)) for (let i = b.now.length ? 1 : 0; i < 3; i++) { const m = addM(r.cur, i), due = m + '-' + two(Math.min(b.day, daysIn(m))); add(moveDay(due, -1), '09:00', `usual-${b.key}-${due}`, { what: 'bill', name: b.name, a: b.a, due, guess: true }); }
+  }
+  if (o.on.over) { const day = o.now.slice(11) < '09:00' ? d.today : moveDay(d.today, 1); if (mon(day) === r.cur) for (const w of r.alerts) if (['over', 'budget', 'pace', 'cat'].includes(w.what)) add(day, '09:00', w.key, { what: 'over', alert: w }); }
+  if (o.on.quiet && o.last) { let day = moveDay(o.last, o.on.quiet); while (day + 'T20:00' <= o.now) day = moveDay(day, o.on.quiet); for (let i = 0; i < 3; i++, day = moveDay(day, o.on.quiet)) add(day, '20:00', 'quiet-' + day, { what: 'quiet', last: o.last }); }
+  return [...at.values()].sort((a, b) => a.at < b.at ? -1 : 1);
+}
+return { remind, PEOPLE, think, notice, month, recall, often, finish, addM, gapM, daysApart, norm, median };
 })();
 </script>
 <script>
@@ -617,10 +645,10 @@ function parseAmt(text) {
 
 /* ---------- data: the phone's storage is the truth, this is a copy for drawing ---------- */
 // Each entry has a type t: e expense, i money in, m move, s set aside for a goal, r taken back, W account, G savings goal.
-let items = [], spent = [], entries = [], accounts = [], goals = [], bal = {}, goal = {}, set = {}, sync = {}, broken = false, skip = new Set(), mind = null;
+let items = [], spent = [], entries = [], accounts = [], goals = [], bal = {}, goal = {}, set = {}, sync = {}, broken = false, skip = new Set(), mind = null, told = [], planning;
 function load() {
   let o; try { o = JSON.parse(Phone.load()); } catch { broken = true; return; }
-  broken = false; items = o.items; skip = new Set(o.skip); sortOut(); mind = null; set = o.set; sync = o.sync; Phone.showing(cur());
+  broken = false; told = o.told || []; clearTimeout(planning); planning = setTimeout(() => Phone.plan(JSON.stringify(ahead())), 0); items = o.items; skip = new Set(o.skip); sortOut(); mind = null; set = o.set; sync = o.sync; Phone.showing(cur());
   if (o.made?.length) setTimeout(tellMade, 0, o.made);
 }
 const total = l => l.reduce((t, x) => t + x.a, 0);
@@ -657,6 +685,7 @@ function nextOf(r) { // the next day it will be added
   const start = r.from > today() ? r.from : today();
   for (let i = 0, m = start.slice(0, 7); i < 3; i++, m = later(m, 1)) { const d = dueIn(r, m), id = madeId(r, m); if (d >= start && !byId(id) && !skip.has(id)) return d; }
 }
+const duesOf = r => { const l = [], d = nextOf(r); for (let i = 0; d && i < 3; i++) l.push(i ? dueIn(r, later(d.slice(0, 7), i)) : d); return l; };
 const ruleName = r => r.n || (r.t === 'e' ? r.c : r.t === 'i' ? 'Income' : 'Move'), nth = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 const soonDay = d => d === today() ? 'today' : d === ago(-1) ? 'tomorrow' : 'on ' + dayWord(d);
 function tellMade(ids) { const l = ids.map(byId).filter(Boolean); if (l.length) toast(l.length === 1 ? `${describe(l[0])[0]}, ${money(l[0].a)} was added by itself` : `${l.length} monthly entries were added by themselves`); }
@@ -744,12 +773,12 @@ function draw() {
   $('bk').disabled = !items.length;
   text($('here'), items.length ? `${some(items.length)} saved on this phone.` : 'Nothing saved yet.');
   const live = rules().filter(r => !r.off).length, off = rules().length - live; text($('mons'), !live && !off ? 'Salary, rent, EMI. Added by themselves.' : [live && `${live} each month`, off && `${off} paused`].filter(Boolean).join(' · '));
-  text($('buds'), set.budget ? money(set.budget) : 'Not set'); text($('curs'), curName(cur()));
+  text($('buds'), set.budget ? money(set.budget) : 'Not set'); text($('curs'), curName(cur())); text($('rems'), remOn() && !Phone.mayNotify() ? 'Blocked in your phone’s settings' : remOn() ? [rem().bill && 'Bills', rem().over && 'Spending', rem().quiet && 'Nothing added'].filter(Boolean).join(' · ') : 'Off');
   if (!spend) $('bud').hidden = true;
   const next = spend && !month ? rules().filter(r => !r.off).map(r => [nextOf(r), r]).filter(a => a[0]).sort((a, b) => a[0] < b[0] ? -1 : 1)[0] : null;
   $('up').hidden = !next; if (next) $('up').innerHTML = `${tile('repeat', 165)}<span>${esc(ruleName(next[1]))}<small>Will be added ${esc(soonDay(next[0]))}</small></span><b>${next[1].t === 'i' ? '+' : ''}${esc(money(next[1].a))}</b>`;
   drawCards(spend && !month && !broken);
-  if ($('monp').open) drawRules();
+  if ($('monp').open) drawRules(); if ($('more').open && page === 'remind') drawRemind();
   const foc = document.activeElement?.dataset?.k;
   view === 'acc' ? drawAccounts() : view === 'save' ? drawGoals() : view === 'ins' ? drawInsights() : chart ? drawCharts() : drawSpending();
   if (foc) [...document.querySelectorAll('[data-k]')].find(e => e.dataset.k === foc)?.focus({ preventScroll: true });
@@ -846,7 +875,7 @@ function brain() {
   if (mind && mind.d.today === today()) return mind;
   const by = goalBy(), near = entries.filter(x => 'ei'.includes(x.t) && x.d <= today()).sort(newest).slice(0, 20), used = accounts.length && near.filter(x => bal[x.k]).length >= near.length / 2; // balances only count when they are kept up to date
   const d = { entries, today: today(), budget: set.budget || 0, cash: used ? accounts.reduce((t, w) => t + bal[w.id].all - bal[w.id].kept, 0) : null,
-    goals: goals.map(g => ({ id: g.id, n: g.n, target: g.a, put: goal[g.id].put, start: g.d, due: by[g.id] || '' })), rules: rules().filter(r => !r.off).map(r => ({ t: r.t, a: r.a, c: r.c, n: r.n, name: ruleName(r), next: nextOf(r) })) };
+    goals: goals.map(g => ({ id: g.id, n: g.n, target: g.a, put: goal[g.id].put, start: g.d, due: by[g.id] || '' })), rules: rules().filter(r => !r.off).map(r => ({ id: r.id, k: r.k, dues: duesOf(r), t: r.t, a: r.a, c: r.c, n: r.n, name: ruleName(r), next: nextOf(r) })) };
   const r = Smart.think(d); r.alerts = Smart.notice(r, d, fine()); return mind = { d, r };
 }
 const left = n => n === 1 ? 'today is the last day' : `${n} days left`;
@@ -1330,7 +1359,7 @@ function joined(hello) {
   say(hello + ' Syncing now.'); asked = true; Phone.restore(false); Phone.backUpNow();
 }
 const heard = {
-  changed() { load(); draw(); },
+  changed() { load(); draw(); const to = Phone.opening(); if (to) heard.open(to); },
   connected(e) { $('connect').disabled = false; if (e) return say(WHY[e]); $('code').value = ''; joined('Connected.'); },
   signedIn(r) {
     $('google').disabled = $('again').disabled = false; if (typeof r === 'string') { const [e, n] = r.split(' '); return say(e === 'cancel' ? 'Not connected. No email was chosen.' : why(e) + (n ? ` (Google’s number: ${n})` : '')); }
@@ -1377,14 +1406,43 @@ function readBackup(t) {
   return { count: o.items.length, items: [...o.items.map(x => ({ ...x, u: Math.min(x.u || 0, Date.now()), x: 0 })), ...gone], set: { cur: CURS.includes(s.cur) ? s.cur : cur(), budget: Number.isSafeInteger(s.budget) && s.budget > 0 ? s.budget : 0, cats: (Array.isArray(s.cats) ? s.cats : []).filter(c => typeof c === 'string' && c.trim() && c.length <= 30).slice(0, 40), hide: (Array.isArray(s.hide) ? s.hide : []).filter(c => BASE.includes(c) && c !== 'Other'), look: s.look && typeof s.look === 'object' && !Array.isArray(s.look) ? s.look : {}, monthly: (Array.isArray(s.monthly) ? s.monthly : []).filter(goodRule).slice(0, 100), by: Object.fromEntries(Object.entries(s.by && typeof s.by === 'object' ? s.by : {}).filter(goodBy).slice(0, 200)), fine: (Array.isArray(s.fine) ? s.fine : []).filter(k => typeof k === 'string' && k.length <= 120).slice(-300) } };
 }
 
+/* ---------- reminders: this side decides what and when (Smart.remind) and writes the words, the phone shows them ---------- */
+const rem = () => { const o = set.remind || {}; return { bill: o.bill ? 1 : 0, over: o.over ? 1 : 0, quiet: [1, 3, 7].includes(o.quiet) ? o.quiet : 0 }; }, remOn = () => { const o = rem(); return !!(o.bill || o.over || o.quiet); };
+const clock = () => { const d = new Date(); return ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function wordsFor(o) { // [title, text, screen to open]
+  if (o.what === 'over') { const l = tellOf(o.alert); return [l[0], l[1], 'ins']; }
+  if (o.what === 'quiet') return ['Anything to add?', `Nothing added since ${local(o.last).toLocaleDateString(undefined, { weekday: 'long' })}.`, 'add'];
+  const w = accounts.find(w => w.id === o.k), have = w && bal[w.id].all - bal[w.id].kept, low = w && brain().d.cash !== null && have < o.a && o.due <= ago(-7);
+  return [o.guess ? `${o.name} is usually due tomorrow` : `${o.name} is tomorrow`, (o.guess ? `About ${about(o.a)}.` : `${money(o.a)}${w ? ' from ' + w.n : ''}.`) + (low ? ` ${w.n} has ${money(have)} free.` : ''), 'month'];
+}
+function ahead() {
+  if (broken || !remOn()) return [];
+  const { d, r } = brain(), last = entries.filter(x => !/^m-/.test(x.id) && x.u > 1e12).reduce((t, x) => Math.max(t, x.u), 0);
+  return Smart.remind(r, d, { on: rem(), now: clock(), last: last ? ymd(new Date(last)) : '', told }).map(g => { const l = g.items.map(wordsFor); return { at: g.at, keys: g.keys, title: l.length > 1 ? `${l[0][0]}, and ${l.length - 1} more` : l[0][0], text: l.length > 1 ? l.map(w => w[0]).join('\n') : l[0][1], open: l[0][2], list: g.items.map(o => o.what === 'bill' ? o.name : o.what === 'over' ? 'Spending too fast' : 'Nothing added').join(', ') }; });
+}
+function drawRemind() {
+  const o = rem(), on = remOn(); $('remoff').hidden = on; $('remon').hidden = !on; if (!on) return;
+  $('remno').hidden = Phone.mayNotify(); for (const b of $('remon').querySelectorAll('[data-rem]')) b.setAttribute('aria-checked', !!o[b.dataset.rem]);
+  $('remq').hidden = !o.quiet; for (const b of $('remq').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.q === o.quiet);
+  const l = ahead().slice(0, 3); $('remnext').innerHTML = l.length ? l.map(g => `<p>${esc(g.list)}<small>${esc(soonDay(g.at.slice(0, 10)).replace(/^on /, '').replace(/^./, c => c.toUpperCase()))}, ${+g.at.slice(11, 13) > 12 ? '8 in the evening' : '9 in the morning'}</small></p>`).join('') : '<p>Nothing yet. Bills come from your monthly entries.</p>';
+}
+let wanted = null; // what to switch on once the phone allows it
+function wantRemind(o) { if (Phone.mayNotify()) return setCfg({ remind: { ...rem(), ...o } }); wanted = o; Phone.askNotify(); }
+heard.mayNotify = ok => { const o = wanted; wanted = null; if (o) setCfg({ remind: { ...rem(), ...o } }); if ($('more').open && page === 'remind') drawRemind(); if (ok && o) say(''); };
+heard.open = to => { if ($('form').open && $('amt').value) return; for (const d of document.querySelectorAll('dialog[open]')) d.close(); month = null; if (to === 'ins') return toIns('looks'); view = 'spend'; draw(); scrollTo(0, 0); if (to === 'add') openForm(); if (to === 'month') openRules(); };
+$('remgo').addEventListener('click', () => wantRemind({ bill: 1, over: 1, quiet: 3 }));
+$('remset').addEventListener('click', () => Phone.openNotify()); $('remtest').addEventListener('click', () => Phone.testReminder());
+$('remon').addEventListener('click', e => { const k = e.target.closest('[data-rem]')?.dataset.rem, q = e.target.closest('[data-q]')?.dataset.q; if (q) setCfg({ remind: { ...rem(), quiet: +q } }); if (k) rem()[k] ? setCfg({ remind: { ...rem(), [k]: 0 } }) : wantRemind({ [k]: k === 'quiet' ? 3 : 1 }); });
+
 /* ---------- settings and page controls ---------- */
 const curName = c => { let n; try { n = new Intl.DisplayNames(undefined, { type: 'currency' }).of(c); } catch { /* an old phone */ } return n && n !== c ? `${n} (${c})` : c; };
-const PAGES = { main: 'Settings', sheet: 'Google Sheet', budget: 'Monthly budget', currency: 'Currency' };
+const PAGES = { main: 'Settings', sheet: 'Google Sheet', budget: 'Monthly budget', currency: 'Currency', remind: 'Reminders' };
 let page = 'main';
 function openPage(p) {
   page = p; for (const e of $('more').querySelectorAll('[data-page]')) e.hidden = e.dataset.page !== p;
   text($('mt'), PAGES[p]); $('mback').hidden = p === 'main'; $('more').querySelector('[data-close]').hidden = p !== 'main'; $('more').scrollTop = 0;
   if (p === 'budget') { $('budget').value = set.budget ? plain(set.budget) : ''; $('bnone').hidden = !set.budget; }
+  if (p === 'remind') drawRemind();
   if (p === 'currency') { drawCur(); $('cur').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' }); }
 }
 const drawCur = () => { $('cur').innerHTML = CURS.map(c => `<button type="button" class="pickrow curr" data-c="${c}" aria-pressed="${c === cur()}"><span>${esc(curName(c))}</span>${c === cur() ? icon('check') : '<i></i>'}</button>`).join(''); };
@@ -1415,7 +1473,7 @@ window.goBack = () => {
   if (view === 'spend') return false;
   view = 'spend'; draw(); return true;
 };
-load(); draw();
+load(); draw(); { const to = Phone.opening(); if (to) heard.open(to); } // opened by pressing a reminder
 }
 </script>
 </body>

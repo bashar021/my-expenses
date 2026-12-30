@@ -4,8 +4,10 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.UriPermission;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -22,14 +24,17 @@ import org.json.JSONObject;
 
 /** The only screen. The page in assets/index.html draws it and talks to `Phone` below. */
 public final class MainActivity extends Activity {
-    private static final int SAVE = 1, OPEN = 2;
+    private static final int SAVE = 1, OPEN = 2, NOTIFY = 3;
     private static final int MAX_FILE = 30_000_000;
     private static long lastGone;
     private WebView web;
     private String saving;
+    /** The screen that a pressed reminder asked for. */
+    private String opening = "";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) pressed(getIntent());
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setAllowContentAccess(false);
@@ -53,6 +58,27 @@ public final class MainActivity extends Activity {
         for (UriPermission p : getContentResolver().getPersistedUriPermissions()) { // the backup file that versions 7 and 8 kept
             try { getContentResolver().releasePersistableUriPermission(p.getUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION); } catch (SecurityException e) { /* already gone */ }
         }
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        pressed(i);
+        send("changed", null); // the page then asks for `opening`
+    }
+
+    private synchronized void pressed(Intent i) {
+        String to = i.getStringExtra("open");
+        if (to != null) opening = to;
+    }
+
+    private synchronized String opening() {
+        String to = opening;
+        opening = "";
+        return to;
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        if (code == NOTIFY) send("mayNotify", Remind.allowed(this));
     }
 
     @Override protected void onStart() {
@@ -183,6 +209,33 @@ public final class MainActivity extends Activity {
                 return "";
             });
         }
+
+        // ---------- reminders ----------
+        /** The coming reminders, see Remind. The page sends them after every change. */
+        @JavascriptInterface public void plan(String list) {
+            try { Remind.plan(MainActivity.this, list); } catch (JSONException | RuntimeException e) { /* the old list stays */ }
+        }
+
+        @JavascriptInterface public boolean mayNotify() { return Remind.allowed(MainActivity.this); }
+
+        /** Android 13 and newer ask the person, twice at most. Older phones allow it unless it was switched off. */
+        @JavascriptInterface public void askNotify() {
+            store.meta("asked", "1");
+            if (Build.VERSION.SDK_INT >= 33 && !mayNotify()) runOnUiThread(() -> requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, NOTIFY));
+            else send("mayNotify", mayNotify());
+        }
+
+        /** The phone's own page for this app's notifications. A phone that was never asked, such as a new one, asks first. */
+        @JavascriptInterface public void openNotify() {
+            if (Build.VERSION.SDK_INT >= 33 && store.meta("asked").isEmpty()) { askNotify(); return; }
+            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            runOnUiThread(() -> { try { startActivity(i); } catch (RuntimeException e) { /* a phone without this page */ } });
+        }
+
+        @JavascriptInterface public void testReminder() { Remind.show(MainActivity.this, "Reminders work", "This is how a reminder looks.", "", 1); }
+
+        /** Which screen a pressed reminder asked for, once. */
+        @JavascriptInterface public String opening() { return MainActivity.this.opening(); }
 
         /** Google sign-in. With an empty `email` the person picks one. */
         @JavascriptInterface public void signIn(String email) { runOnUiThread(() -> SignIn.start(MainActivity.this, email)); }

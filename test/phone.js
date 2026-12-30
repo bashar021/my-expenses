@@ -6,7 +6,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), srv = async p => (await
 const state = async () => JSON.parse(await srv('/state')), mode = m => srv('/ctl?mode=' + m);
 const CODE = 'http://10.0.2.2:8099/macros/s/test/exec#' + 'a'.repeat(40);
 let ws, id = 0, wait = {};
-async function until(what, f, ms = 120000) { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) { if (Date.now() > end) throw e; } if (Date.now() > end) throw new Error('timed out: ' + what); await sleep(700); } }
+async function until(what, f, ms = 120000 * (process.env.SLOW || 1)) { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) { if (Date.now() > end) throw e; } if (Date.now() > end) throw new Error('timed out: ' + what); await sleep(700); } }
 async function open() {
   sh('am start -n app.myexpenses/.MainActivity');
   await until('page', async () => {
@@ -20,7 +20,7 @@ async function open() {
 }
 function js(expression) {
   return new Promise((y, n) => {
-    const k = ++id, t = setTimeout(() => n(new Error('no answer: ' + expression)), 60000); ws.send(JSON.stringify({ id: k, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+    const k = ++id, t = setTimeout(() => n(new Error('no answer: ' + expression)), 60000 * (process.env.SLOW || 1)); ws.send(JSON.stringify({ id: k, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
     wait[k] = d => { clearTimeout(t); d.result?.exceptionDetails ? n(new Error(JSON.stringify(d.result.exceptionDetails.exception?.description))) : y(d.result.result.value); };
   });
 }
@@ -159,10 +159,61 @@ async function upgrade(oldApk, newApk) {
   assert.deepEqual((await phone()).items.sort((a, b) => a.id < b.id ? -1 : 1), all); await js('goBack()'); await sleep(500); assert.deepEqual([await tab('acc', 'accs'), await tab('save', 'goals')], seen);
   await monthly();
 }
+const shown = () => sh('dumpsys notification --noredact').split(/NotificationRecord\(/).slice(1).filter(s => /^\S+ pkg=app\.myexpenses|pkg=app\.myexpenses/.test(s.slice(0, 200)) && /android\.title=/.test(s)).map(s => /android\.title=\S+ \((.*)\)/.exec(s)?.[1] || '');
+/* Reminders, on their own: needs an emulator with `adb root`, because it sets the clock. */
+async function remind() {
+  execSync('adb root'); await sleep(3000); execSync('adb wait-for-device'); sh('settings put global auto_time 0'); sh('settings put global auto_time_zone 0');
+  const clock = s => sh('date ' + s); // MMDDhhmmYYYY.ss
+  sh('pm clear app.myexpenses'); sh('am force-stop app.myexpenses'); clock('070310002027.00'); await sleep(2000); await open();
+  const rule = { id: 'rent1', t: 'e', a: 9500000, c: 'Bills', n: 'Rent', k: '', k2: '', day: 5, from: '2027-07-05', off: 0 };
+  await js(`Phone.settings(${JSON.stringify(JSON.stringify({ cur: 'INR', monthly: [rule], remind: { bill: 1, over: 1, quiet: 3 } }))});onPhone({what:'changed'})`); await sleep(500);
+  assert.equal(await js('Phone.mayNotify()'), true); assert.match(sh('dumpsys alarm'), /\*walarm\*:app\.myexpenses\/\.Remind/); assert.equal(shown().length, 0);
+  // closed, then the clock reaches 9 on the day before
+  sh('input keyevent HOME'); await sleep(1500); sh('am kill app.myexpenses'); await sleep(1000); let gone = ''; try { gone = sh('pidof app.myexpenses'); } catch { /* not running */ } assert.equal(gone, '', 'the app is really closed');
+  clock('070408592027.50'); await until('the reminder', () => shown().includes('Rent is tomorrow'), 90000 * (process.env.SLOW || 1)); console.log('  shown while the app was closed');
+  // pressed: opens the right screen, and it does not come again
+  sh('cmd statusbar expand-notifications'); await sleep(2500); execSync('adb exec-out screencap -p > /tmp/remind-1.png');
+  await open(); assert.deepEqual(await js('JSON.parse(Phone.load()).told'), ['bill-rent1-2027-07-05']); sh('cmd statusbar collapse'); sh('service call notification 1'); await sleep(2000); assert.equal(shown().length, 0);
+  clock('070408582027.00'); await sleep(1500); await js(`onPhone({what:'changed'})`); clock('070408592027.55'); await sleep(12000); assert.equal(shown().length, 0, 'never twice');
+  sh('am start -n app.myexpenses/.MainActivity --es open month'); await until('monthly entries open', () => js(`${el('monp')}.open`)); await js('goBack()');
+  sh('am force-stop app.myexpenses'); sh('am start -n app.myexpenses/.MainActivity --es open add'); await sleep(1000); await open(); await until('the form opens from a closed app', () => js(`${el('form')}.open`)); await js('goBack()');
+  // overspending: said the next morning
+  clock('071220002027.00'); await sleep(1500); await js(`Phone.settings(${JSON.stringify(JSON.stringify({ cur: 'INR', budget: 10000000, monthly: [rule], remind: { bill: 1, over: 1, quiet: 3 } }))});onPhone({what:'changed'})`); await js(`Phone.save(JSON.stringify([{id:'big1',t:'e',a:9000000,c:'Food',n:'Party',d:'2027-07-12'}]));onPhone({what:'changed'})`); await sleep(500);
+  sh('input keyevent HOME'); await sleep(1000); sh('am kill app.myexpenses'); clock('071308592027.50'); await until('the warning', () => shown().some(t => /more than you have|budget/.test(t)), 90000 * (process.env.SLOW || 1)); console.log('  ' + shown().join(' | '));
+}
+
+/** A restart. Runs after `remind`, or alone. */
+async function remindboot(alone) {
+  const clock = s => sh('date ' + s), root = () => until('root', () => { try { execSync('adb root', { stdio: 'pipe', timeout: 90000 }); } catch { /* slow phone: asks again */ } return sh('id -u') === '0'; });
+  await root();
+  if (alone) {
+    sh('settings put global auto_time 0'); sh('settings put global auto_time_zone 0'); sh('pm clear app.myexpenses'); clock('071220002027.00'); await sleep(2000); await open();
+    await js(`Phone.settings(${JSON.stringify(JSON.stringify({ cur: 'INR', remind: { bill: 1, over: 1, quiet: 3 } }))});Phone.save(JSON.stringify([{id:'big1',t:'e',a:9000000,c:'Food',n:'Party',d:'2027-07-12'}]));onPhone({what:'changed'})`); await sleep(1500); sh('input keyevent HOME');
+  }
+  // three quiet days, at 8 in the evening; the phone was restarted in between
+  sh('service call notification 1'); sh('sync'); execSync('adb reboot'); await sleep(5000); execSync('adb wait-for-device'); await until('restarted', () => sh('getprop sys.boot_completed') === '1', 600000); await sleep(20000);
+  await root(); sh('settings put global auto_time 0'); clock('071519592027.40'); await until('the quiet reminder after a restart', () => shown().includes('Anything to add?'), 180000 * (process.env.SLOW || 1)); console.log('  shown after a restart, without opening the app');
+}
+
+/** Notifications switched off for this app, as in the phone's settings. Needs test/Switch.java as /data/local/tmp/switch.jar (javac, then D8). */
+async function remindblocked() {
+  const clock = s => sh('date ' + s), flip = on => sh(`CLASSPATH=/data/local/tmp/switch.jar app_process / Switch app.myexpenses ${sh('stat -c %u /data/data/app.myexpenses')} ${on}`);
+  const rule = { id: 'rent1', t: 'e', a: 9500000, c: 'Bills', n: 'Rent', k: '', k2: '', day: 5, from: '2027-07-05', off: 0 };
+  sh('settings put global auto_time 0'); sh('settings put global auto_time_zone 0'); sh('pm clear app.myexpenses'); clock('070310002027.00'); await sleep(2000); flip(false); await open();
+  await js(`Phone.settings(${JSON.stringify(JSON.stringify({ cur: 'INR', monthly: [rule], remind: { bill: 1, over: 1, quiet: 3 } }))});onPhone({what:'changed'})`); await sleep(500);
+  assert.equal(await js('Phone.mayNotify()'), false); assert.match(await js(`${el('rems')}.textContent`), /Blocked/);
+  clock('070408592027.50'); await sleep(40000); assert.equal(shown().length, 0);
+  flip(true); assert.equal(await js('Phone.mayNotify()'), true); await js(`onPhone({what:'changed'})`); assert.doesNotMatch(await js(`${el('rems')}.textContent`), /Blocked/);
+  await js('Phone.testReminder()'); await until('the test reminder', () => shown().includes('Reminders work'));
+}
+
 (async () => {
   sh('settings put global captive_portal_mode 0'); // the practice phone has no real internet for Android to check
   if (process.argv[2] === 'upgradedrive') { await upgradedrive(process.argv[3], process.argv[4], process.argv[5] === 'both'); console.log('ok upgradedrive'); process.exit(0); }
   if (process.argv[2] === 'upgrade') { await upgrade(process.argv[3], process.argv[4]); console.log('ok upgrade'); process.exit(0); }
+  if (process.argv[2] === 'remind') { await remind(); await remindboot(); await remindblocked(); console.log('ok remind'); process.exit(0); }
+  if (process.argv[2] === 'remindblocked') { await remindblocked(); console.log('ok remindblocked'); process.exit(0); }
+  if (process.argv[2] === 'remindboot') { await remindboot(true); console.log('ok remindboot'); process.exit(0); }
   if (process.argv[2] === 'due') { await open(); await due(); console.log('ok due'); process.exit(0); } // after upgrade
   const todo = process.argv.slice(2); if (todo[0] && todo[0] !== 'basics') await open();
   for (const k of todo.length ? todo : Object.keys(parts)) { const t = Date.now(); await parts[k](); console.log('ok', k, Math.round((Date.now() - t) / 1000) + 's'); }

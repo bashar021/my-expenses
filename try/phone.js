@@ -93,7 +93,7 @@ const hear = (what, data) => window.onPhone?.({ what, data });
 const status = () => ({ on: db.link, wait: waiting(), last: db.last, err: db.err, busy, email: db.link && db.mail !== ADDRESS ? db.mail : '', drive: !!db.wasDrive });
 function tell() {
   const rows = Object.values(sheet().rows).map(r => ({ d: r.d, n: r.n, a: r.a, type: r.type, acc: r.acc, x: r.x, at: r.at })).sort((p, q) => q.at - p.at);
-  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail, code: CODE, hasSheet: !!db.drive[db.mail], canUndo: !!before, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 60) }, '*');
+  parent.postMessage({ from: 'try-phone', online: db.online, kept, mail: db.mail === ADDRESS ? '' : db.mail, code: CODE, hasSheet: !!db.drive[db.mail], canUndo: !!before, plan: db.may ? db.plan || [] : [], may: !!db.may, sync: status(), cur: db.sheetCur, count: rows.length, rows: rows.slice(0, 60) }, '*');
 }
 const changed = () => { hear('changed'); tell(); };
 function soon() { tell(); clearTimeout(timer); if (db.link && db.online && waiting()) timer = setTimeout(() => backUp(), BACKUP_AFTER); }
@@ -129,7 +129,17 @@ function pick() { // stands in for Google's own list of the emails on the phone
 }
 const CODE = 'https://practice-sheet#try';
 
+/* ---------- reminders: the page around the phone shows them ---------- */
+function askFirst() { // stands in for Android's own question
+  const d = document.createElement('dialog'), p = document.createElement('p'); let ok = false; d.style.cssText = 'margin:auto;max-width:300px;border:0;border-radius:24px;padding:22px;background:#fff;color:#1b1b1f;text-align:center'; p.textContent = 'Allow My expenses to send you notifications?'; p.style.cssText = 'margin:0 0 12px;font-size:18px'; d.append(p);
+  for (const m of ['Allow', 'Don’t allow']) { const b = document.createElement('button'); b.type = 'button'; b.textContent = m; b.style.cssText = 'display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;background:#dfe7fb;color:#1b1b1f;font:inherit;font-weight:600'; b.addEventListener('click', () => { ok = m === 'Allow'; d.close(); }); d.append(b); }
+  d.addEventListener('close', () => { d.remove(); db.may = ok; store(); hear('mayNotify', ok); tell(); }); document.body.append(d); d.showModal();
+}
+
 window.Phone = {
+  plan(l) { db.plan = JSON.parse(l); store(); tell(); }, mayNotify: () => !!db.may, askNotify: askFirst,
+  opening: () => '', openNotify() { db.may = true; store(); hear('mayNotify', true); tell(); },
+  testReminder() { parent.postMessage({ from: 'try-phone', remind: { title: 'Reminders work', text: 'This is how a reminder looks.', open: '' } }, '*'); },
   load: () => JSON.stringify({ made: fillNow(), skip: all().filter(x => x.x && x.id.startsWith('m-')).map(x => x.id), items: all().filter(x => !x.x).map(({ ver, acked, x, ...o }) => ver === acked ? o : { ...o, w: 1 }), set: db.set, sync: status() }),
   save(s) {
     const rows = JSON.parse(s).map(clean); if (rows.some(r => !r)) return false;
@@ -166,6 +176,7 @@ addEventListener('message', e => {
   if (say === 'connect') window.Phone.connect(CODE);
   if (say === 'disconnect') { window.Phone.disconnect(); changed(); }
   if (say === 'back') window.goBack?.();
+  if (say === 'open') hear('open', value);
   if (say === 'fileSaved') hear('fileSaved', !!value);
   if (say === 'samples' || say === 'empty' || say === 'phone' || say === 'undo') {
     clearTimeout(timer); busy = false;

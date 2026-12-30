@@ -235,7 +235,7 @@ final class Store extends SQLiteOpenHelper {
     }
 
     /** What the screen shows: everything that is not deleted, settings, and how the backup is doing. `made`: monthly entries added since
-     *  the last time; `skip`: monthly entries that the person deleted. */
+     *  the last time; `skip`: monthly entries that the person deleted; `told`: reminders already shown. */
     synchronized JSONObject load() throws JSONException {
         try { fill(LocalDate.now()); } catch (RuntimeException full) { /* the phone's storage is full: show what there is */ }
         String made = meta("made");
@@ -243,7 +243,8 @@ final class Store extends SQLiteOpenHelper {
         JSONArray skip = new JSONArray();
         try (Cursor q = getReadableDatabase().rawQuery("SELECT id FROM item WHERE x=1 AND id LIKE 'm-%'", null)) { while (q.moveToNext()) skip.put(q.getString(0)); }
         return new JSONObject().put("items", rows("x=0", false)).put("set", settings()).put("sync", status())
-            .put("made", made.isEmpty() ? new JSONArray() : new JSONArray(made.split(" "))).put("skip", skip);
+            .put("made", made.isEmpty() ? new JSONArray() : new JSONArray(made.split(" "))).put("skip", skip)
+            .put("told", meta("told").isEmpty() ? new JSONArray() : new JSONArray(meta("told").split("\n")));
     }
 
     synchronized JSONObject status() throws JSONException {

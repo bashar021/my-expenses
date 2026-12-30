@@ -5,7 +5,7 @@
 **A small, fast expense tracker for Android that works offline and backs up to your own Google Sheet.**
 
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-0b4f43)
-![Version 1.12](https://img.shields.io/badge/version-1.12-0b4f43)
+![Version 1.13](https://img.shields.io/badge/version-1.13-0b4f43)
 ![APK size: about 250 KB](https://img.shields.io/badge/APK-about%20250%20KB-0b4f43)
 ![Libraries: only Google sign-in](https://img.shields.io/badge/libraries-only%20Google%20sign--in-0b4f43)
 
@@ -25,6 +25,7 @@
 - **Everything in the number pad.** One key opens a calendar and one picks the account. Both show the current choice.
 - **Insights, without AI.** See what is safe to spend each day, get early warnings, and spot missing, repeated or changed bills. Each month has a summary, and a “what if” slider shows what spending less would do. It is all worked out on the phone.
 - **Monthly entries.** Set up salary, rent or EMI once, and the app adds the entry on its day every month. A month that was missed is added later with the right date, and never twice.
+- **Reminders.** A notification the day before a bill, when you spend too fast, and when nothing was added for a few days. Each has its own switch, and they work without internet and when the app is closed.
 - **Your own categories.** Add, rename, join or remove them where you pick them, each with a picture and a colour.
 - **Works offline.** Every entry is saved on the phone first. No internet is needed to use the app.
 - **Syncs with your Google Sheet by itself.** Soon after every change, when internet returns, and once a day, also when the app is closed. The app shows the last sync, what is waiting and any problem.
@@ -51,9 +52,9 @@ You type account balances in yourself. The app does not connect to any bank.
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/what-if.png" width="200" alt="Slider for spending less on a category, and when a goal would be reached"> | <img src="docs/screenshots/charts.png" width="200" alt="Charts screen with income, expenses and spending by day"> | <img src="docs/screenshots/monthly.png" width="200" alt="Monthly entries with salary, rent and EMI, and the total in and out each month"> |
 
-| Settings | Choose the date | New category |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/settings.png" width="200" alt="Settings screen with the Google Sheet, monthly entries, budget, currency and backup file"> | <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
+| Settings | Reminders | Choose the date | New category |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/settings.png" width="200" alt="Settings screen with the Google Sheet, monthly entries, budget, currency, reminders and backup file"> | <img src="docs/screenshots/reminders.png" width="200" alt="Reminders page with a switch for bills, spending and quiet days, and the next reminders"> | <img src="docs/screenshots/choose-date.png" width="200" alt="Calendar opened from the number pad, with Today and Yesterday buttons"> | <img src="docs/screenshots/new-category.png" width="200" alt="New category screen with a name, ten colours and a grid of pictures"> |
 
 ## Project status
 
@@ -67,6 +68,7 @@ This is an early version. Please read this before you rely on it.
 | Backup to a real Google Sheet | **Not tested yet** |
 | Installing on a real phone | Version 1.6 runs on a real phone. An earlier version got stuck on "Installing" there, and the cause has not been found |
 | Backup after the phone restarts | Not tested yet |
+| Reminders | Tested on an Android 11 emulator: with the app closed, after a phone restart, and after an update. **Not tested yet on a real phone or on Android 13 and newer**, where the phone asks for permission first |
 
 Until the backup has been tested with a real sheet, save a backup file now and then from **Settings → Save backup file**.
 
@@ -170,7 +172,8 @@ The design notes have the details: [plan and sync protocol](docs/plan.md), [back
 - No ads, analytics or tracking. Signing in is optional.
 - Entries stay on your phone and, if you turn on the backup, in your own Google Sheet.
 - The app itself only contacts Google, over HTTPS: `www.googleapis.com` and `sheets.googleapis.com` with your email, or `script.google.com` and `script.googleusercontent.com` with a sheet address. The sign-in is done by Google Play services on the phone. The app never sees your password.
-- It asks for three permissions: internet, network state, and running after a restart (for the backup).
+- It asks for four permissions: internet, network state, running after a restart (for the backup and reminders), and notifications (only when you turn on reminders).
+- It does not ask to read your SMS or other apps' notifications.
 
 ## Development
 
@@ -205,6 +208,8 @@ npm install --no-save playwright && npx playwright install chromium
 
 node --test test/sheet.test.js            # sheet script
 node --test test/smart.js                 # the sums behind Insights
+node --test test/remind.js                # what is reminded, and when
+node --test test/manifest.test.js         # no permission that phones refuse
 node test/ui.js                           # app screens
 node test/monthly.js                      # monthly entries, with a moving clock
 node test/insights.js                     # Insights, goal dates and suggestions
@@ -218,7 +223,7 @@ TEST=1 ./build.sh && adb install out/test.apk
 node test/phone.js
 ```
 
-Use an Android 11 (API 30) image if your computer has no hardware virtualization. Before a release, also run `node test/phone.js upgrade OLD.apk NEW.apk` with two test builds.
+Use an Android 11 (API 30) image if your computer has no hardware virtualization. It is slow there: run `test/calm.sh` once, keep `node test/calm.js` running beside the tests, and set `SLOW=3`. Before a release, also run `node test/phone.js upgrade OLD.apk NEW.apk` with two test builds, and `node test/phone.js remind`, which sets the emulator's clock and restarts it.
 
 ## Credits
 

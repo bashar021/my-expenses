@@ -27,6 +27,7 @@ module.exports = () => {
     signIn: e => { const r = e ? db.next || { email: e, made: false } : db.next; if (typeof r !== 'string') { db.sync.on = true; db.sync.err = ''; db.sync.email = r.email; } later('signedIn', r); },
     openSheet: () => db.calls.push('open'),
     connect: c => { if (!c.includes('#')) return later('connected', 'code'); db.sync.on = true; later('connected', ''); },
+    plan: l => { db.plan = JSON.parse(l); }, mayNotify: () => !!db.may, askNotify: () => { db.may = db.allow !== false; later('mayNotify', db.may); }, openNotify: () => db.calls.push('notify'), testReminder: () => db.calls.push('test'), opening: () => { const o = db.opening || ''; db.opening = ''; return o; },
     showing() {}, share: (t, x) => db.calls.push(x), driveSeen: () => { db.sync.drive = false; },
     disconnect: () => { db.sync.on = false; db.sync.email = ''; },
     backUpNow: () => { db.sync.wait = 0; db.sync.last = Date.now(); later('backedUp', db.sync.err); },
